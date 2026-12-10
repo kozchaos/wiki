@@ -23,4 +23,4 @@ Then open `_site/index.html` in a browser.
 
 GitHub Actions (`.github/workflows/deploy.yml`) builds the site on every pull request to check it still builds, and publishes it to GitHub Pages when `main` changes.
 
-The `index.html` at the repo root is the hand-built copy from before automatic builds. It stays until Pages publishes from GitHub Actions, then gets removed.
+See `CONTRIBUTING.md` for the branch and release process, and `CHANGELOG.md` for what changed in each release.
