@@ -1,12 +1,12 @@
 ---
-id: heroes-squads
-title: Heroes & Squads
-section: Heroes & Gear
+id: squad-building
+title: Squad Building
+section: Heroes & Squads
 order: 60
 updated: 2026-12-06
 ---
 
-# Heroes & Squads
+# Squad Building
 
 Building a strong march is less about raw total power and more about focus, positioning, and faction synergy. Spreading materials thin across three squads early leaves your main march weak in rallies, arena, and PvP. <!-- H01 -->
 

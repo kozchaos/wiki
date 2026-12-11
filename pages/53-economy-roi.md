@@ -1,7 +1,7 @@
 ---
 id: economy-roi
 title: Economy & ROI
-section: Castle Growth
+section: Buildings
 order: 53
 updated: 2026-12-06
 ---

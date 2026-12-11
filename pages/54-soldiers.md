@@ -1,7 +1,7 @@
 ---
 id: soldiers
 title: Soldiers
-section: Castle Growth
+section: Gameplay
 order: 54
 updated: 2026-12-06
 ---

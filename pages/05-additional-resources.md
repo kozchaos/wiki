@@ -1,12 +1,12 @@
 ---
-id: additional-resources
-title: Additional Resources
-section: Alliance & Game Basics
+id: links-and-tools
+title: Links & Tools
+section: Links & Tools
 order: 5
 updated: 2026-12-08
 ---
 
-# Additional Resources
+# Links & Tools
 
 Outside sites worth knowing about. Check new info against the game itself, since outside sites can fall behind updates.
 

@@ -1,12 +1,12 @@
 ---
-id: investment-order
-title: Investment Order
-section: Castle Growth
+id: what-to-upgrade-first
+title: What to Upgrade First
+section: Buildings
 order: 55
 updated: 2026-12-06
 ---
 
-# Investment Order
+# What to Upgrade First
 
 Displayed power tracks progress, but it doesn't measure how well a squad fights. Favor permanent investments that improve combat, unlock content, or speed up progression. Don't invest just because an upgrade gives a big power number.
 

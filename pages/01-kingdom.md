@@ -1,14 +1,12 @@
 ---
-id: home
-title: Home
-section: Home
-order: 0
+id: kingdom
+title: Kingdom
+section: Alliance & Kingdom
+order: 1
 updated: 2026-12-07
 ---
 
-# Welcome to KOZ
-
-This is your Alliance Hub! It's intended to be a central resource whenever you're looking for details, answers to questions, strategies, and much more! It'll be updated periodically, so check back often!
+# Kingdom
 
 ## NAP Rules
 
