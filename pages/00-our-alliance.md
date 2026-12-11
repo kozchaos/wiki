@@ -1,12 +1,14 @@
 ---
-id: member-expectations
-title: Member Expectations & Ranks
-section: Alliance & Game Basics
-order: 1
+id: our-alliance
+title: Our Alliance
+section: Alliance & Kingdom
+order: 0
 updated: 2026-12-07
 ---
 
-# Active Member Expectations
+# Welcome to KOZ
+
+This is your Alliance Hub! It's intended to be a central resource whenever you're looking for details, answers to questions, strategies, and much more! It'll be updated periodically, so check back often!
 
 ## Who is KOZ
 

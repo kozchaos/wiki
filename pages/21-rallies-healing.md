@@ -1,7 +1,7 @@
 ---
 id: rallies-healing
 title: Rallies & Healing
-section: Map & Combat
+section: Gameplay
 order: 21
 updated: 2026-12-06
 ---

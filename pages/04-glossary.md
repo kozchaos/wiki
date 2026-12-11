@@ -1,14 +1,14 @@
 ---
 id: glossary
 title: Glossary
-section: Alliance & Game Basics
+section: Glossary
 order: 4
 updated: 2026-12-06
 ---
 
 # Glossary
 
-**NAP**: Non-aggression pact. The rules the top alliances on our server follow so we don't plunder each other. See [Home](home).
+**NAP**: Non-aggression pact. The rules the top alliances on our server follow so we don't plunder each other. See [Kingdom](kingdom).
 
 **R1 to R5**: Alliance ranks. R5 is the alliance leader, R4s are officers, and R1 to R3 are members.
 

@@ -1,7 +1,7 @@
 ---
 id: routines-checklists
 title: Daily Routines & Checklists
-section: Alliance & Game Basics
+section: Gameplay
 order: 2
 updated: 2026-12-07
 ---
@@ -32,7 +32,7 @@ updated: 2026-12-07
 > **Prioritize upgrades and resource spending for the days and times they score,** like Race to Ace windows or Alliance Duel days.
 
 - Is it a prerequisite for your next milestone?
-- What does the full building chain cost? See [Buildings](buildings).
+- What does the full building chain cost? See [Buildings](castle).
 - How long will it take?
 - Does the ROI make sense? See [Economy & ROI](economy-roi).
 - Will it delay your Castle, research, or soldiers?

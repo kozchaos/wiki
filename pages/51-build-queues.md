@@ -1,7 +1,7 @@
 ---
 id: build-queues
 title: Build Queues & Scholar Towers
-section: Castle Growth
+section: Buildings
 order: 51
 updated: 2026-12-08
 ---

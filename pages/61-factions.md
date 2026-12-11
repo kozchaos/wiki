@@ -1,7 +1,7 @@
 ---
 id: factions
 title: Factions
-section: Heroes & Gear
+section: Heroes & Squads
 order: 61
 updated: 2026-12-04
 ---

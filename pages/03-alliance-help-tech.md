@@ -1,7 +1,7 @@
 ---
 id: alliance-help-tech
 title: Alliance Help & Tech
-section: Alliance & Game Basics
+section: Gameplay
 order: 3
 updated: 2026-12-07
 ---

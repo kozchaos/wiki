@@ -1,7 +1,7 @@
 ---
 id: gathering-bookmarks
 title: Gathering & Bookmarks
-section: Map & Combat
+section: Gameplay
 order: 20
 updated: 2026-12-06
 ---

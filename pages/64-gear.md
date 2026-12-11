@@ -1,7 +1,7 @@
 ---
 id: gear
 title: Gear
-section: Heroes & Gear
+section: Heroes & Squads
 order: 64
 updated: 2026-12-06
 ---

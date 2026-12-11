@@ -1,7 +1,7 @@
 ---
 id: castle-defense
 title: Castle Defense
-section: Protection & Security
+section: Gameplay
 order: 12
 updated: 2026-12-06
 ---
