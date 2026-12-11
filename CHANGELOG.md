@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-Planned as v2.0.0.
+## v2.0.0 (2026-12-10)
 
 - New menu: nine sections down the side on desktop, with each section's pages as tabs above the page. On phones, a Sections button under the banner opens the section list, and the page tabs wrap below it.
 - New sections: Alliance & Kingdom, Glossary, Events, Gameplay, Heroes & Squads, Buildings, Research, Links & Tools.
