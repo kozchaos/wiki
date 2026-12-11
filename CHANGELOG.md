@@ -4,7 +4,7 @@
 
 ## v2.0.0 (2026-12-10)
 
-- New menu: nine sections down the side on desktop, with each section's pages as tabs above the page. On phones, a Sections button under the banner opens the section list, and the page tabs wrap below it.
+- New menu: eight sections down the side on desktop, with each section's pages as tabs above the page. On phones, a Sections button under the banner opens the section list, and the page tabs wrap below it.
 - New sections: Alliance & Kingdom, Glossary, Events, Gameplay, Heroes & Squads, Buildings, Research, Links & Tools.
 - Home split into Our Alliance (welcome) and Kingdom (NAP Rules, Kingdom Laws). Member Expectations & Ranks merged into Our Alliance.
 - Renamed pages: Current Ops, Squad Building, What to Upgrade First, Castle, Links & Tools. Old links, including links to a section of a page, still open the right place.
