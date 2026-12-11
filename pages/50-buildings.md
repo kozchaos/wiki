@@ -6,7 +6,7 @@ order: 50
 updated: 2026-12-08
 ---
 
-# Buildings
+# Castle
 
 > **Ignore the in-game "Recommended" upgrades.** They level every building evenly and slow castle development and progression by weeks. <!-- C49 -->
 > Tap your Castle, check the 2 to 3 buildings required for the next level, and upgrade only those until Castle 20. <!-- C50 -->

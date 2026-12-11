@@ -6,7 +6,7 @@ order: 5
 updated: 2026-12-08
 ---
 
-# Additional Resources
+# Links & Tools
 
 Outside sites worth knowing about. Check new info against the game itself, since outside sites can fall behind updates.
 
