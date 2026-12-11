@@ -1,7 +1,7 @@
 ---
 id: how-we-run-ops
 title: How We Run Ops
-section: Ops
+section: Alliance & Kingdom
 order: 31
 updated: 2026-12-06
 ---

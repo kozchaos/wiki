@@ -1,7 +1,7 @@
 ---
 id: resource-safety
 title: Resource Safety
-section: Protection & Security
+section: Gameplay
 order: 11
 updated: 2026-12-06
 ---

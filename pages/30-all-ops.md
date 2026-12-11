@@ -1,7 +1,7 @@
 ---
 id: current-ops
-title: All Ops
-section: Ops
+title: Current Ops
+section: Alliance & Kingdom
 order: 30
 updated: 2026-12-06
 ---

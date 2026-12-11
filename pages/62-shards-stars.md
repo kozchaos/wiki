@@ -1,7 +1,7 @@
 ---
 id: shards-stars
 title: Shards & Stars
-section: Heroes & Gear
+section: Heroes & Squads
 order: 62
 updated: 2026-12-06
 ---

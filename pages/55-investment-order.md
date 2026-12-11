@@ -1,7 +1,7 @@
 ---
-id: investment-order
-title: Investment Order
-section: Castle Growth
+id: what-to-upgrade-first
+title: What to Upgrade First
+section: Buildings
 order: 55
 updated: 2026-12-06
 ---

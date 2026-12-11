@@ -1,7 +1,7 @@
 ---
 id: shields
 title: Shields
-section: Protection & Security
+section: Gameplay
 order: 10
 updated: 2026-12-06
 ---

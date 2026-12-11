@@ -1,7 +1,7 @@
 ---
 id: research-trees
 title: Research Trees
-section: Castle Growth
+section: Research
 order: 52
 updated: 2026-12-06
 ---

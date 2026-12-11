@@ -1,7 +1,7 @@
 ---
-id: buildings
-title: Buildings
-section: Castle Growth
+id: castle
+title: Castle
+section: Buildings
 order: 50
 updated: 2026-12-08
 ---

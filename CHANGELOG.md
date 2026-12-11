@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+Planned as v2.0.0.
+
+- New menu: nine sections down the side on desktop, with each section's pages as tabs above the page. On phones, a Sections button under the banner opens the section list, and the page tabs wrap below it.
+- New sections: Alliance & Kingdom, Glossary, Events, Gameplay, Heroes & Squads, Buildings, Research, Links & Tools.
+- Home split into Our Alliance (welcome) and Kingdom (NAP Rules, Kingdom Laws). Member Expectations & Ranks merged into Our Alliance.
+- Renamed pages: Current Ops, Squad Building, What to Upgrade First, Castle, Links & Tools. Old links, including links to a section of a page, still open the right place.
+- New Modern Royal Purple colors in light and dark mode, matched to the crest.
+- Compact banner on phones, with search behind an icon.
+- One content width on desktop, so text, tables and boxes line up.
+- Fewer font sizes, lighter tabs.
 - The site is now built and published by GitHub Actions from the page sources in this repo.
 - Added a contributor guide and this changelog.
 

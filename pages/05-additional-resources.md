@@ -1,7 +1,7 @@
 ---
-id: additional-resources
-title: Additional Resources
-section: Alliance & Game Basics
+id: links-and-tools
+title: Links & Tools
+section: Links & Tools
 order: 5
 updated: 2026-12-08
 ---

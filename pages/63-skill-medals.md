@@ -1,7 +1,7 @@
 ---
 id: skill-medals
 title: Skill Medals
-section: Heroes & Gear
+section: Heroes & Squads
 order: 63
 updated: 2026-12-06
 ---

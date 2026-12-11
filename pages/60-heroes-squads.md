@@ -1,7 +1,7 @@
 ---
-id: heroes-squads
-title: Heroes & Squads
-section: Heroes & Gear
+id: squad-building
+title: Squad Building
+section: Heroes & Squads
 order: 60
 updated: 2026-12-06
 ---
