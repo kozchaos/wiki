@@ -1,4 +1,5 @@
-// The member table. Reads the newest member capture; nothing is edited here.
+// The member table. Rank, castle and last login come from the Member List capture. Power, kills and
+// donations come from the Rankings capture, which has exact numbers for everyone. Nothing is edited here.
 (function (root, factory) {
   const api = factory(root);
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -11,17 +12,26 @@
     castle: { label: "stat.castle", num: true },
     lastLogin: { label: "members.lastLogin", num: true, asc: true },
     kills: { label: "stat.kills", num: true },
-    hearts: { label: "profile.hearts", num: true }
+    donations: { label: "members.donations", num: true }
   };
-  const BASE = ["name", "rank", "power", "castle", "lastLogin"];
-  const OPTIONAL = ["kills", "hearts"];
+  const BASE = ["name", "rank", "power", "castle", "lastLogin", "kills", "donations"];
   const RANKS = ["R5", "R4", "R3", "R2", "R1"];
-  const state = { q: "", rank: "", sort: "rank", dir: -1, extra: [] };
+  const state = { q: "", rank: "", sort: "rank", dir: -1 };
 
   function value(member, key) {
     if (key === "lastLogin") return root.KozData.hoursSince(member.lastLogin);
     if (key === "name") return member.name.toLowerCase();
     return member[key] == null ? null : member[key];
+  }
+
+  // One row per member on the Member List. Its own power is the fallback for anyone not yet in the rankings.
+  function joined(capture, rankings) {
+    const rows = {};
+    ((rankings && rankings.members) || []).forEach(function (r) { rows[r.name] = r; });
+    return capture.members.map(function (m) {
+      const r = rows[m.name] || {};
+      return { name: m.name, rank: m.rank, castle: m.castle, lastLogin: m.lastLogin, power: r.power == null ? m.power : r.power, kills: r.kills == null ? null : r.kills, donations: r.donations == null ? null : r.donations };
+    });
   }
 
   function select(list, opts) {
@@ -56,14 +66,14 @@
     return node;
   }
 
-  function view(capture) {
+  function view(capture, rankings) {
     const t = root.KozI18n.t;
     const page = make("div", { class: "members" }, [make("h1", {}, [t("members.title")])]);
     if (!capture || !Array.isArray(capture.members)) {
       page.append(make("p", { class: "err", role: "alert" }, [t("members.missing")]));
       return page;
     }
-    const list = capture.members;
+    const list = joined(capture, rankings);
     const chips = make("div", { class: "chips", role: "group", "aria-label": t("members.byRank") });
     const sum = make("p", { class: "sum", "aria-live": "polite" });
     const head = make("tr");
@@ -82,15 +92,14 @@
       let text = raw;
       if (raw == null) text = "–";
       else if (key === "power" || key === "kills") text = short(raw);
-      else if (key === "hearts") text = raw.toLocaleString("en-US");
+      else if (key === "donations") text = raw.toLocaleString("en-US");
       const away = key === "lastLogin" && root.KozData.hoursSince(raw) >= 72;
-      return make("td", { class: "num" + (raw == null ? " mute" : ""), title: raw == null ? t("members.notCaptured") : null },
+      return make("td", { class: "num" + (raw == null ? " mute" : ""), title: raw == null ? t("members.notCaptured") : key === "power" || key === "kills" ? raw.toLocaleString("en-US") : null },
         [make("span", { class: away ? "away" : null }, [String(text)])]);
     }
 
     function draw(focus) {
-      const keys = BASE.concat(OPTIONAL.filter(function (k) { return state.extra.includes(k); }));
-      if (!keys.includes(state.sort)) { state.sort = "rank"; state.dir = -1; }
+      const keys = BASE;
       const shown = select(list, state);
       chips.replaceChildren.apply(chips, [""].concat(RANKS).map(function (r) {
         const count = r ? list.filter(function (m) { return m.rank === r; }).length : list.length;
@@ -120,22 +129,12 @@
 
     const search = make("input", { id: "member-q", type: "search", autocomplete: "off", placeholder: t("members.search"), "aria-label": t("members.search"), oninput: function (e) { state.q = e.target.value; draw(); } });
     search.value = state.q;
-    const columns = make("details", { class: "columns" }, [
-      make("summary", {}, [t("members.columns")]),
-      make("div", {}, OPTIONAL.map(function (key) {
-        const box = make("input", { type: "checkbox", id: "col-" + key, onchange: function () {
-          state.extra = OPTIONAL.filter(function (k) { return k === key ? box.checked : state.extra.includes(k); });
-          draw();
-        } });
-        box.checked = state.extra.includes(key);
-        return make("label", {}, [box, t(COLUMNS[key].label)]);
-      }))
-    ]);
-    columns.addEventListener("keydown", function (e) { if (e.key === "Escape") columns.open = false; });
     page.append(
-      root.KozData.stamp(capture.capturedAt),
+      root.KozData.stamp(capture.capturedAt, t("members.listData")),
+      rankings ? root.KozData.stamp(rankings.capturedAt, t("members.rankData")) : "",
+      rankings && !rankings.donationsFinal ? make("p", { class: "stamp" }, [t("members.donationsOpen")]) : "",
       make("div", { class: "tools" }, [search, chips]),
-      make("div", { class: "under" }, [sum, columns]),
+      make("div", { class: "under" }, [sum]),
       wrap
     );
     draw();
@@ -143,5 +142,5 @@
     return page;
   }
 
-  return { view: view, select: select, short: short };
+  return { view: view, joined: joined, select: select, short: short };
 });

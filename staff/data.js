@@ -29,16 +29,19 @@
     return Math.max(0, Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - from) / DAY));
   }
 
-  function formatStamp(value, lang) {
+  // brief: the reader already knows the year and time zone (their own), as in a column of dates.
+  function formatStamp(value, lang, brief, dateOnly) {
     const stamp = parseStamp(value);
     if (!stamp) return "";
-    const opts = { year: "numeric", month: "short", day: "numeric" };
-    if (!stamp.dayOnly) Object.assign(opts, { hour: "numeric", minute: "2-digit", timeZoneName: "short" });
+    const opts = { month: "short", day: "numeric" };
+    if (!brief) opts.year = "numeric";
+    if (!stamp.dayOnly && !dateOnly) Object.assign(opts, { hour: "numeric", minute: "2-digit" }, brief ? {} : { timeZoneName: "short" });
     return new Intl.DateTimeFormat(LOCALE[lang] || LOCALE.en, opts).format(stamp.at);
   }
 
   // The "Last updated" line. Every table and report on the council shows one.
-  function stamp(value) {
+  // label: names the data when a page shows more than one date.
+  function stamp(value, label) {
     const i18n = root.KozI18n;
     const p = document.createElement("p");
     p.className = "stamp";
@@ -49,6 +52,7 @@
       when: when,
       age: days === 0 ? i18n.t("data.today") : days === 1 ? i18n.t("data.yesterday") : i18n.t("data.daysAgo", { n: days })
     });
+    if (label) p.prepend(label + ": ");
     return p;
   }
 
@@ -63,6 +67,39 @@
     return first ? fetchJson("data/" + set + "/" + first.file) : null;
   }
 
+  // Every capture of a set, newest first, for records the game may stop showing.
+  async function all(set, fetchJson) {
+    const index = await fetchJson("data/" + set + "/index.json");
+    const files = await Promise.all(newestFirst(index && index.captures).map(function (c) { return fetchJson("data/" + set + "/" + c.file); }));
+    return files.filter(Boolean);
+  }
+
+  function make(tag, attrs, kids) {
+    const node = document.createElement(tag);
+    Object.keys(attrs || {}).forEach(function (k) {
+      if (k.slice(0, 2) === "on") node.addEventListener(k.slice(2), attrs[k]);
+      else if (attrs[k] != null) node.setAttribute(k, attrs[k]);
+    });
+    (kids || []).forEach(function (kid) { if (kid != null) node.append(kid); });
+    return node;
+  }
+
+  // A read-only table. cols: [label key, "name" | "num" | none]. The first column names the row.
+  function table(cols, rows) {
+    const t = root.KozI18n.t;
+    const wrap = make("div", { class: "member-wrap plain" }, [make("table", {}, [
+      make("thead", {}, [make("tr", {}, cols.map(function (c) { return make("th", { scope: "col", class: c[1] }, [t(c[0])]); }))]),
+      make("tbody", {}, rows.map(function (row) {
+        return make("tr", {}, row.map(function (v, i) { return i ? make("td", { class: cols[i][1] }, [v]) : make("th", { scope: "row", class: "name" }, [v]); }));
+      }))
+    ])]);
+    new ResizeObserver(function () {
+      wrap.classList.remove("scrolls");
+      if (wrap.firstElementChild.offsetWidth > wrap.clientWidth + 1) wrap.classList.add("scrolls");
+    }).observe(wrap);
+    return wrap;
+  }
+
   // The game shows "Online", "11m ago", "5h ago" or "2d ago". Hours make those sortable.
   function hoursSince(text) {
     if (!text) return null;
@@ -71,5 +108,5 @@
     return m ? Number(m[1]) * { m: 1 / 60, h: 1, d: 24 }[m[2].toLowerCase()] : null;
   }
 
-  return { parseStamp: parseStamp, daysOld: daysOld, formatStamp: formatStamp, stamp: stamp, newestFirst: newestFirst, latest: latest, hoursSince: hoursSince };
+  return { parseStamp: parseStamp, daysOld: daysOld, formatStamp: formatStamp, stamp: stamp, newestFirst: newestFirst, latest: latest, all: all, make: make, table: table, hoursSince: hoursSince };
 });

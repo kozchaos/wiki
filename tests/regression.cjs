@@ -143,9 +143,9 @@ assert(withoutWeek.length === 2 && withoutWeek[0] === "TakandTak" && withoutWeek
   i18n.setLang("en");
   assert(i18n.choices().indexOf("es") >= 0 && i18n.choices().indexOf("pt") >= 0 && i18n.choices().indexOf("en") < 0, "English offers Español and Português");
   const used = {};
-  const keyRe = /\bt\("([a-zA-Z0-9.]+)"(?=\s*[,)])/g;
+  const keyRe = /(?:\bt\(|\[|\? |: )"([a-z]+\.[a-zA-Z0-9]+)"(?=\s*[,)\]])/g;
   let found;
-  const sources = loginSource + memberSource + dataSource + fs.readFileSync(path.join(staff, "duel.js"), "utf8");
+  const sources = loginSource + memberSource + dataSource + ["duel.js", "goldmine.js", "captains.js", "dashboard.js"].map(function (f) { return fs.readFileSync(path.join(staff, f), "utf8"); }).join("");
   while ((found = keyRe.exec(sources))) used[found[1]] = true;
   Object.keys(used).forEach(function (key) {
     ["en", "es", "pt"].forEach(function (code) {
@@ -226,6 +226,32 @@ assert(withoutWeek.length === 2 && withoutWeek[0] === "TakandTak" && withoutWeek
       assert(p.total === p.days.reduce(function (s, v) { return s + (v || 0); }, 0), f + " total of " + p.name);
     });
   });
+  const read = function (set) {
+    const dir = path.join(sets, set);
+    return fs.readdirSync(dir).filter(function (f) { return f !== "index.json"; }).map(function (f) { return JSON.parse(fs.readFileSync(path.join(dir, f), "utf8")); });
+  };
+  const whole = function (n) { return Number.isInteger(n) && n >= 0; };
+  const timed = function (at) { const s = data.parseStamp(at); return s && !s.dayOnly; };
+  read("rankings").forEach(function (c) {
+    assert(typeof c.donationsFinal === "boolean", "rankings say whether the donation week was over");
+    assert(new Set(c.members.map(function (m) { return m.name; })).size === c.members.length, "rankings list each member once");
+    c.members.forEach(function (m) { assert(whole(m.power) && whole(m.kills) && whole(m.donations), "rankings row of " + m.name); });
+  });
+  read("goldmine").forEach(function (c) {
+    c.battles.forEach(function (b) {
+      assert(timed(b.at) && /^[AB]$/.test(b.group) && whole(b.gold) && whole(b.players) && whole(b.opponent.gold) && whole(b.opponent.players), "gold mine battle " + b.at);
+      assert(b.win === (b.gold > b.opponent.gold), "more gold wins " + b.at);
+    });
+  });
+  read("goldmine-groups").forEach(function (c) {
+    c.members.forEach(function (m) { assert(/^R[1-5]$/.test(m.rank) && !(m.group && m.alternate), "gold mine group of " + m.name); });
+  });
+  read("captains").forEach(function (c) { c.appointments.forEach(function (a) { assert(timed(a.at) && a.captain && a.by, "captain entry " + a.at); }); });
+  const mine = load("goldmine.js", sandbox);
+  const captains = load("captains.js", sandbox);
+  const log = [{ appointments: [{ at: "2026-12-02T00:00:00Z", captain: "A", by: "X" }, { at: "2026-12-01T00:00:00Z", captain: "B", by: "X" }] }, { appointments: [{ at: "2026-12-01T00:00:00Z", captain: "B", by: "X" }, { at: "2026-11-30T00:00:00Z", captain: "A", by: "X" }] }];
+  assert(captains.history(log).length === 3 && captains.turns(captains.history(log))[0].count === 2, "two captain captures merge without repeats");
+  assert(mine.battles([{ battles: [{ at: "b" }, { at: "a" }] }, { battles: [{ at: "a" }, { at: "0" }] }]).map(function (b) { return b.at; }).join() === "b,a,0", "two gold mine captures merge without repeats");
   const duel = load("duel.js", sandbox);
   const R = duel.RULE;
   const four = { days: ["final", "final", "final", "final", "open", "none"] };
@@ -245,11 +271,13 @@ assert(withoutWeek.length === 2 && withoutWeek[0] === "TakandTak" && withoutWeek
     const row = auth.ROSTER.find(function (x) { return x.name === m.name; });
     return row && row.role === m.rank && row.power === m.power && row.castle === m.castle && row.kills === m.kills && row.hearts === m.hearts;
   }), "Dec 13 member file matches the roster it came from");
+  const join = members.joined({ members: [{ name: "A", rank: "R1", power: 1, castle: 2, lastLogin: "Online" }, { name: "B", rank: "R1", power: 5, castle: 2, lastLogin: "Online" }] }, { members: [{ name: "A", power: 9, kills: 0, donations: 0 }, { name: "Gone", power: 7, kills: 1, donations: 1 }] });
+  assert(join.length === 2 && join[0].power === 9 && join[0].kills === 0 && join[1].power === 5 && join[1].kills === null, "rankings fill in members, and only members on the list show");
   const by = function (q, rank, sort, dir) { return members.select(first.members, { q: q, rank: rank, sort: sort, dir: dir }).map(function (m) { return m.name; }); };
   assert(by("", "", "rank", -1)[0] === "ThreeTrees" && by("", "", "power", -1)[0] === "KKenny", "member sorting");
   assert(by("", "", "power", -1).slice(-2).sort().join() === "Lord Peterson,Mannyflowers" && by("", "", "power", 1).slice(-2).sort().join() === "Lord Peterson,Mannyflowers", "missing values stay last both ways");
   assert(by("dan", "R4", "name", 1).join() === "Danimals", "member search and rank filter");
-  assert(memberSource.includes("KozData.stamp(capture.capturedAt)") && loginSource.includes("KozData.stamp(KozAuth.READING_DATE)"), "member table and weekly ranking show when they were updated");
+  assert(memberSource.includes("KozData.stamp(capture.capturedAt") && memberSource.includes("KozData.stamp(rankings.capturedAt"), "the member table dates both of its sources");
 
   const text = [
     "nome;data;tipo;descricao;print",

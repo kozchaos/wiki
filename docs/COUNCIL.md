@@ -48,6 +48,14 @@ The tests check all of this.
 - `total` must equal the sum of the days. Read the weekly ranking last and use it to check every player.
 - Only the current week shows in the game.
 
+### Other sets
+
+- `rankings`: power, kills and weekly donations from the in-game Rankings page. The member table takes power from here and everything else from `members`, so each field has one source. Donations are a running total that resets Sundays at 5 PM MT; `donationsFinal` is true only when the week had closed.
+- `goldmine`: battle results. `at` is the server time the game shows, which is when the battle ends. All captures are merged, because the game may keep only the latest battles.
+- `goldmine-groups`: who was picked for each group before a battle.
+- `captains`: Cargo Ship captain appointments from the Alliance Log. All captures are merged.
+- A Duel week can have no opponent points (the week of Dec 7 came from a KOZ-only report). The page says so.
+
 ### Calculated fields
 
 Keep anything worked out from the data, such as the activity tier, out of the data files. Work it out in the page, show the rule next to the result, and let the reader change it where that helps. The starting tier rule in `staff/duel.js` came from REAP and is not agreed for KOZ.

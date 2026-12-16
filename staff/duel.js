@@ -73,7 +73,10 @@
     return node;
   }
 
-  function view(capture) {
+  function full(a) { return "[" + a.tag + "]" + (a.name ? " " + a.name : ""); }
+
+  // weeks: every week on file, newest first. onWeek(week) loads another one.
+  function view(capture, weeks, onWeek) {
     const t = root.KozI18n.t;
     const page = make("div", { class: "members duel" }, [make("h1", {}, [t("duel.title")])]);
     if (!capture || !Array.isArray(capture.players)) {
@@ -81,7 +84,6 @@
       return page;
     }
     rule = rule || loadRule();
-    const full = function (a) { return "[" + a.tag + "] " + a.name; };
     const num = function (n) { return n.toLocaleString("en-US"); };
     const dayHead = function (i) {
       return make("span", {}, [t("duel." + DAYS[i]), capture.days[i] === "open" ? make("small", { class: "open" }, [" " + t("duel.open")]) : null]);
@@ -90,7 +92,10 @@
     // Alliance against alliance
     const us = capture.alliances[0];
     const them = capture.alliances[1];
-    const totals = capture.alliances.map(function (a) {
+    // Week 3 came from a KOZ-only report, so a week can have no opponent points.
+    const sidesWithPoints = capture.alliances.filter(function (a) { return capture.players.some(function (p) { return p.alliance === a.tag; }); });
+    if (!sidesWithPoints.some(function (a) { return a.tag === state.side; })) state.side = us.tag;
+    const totals = sidesWithPoints.map(function (a) {
       const d = DAYS.map(function (x, i) { return capture.days[i] === "none" ? null : dayTotal(capture, a.tag, i); });
       return d.concat(d.reduce(function (s, v) { return s + (v || 0); }, 0));
     });
@@ -98,9 +103,9 @@
       make("thead", {}, [make("tr", {}, [make("th", { scope: "col", class: "name" }, [t("duel.alliance")])].concat(
         DAYS.map(function (d, i) { return make("th", { scope: "col", class: "num" }, [dayHead(i)]); }),
         make("th", { scope: "col", class: "num" }, [t("duel.week")])))]),
-      make("tbody", {}, capture.alliances.map(function (a, row) {
+      make("tbody", {}, sidesWithPoints.map(function (a, row) {
         return make("tr", {}, [make("th", { scope: "row", class: "name" }, [full(a)])].concat(totals[row].map(function (v, i) {
-          const ahead = v != null && v > totals[1 - row][i];
+          const ahead = v != null && totals.length > 1 && v > totals[1 - row][i];
           return make("td", { class: "num" + (v == null ? " mute" : ""), title: v == null ? null : num(v) }, [v == null ? "–" : ahead ? make("b", { class: "ahead" }, [points(v)]) : points(v)]);
         })));
       }))
@@ -142,7 +147,7 @@
         if (x != null && x !== y) return (typeof x === "string" ? x.localeCompare(y) : x - y) * state.dir;
         return b.total - a.total || a.name.localeCompare(b.name);
       });
-      sides.replaceChildren.apply(sides, [us, them].map(function (a) {
+      sides.replaceChildren.apply(sides, sidesWithPoints.map(function (a) {
         return make("button", { type: "button", "data-side": a.tag, "aria-pressed": String(state.side === a.tag), onclick: function () { state.side = a.tag; draw('[data-side="' + a.tag + '"]'); } }, [full(a)]);
       }));
       tiers.replaceChildren.apply(tiers, [""].concat(TIERS).map(function (k) {
@@ -231,8 +236,12 @@
     const search = make("input", { id: "duel-q", type: "search", autocomplete: "off", placeholder: t("members.search"), "aria-label": t("members.search"), oninput: function (e) { state.q = e.target.value; draw(); } });
     search.value = state.q;
     page.append(
+      weeks && weeks.length > 1 ? make("div", { class: "chips weeks", role: "group", "aria-label": t("duel.pickWeek") }, weeks.map(function (w) {
+        return make("button", { type: "button", id: "week-" + w.week, "aria-pressed": String(w.week === capture.week), onclick: function () { onWeek(w.week); } }, [t("duel.weekOf", { week: root.KozData.formatStamp(w.week, root.KozI18n.lang(), true) })]);
+      })) : "",
       root.KozData.stamp(capture.capturedAt),
       make("p", { class: "match" }, [t("duel.match", { week: root.KozData.formatStamp(capture.week, root.KozI18n.lang()), us: full(us), them: full(them) })]),
+      sidesWithPoints.length < 2 ? make("p", { class: "sum" }, [t("duel.noOpponent")]) : "",
       versus,
       make("h2", {}, [t("duel.players")]),
       make("div", { class: "tools" }, [search, sides]),
@@ -244,5 +253,5 @@
     return page;
   }
 
-  return { view: view, tierOf: tierOf, average: average, dayTotal: dayTotal, validRule: validRule, points: points, RULE: RULE, DAYS: DAYS };
+  return { view: view, full: full, tierOf: tierOf, average: average, dayTotal: dayTotal, validRule: validRule, points: points, RULE: RULE, DAYS: DAYS };
 });
