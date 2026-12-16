@@ -39,7 +39,8 @@
     return String(n);
   }
 
-  function columns(t) {
+  // listed: when the Member List was read. The game says "5h ago", which only holds for that moment.
+  function columns(t, listed) {
     const exact = function (r, v) { return v == null ? t("members.notCaptured") : v.toLocaleString("en-US"); };
     const abbr = function (r, v) { return v == null ? "–" : short(v); };
     return [
@@ -48,7 +49,7 @@
       { key: "power", label: t("stat.power"), num: true, value: function (m) { return m.power; }, cell: abbr, title: exact,
         sub: function (rows) { return t("members.total", { n: short(rows.reduce(function (s, m) { return s + (m.power || 0); }, 0)) }); } },
       { key: "castle", label: t("stat.castle"), num: true, value: function (m) { return m.castle; } },
-      { key: "lastLogin", label: t("members.lastLogin"), num: true, asc: true, value: function (m) { return root.KozData.hoursSince(m.lastLogin); },
+      { key: "lastLogin", label: t("members.lastLogin"), num: true, asc: true, sub: function () { return t("members.asOf", { when: root.KozData.formatStamp(listed, root.KozI18n.lang(), true) }); }, value: function (m) { return root.KozData.hoursSince(m.lastLogin); },
         cell: function (m) { return root.KozUI.make("span", { class: daysOff(m) >= 1 ? "away" : null }, [m.lastLogin || "–"]); } },
       { key: "kills", label: t("stat.kills"), num: true, value: function (m) { return m.kills; }, cell: abbr, title: exact },
       { key: "donations", label: t("members.donations"), num: true, value: function (m) { return m.donations; }, cell: function (m, v) { return v == null ? "–" : v.toLocaleString("en-US"); },
@@ -66,7 +67,7 @@
     }
     if (LOW[low]) { state.q = ""; state.on = {}; }
     page.append(root.KozTable.create({
-      rows: joined(capture, rankings), cols: columns(t), state: state, search: "member-q",
+      rows: joined(capture, rankings), cols: columns(t, capture.capturedAt), state: state, search: "member-q",
       nameOf: function (m) { return m.name; },
       tie: function (a, b) { return (b.power || 0) - (a.power || 0) || a.name.localeCompare(b.name); },
       filters: [{ key: "rank", label: t("col.rank"), options: [{ key: "", label: t("members.all") }].concat(RANKS.map(function (r) { return { key: r, label: r, test: function (m) { return m.rank === r; } }; })) }],

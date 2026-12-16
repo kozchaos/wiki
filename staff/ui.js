@@ -16,15 +16,13 @@
   }
 
   // When the data was captured. Every table and report shows this, in the same place: the right end of
-  // the line above it. items: [label, capturedAt]; the label is for pages with more than one date.
+  // the line above it. Only the date and time: "today" or "2 days ago" stops being true. items: [label, capturedAt]; the label is for pages with more than one date.
   function updated(items) {
     const t = root.KozI18n.t;
     const lang = root.KozI18n.lang();
     return make("p", { class: "updated" }, items.map(function (item) {
-      const days = root.KozData.daysOld(item[1]);
       const full = root.KozData.formatStamp(item[1], lang);
-      const age = days === 0 ? t("data.today") : days === 1 ? t("data.yesterday") : t("data.daysAgo", { n: days });
-      return make("span", { title: full || null }, [(item[0] || t("data.updated")) + " " + (full ? root.KozData.formatStamp(item[1], lang, true) + " (" + age + ")" : t("data.noDate"))]);
+      return make("span", { title: full || null }, [(item[0] || t("data.updated")) + " " + (full ? root.KozData.formatStamp(item[1], lang, true) : t("data.noDate"))]);
     }));
   }
 

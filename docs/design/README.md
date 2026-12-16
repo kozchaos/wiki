@@ -62,6 +62,7 @@ The KOZ Council is a leadership site for the R4s and R5 of [KOZ] Chaos in Top Lo
 ## Words and numbers
 
 - Plain, short labels: "Low activity", "Days offline", "No turn yet". Sentence case, no exclamation marks and no emoji.
+- Give dates and times, never "today" or "2 days ago". Where the game itself says "5h ago", the column says as of when.
 - Say when data is partial: "Wed (so far)", "resets Sun 5 PM MT".
 - Power is in millions with one decimal, 38.0M. Duel points have two, 12.05M. The exact number shows on hover.
 - A dash means no value was captured. It is not zero.

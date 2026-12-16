@@ -5,7 +5,6 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.KozData = api;
 })(typeof self !== "undefined" ? self : this, function () {
-  const DAY = 86400000;
   const LOCALE = { en: "en-US", es: "es", pt: "pt-BR" };
 
   // "2026-12-13" when only the day is known, or a full time with its offset ("2026-12-15T22:01:00-07:00").
@@ -19,14 +18,6 @@
     if (!/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2})?(Z|[+-]\d{2}:\d{2})$/.test(text)) return null;
     const at = new Date(text);
     return Number.isNaN(at.getTime()) ? null : { at: at, dayOnly: false };
-  }
-
-  function daysOld(value, now) {
-    const stamp = parseStamp(value);
-    if (!stamp) return null;
-    const from = new Date(stamp.at.getFullYear(), stamp.at.getMonth(), stamp.at.getDate());
-    const n = now || new Date();
-    return Math.max(0, Math.round((new Date(n.getFullYear(), n.getMonth(), n.getDate()) - from) / DAY));
   }
 
   // brief: the reader already knows the year and time zone (their own), as in a column of dates.
@@ -76,5 +67,5 @@
     return m ? Number(m[1]) * { m: 1 / 60, h: 1, d: 24 }[m[2].toLowerCase()] : null;
   }
 
-  return { parseStamp: parseStamp, daysOld: daysOld, formatStamp: formatStamp, formatDay: formatDay, mountainDay: mountainDay, newestFirst: newestFirst, latest: latest, all: all, hoursSince: hoursSince };
+  return { parseStamp: parseStamp, formatStamp: formatStamp, formatDay: formatDay, mountainDay: mountainDay, newestFirst: newestFirst, latest: latest, all: all, hoursSince: hoursSince };
 });

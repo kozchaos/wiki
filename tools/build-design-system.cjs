@@ -48,7 +48,7 @@ const tokens = {
         style("heading", px("body"), 700, 1.2, "Table headers and values in a card.", "Daily average"),
         style("control", px("control"), 400, 1.5, "Table controls, inputs and name lists.", "Rank: All"),
         style("badge", px("small"), 700, 1.5, "Ranks and tiers.", "R4"),
-        style("small", px("small"), 400, 1.35, "Dates and notes.", "Updated Dec 15, 11:16 PM (yesterday)")] }
+        style("small", px("small"), 400, 1.35, "Dates and notes.", "Updated Dec 15, 11:16 PM")] }
     ]
   },
   spacing: family("space-"), radius: family("radius-"), shadow: family("shadow-"),
