@@ -129,12 +129,14 @@
 
   // Inside a card: what it is, then how many, with the first few names below. It links to the full list.
   const NAMES = 8;
-  function watch(href, label, names) {
-    const more = names.length - NAMES;
+  // max: how many names to show, 8 unless the list is long and the card has other lines.
+  function watch(href, label, names, max) {
+    const cap = max || NAMES;
+    const more = names.length - cap;
     const line = [make("span", {}, [label]), make("b", {}, [String(names.length)])];
     return make("div", { class: "watch" + (names.length ? "" : " clear") }, [
       names.length ? make("a", { href: href }, line) : make("div", {}, line),
-      names.length ? make("p", {}, [names.slice(0, NAMES).join(", ") + (more > 0 ? " " + root.KozI18n.t("dash.more", { n: more }) : "")]) : null
+      names.length ? make("p", {}, [names.slice(0, cap).join(", ") + (more > 0 ? " " + root.KozI18n.t("dash.more", { n: more }) : "")]) : null
     ]);
   }
 

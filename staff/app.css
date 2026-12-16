@@ -158,6 +158,7 @@ small { font-size: var(--text-small); font-weight: 400; }
 .card dl div, .card li { display: flex; justify-content: space-between; gap: var(--space-12); padding: var(--space-8) 0; border-top: 1px solid var(--line); }
 .card dt { color: var(--mute); }
 .card dd { margin: 0; font-weight: 700; text-align: right; }
+.card dd .open, .card dd small { color: var(--mute); font-weight: 400; }
 .card ol { counter-reset: place; }
 .card li { counter-increment: place; }
 .card li span { flex: 1; overflow-wrap: anywhere; }
@@ -167,7 +168,7 @@ small { font-size: var(--text-small); font-weight: 400; }
 .watch > a, .watch > div { display: flex; justify-content: space-between; gap: var(--space-12); }
 .watch > a { font-weight: 600; }
 .watch b { font-variant-numeric: tabular-nums; }
-.watch p { margin: 0; color: var(--mute); font-size: var(--text-control); }
+.watch p { margin: 0; padding-right: var(--space-40); color: var(--mute); font-size: var(--text-control); }
 .watch.clear { color: var(--mute); }
 .dashboard h2 { margin-top: var(--space-40); }
 @media (max-width: 1180px) { .cards.four { grid-template-columns: 1fr 1fr; } }

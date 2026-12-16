@@ -13,7 +13,6 @@
     const make = UI.make;
     const short = root.KozMembers.short;
     const D = root.KozDuel;
-    const when = function (at) { return root.KozData.formatStamp(at, lang, true); };
     const list = d.members ? root.KozMembers.joined(d.members, d.rankings) : [];
 
     function card(href, title, capturedAt, kids) {
@@ -41,18 +40,23 @@
         return [t("mine.groupN", { g: b.group }) + ", " + root.KozData.formatStamp(b.at, lang, true, true), make("span", {}, ["[" + b.opponent.tag + "] ", UI.result(b.win)])];
       }).concat([[t("dash.allBattles"), t("dash.winLoss", { wins: wins, losses: battles.length - wins })]]))));
     }
-    if (d.captains.length) {
-      crew.push(card("captains", t("captains.title"), d.captains[0].capturedAt, UI.facts(root.KozCaptains.history(d.captains).slice(0, 5).map(function (a) { return [when(a.at), a.captain]; }))));
-    }
     page.append(make("div", { class: "cards three" }, now));
 
     if (d.members && d.captains.length && d.plan) {
-      const log = root.KozCaptains.history(d.captains);
-      const gaps = root.KozCaptains.gaps(log, d.members, d.plan);
-      crew.push(card("captains", t("captains.turnsCard"), [[t("captains.logDate"), d.captains[0].capturedAt], [t("captains.planDate"), d.plan.capturedAt], [t("captains.listDate"), d.members.capturedAt]], [
+      const C = root.KozCaptains;
+      const log = C.history(d.captains);
+      const at = d.captains[0].capturedAt;
+      const gaps = C.gaps(log, d.members, d.plan);
+      const rankOf = {};
+      d.members.members.forEach(function (m) { rankOf[m.name] = m.rank; });
+      // Both cards show one date, the newest read of the log. The pages they open date every source.
+      crew.push(card("captains/upcoming", t("captains.nextCard"), at, UI.facts(C.calendar(d.plan, log, d.duel, rankOf, new Date()).slice(0, 7).map(function (r) {
+        return [root.KozData.formatDay(r.date, lang), r.name ? make("span", {}, [r.name, r.leads ? make("small", {}, [" " + t("captains.leads")]) : null]) : make("span", { class: "open" }, [t("captains.open")])];
+      }))));
+      crew.push(card("captains", t("captains.turnsCard"), at, [
         UI.facts([[t("captains.eligible"), String(gaps.eligible.length)]]),
-        UI.watch("#/captains/no-turn", t("captains.noTurn", { from: root.KozData.formatStamp(log[log.length - 1].at, lang, true, true) }), gaps.noTurn),
-        UI.watch("#/captains/not-scheduled", t("captains.unscheduled"), gaps.unscheduled)
+        UI.watch("#/captains/no-turn", t("captains.noTurn", { from: root.KozData.formatStamp(log[log.length - 1].at, lang, true, true) }), gaps.noTurn, 5),
+        UI.watch("#/captains/not-scheduled", t("captains.unscheduled"), gaps.unscheduled, 5)
       ]));
     }
     if (crew.length) page.append(make("h2", {}, [t("dash.captains")]), make("div", { class: "cards two" }, crew));

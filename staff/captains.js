@@ -78,7 +78,7 @@
     return rows.sort(function (a, b) { return a.date.localeCompare(b.date); });
   }
 
-  // low: a list the dashboard links to, as #/captains/no-turn or #/captains/not-scheduled.
+  // low: a list the dashboard links to, as #/captains/no-turn or #/captains/not-scheduled. "upcoming" opens that view.
   function view(captures, capture, plan, duel, low) {
     const t = root.KozI18n.t;
     const lang = root.KozI18n.lang();
@@ -163,6 +163,7 @@
     }
 
     const VIEWS = { member: ["captains.member", memberTable], date: ["captains.bydate", dateTable], upcoming: ["captains.upcoming", planTable] };
+    if (low === "upcoming") show = "upcoming";
     if (!plan && show === "upcoming") show = "member";
     let table = null;
     let views = make("span");
