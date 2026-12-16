@@ -167,12 +167,11 @@
     render();
   }
 
-  // An open list or "+ Columns" box closes when you click anywhere else.
+  // An open list or box closes when you click anywhere else.
   document.addEventListener("pointerdown", function (e) {
     document.querySelectorAll(".dd").forEach(function (d) { if (!d.contains(e.target)) d.close(); });
     document.querySelectorAll(".block").forEach(function (b) {
-      const panel = b.querySelector(".pop:not([hidden])");
-      if (panel && !panel.contains(e.target) && !e.target.closest(".add")) b.closeColumns();
+      if (!e.target.closest(".pop, .add, .info")) b.close();
     });
   });
   window.addEventListener("hashchange", render);

@@ -144,7 +144,6 @@ const members = load("members.js", sandbox);
   const cal = function (days, now) { return captains.calendar(plan, [], { week: "2026-12-14", days: days, players: points }, ranks, new Date(now)); };
   const soFar = cal(["final", "open"], "2026-12-16T15:00:00Z");
   assert(soFar.map(function (r) { return r.date.slice(8) + (r.name || "?") + (r.leads ? "*" : ""); }).join() === "16A,17?,18?,19B*,20C*,21A,22?,23?,24?,25?,26?,27?", "Upcoming has every day of this week and next, with the Duel leaders");
-  assert(soFar[1].rule === "captains.ruleChoice" && soFar[2].rule === "captains.ruleLeaders" && soFar[3].rule === "captains.ruleTopR3" && soFar[4].rule === "captains.ruleTopR4", "each day says how it is chosen");
   assert(cal(["final", "final"], "2026-12-20T02:00:00Z")[0].name === "B" && !cal(["final", "final"], "2026-12-20T02:00:00Z")[0].leads, "a finished Duel week names its winner");
   assert(cal(["final"], "2026-12-21T03:00:00Z")[0].date === "2026-12-20" && cal(["final"], "2026-12-21T03:00:00Z").length === 8, "Sunday still belongs to the week before");
   assert(captains.upcoming(null, [], new Date()).length === 0, "no schedule, no upcoming turns");

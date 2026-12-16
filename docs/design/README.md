@@ -71,7 +71,7 @@ The KOZ Council is a leadership site for the R4s and R5 of [KOZ] Chaos in Top Lo
 ## The crest
 
 - Use the crest file as it is, on the purple banner. Don't recolor, crop or redraw it.
-- There is no icon set. The interface uses words, with a globe for languages, a chevron on lists and an arrow on the sorted column.
+- There is no icon set. The interface uses words, with an "i" for an explanation, a globe for languages, a chevron on lists and an arrow on the sorted column.
 
 ## Tried and dropped
 
@@ -80,6 +80,7 @@ The KOZ Council is a leadership site for the R4s and R5 of [KOZ] Chaos in Top Lo
 - **Gold as a bright yellow.** It fought with the purple.
 - **Columns shrunk to their contents.** The table looked broken on a wide screen.
 - **A count of who is online.** It was wrong moments after it was captured.
+- **A column that says the same thing every week.** The rule went behind an info icon on the heading.
 - **WIN and LOSS in pills.** Colored capitals are enough.
 
 ## Building a page

@@ -28,7 +28,8 @@
     return filter.options.find(function (x) { return x.key === key; }) || filter.options[0];
   }
 
-  // o.cols: { key, label, value(row), cell(row, value), title(row, value), sub(rows), num, asc, name, width }
+  // o.cols: { key, label, value(row), cell(row, value), title(row, value), sub(rows), num, asc, name, width, info },
+  //    info { label, body [elements] } puts an "i" beside the heading that opens a short explanation
   // o: rows, state { q, on { filter: option }, sort, dir }, nameOf(row), search,
   //    filters [{ key, label, options [{ key, label, test }] }], the first option being everyone; only { label, test, clear },
   //    updated [[label, capturedAt]], tools (before the filters), aside (a quiet control beside the date), columns { panel, open, toggled(open) } (a "+ Columns" button at the right end of the header), heading (a title on the same line), pinned() rows of cells shown first, tie(a, b)
@@ -42,7 +43,26 @@
     const body = make("tbody");
     const wrap = make("div", { class: "tbl" }, [make("table", {}, [make("thead", {}, [head]), body])]);
     const bar = make("div", { class: "bar" });
-    const node = make("div", { class: "block" }, [bar, wrap, o.columns ? o.columns.panel : null]);
+    const infos = {};
+    o.cols.forEach(function (c) { if (c.info) infos[c.key] = info(c.info); });
+    const node = make("div", { class: "block" }, [bar, wrap, o.columns ? o.columns.panel : null].concat(Object.keys(infos).map(function (k) { return infos[k].panel; })));
+
+    function info(x) {
+      const title = make("strong", {}, [x.label]);
+      const panel = make("div", { class: "pop tip", role: "note", "aria-label": x.label, hidden: "" }, [title].concat(x.body));
+      const button = make("button", { type: "button", class: "info", "aria-label": x.label, "aria-expanded": "false", onclick: function () { show(panel.hidden); },
+        onkeydown: function (e) { if (e.key === "Escape") show(false); } }, [make("i", { "aria-hidden": "true" }, ["i"])]);
+      function show(yes) {
+        panel.hidden = !yes;
+        button.setAttribute("aria-expanded", String(yes));
+        if (!yes) return;
+        const at = button.getBoundingClientRect();
+        const box = node.getBoundingClientRect();
+        panel.style.top = at.bottom - box.top + 6 + "px";
+        panel.style.left = Math.max(0, Math.min(at.left - box.left, box.width - panel.offsetWidth)) + "px";
+      }
+      return { panel: panel, button: button, show: show };
+    }
 
     // The panel hangs from the button, wherever the header is on screen.
     function open(yes) {
@@ -69,12 +89,13 @@
       head.replaceChildren.apply(head, cols.map(function (c) {
         const on = s.sort === c.key;
         const sub = c.sub && c.sub(shown);
-        return make("th", { scope: "col", class: cls(c), style: c.width ? "width:" + c.width : null, "aria-sort": on ? (s.dir < 0 ? "descending" : "ascending") : "none" }, [
+        return make("th", { scope: "col", class: ((cls(c) || "") + (c.info ? " has-info" : "")).trim() || null, style: c.width ? "width:" + c.width : null, "aria-sort": on ? (s.dir < 0 ? "descending" : "ascending") : "none" }, [
           make("button", { type: "button", "data-sort": c.key, onclick: function () {
             if (on) s.dir *= -1;
             else { s.sort = c.key; s.dir = c.asc ? 1 : -1; }
             draw('[data-sort="' + c.key + '"]');
-          } }, [make("span", {}, [c.label, on ? make("i", { class: "arrow", "aria-hidden": "true" }, [s.dir < 0 ? "▼" : "▲"]) : null]), sub ? make("small", {}, [sub]) : null])
+          } }, [make("span", {}, [c.label, on ? make("i", { class: "arrow", "aria-hidden": "true" }, [s.dir < 0 ? "▼" : "▲"]) : null]), sub ? make("small", {}, [sub]) : null]),
+          infos[c.key] ? infos[c.key].button : null
         ]);
       }).concat(add ? [make("th", { class: "adder" }, [add])] : []));
       const blank = function () { return add ? [make("td", { class: "adder" })] : []; };
@@ -111,9 +132,13 @@
     draw();
     new ResizeObserver(fit).observe(node);
     node.redraw = draw;
+    // Closes any open box, for a click anywhere else.
+    node.close = function () {
+      if (o.columns && !o.columns.panel.hidden) open(false);
+      Object.keys(infos).forEach(function (k) { infos[k].show(false); });
+    };
     if (o.columns) {
       o.columns.panel.addEventListener("keydown", function (e) { if (e.key === "Escape") { open(false); add.focus(); } });
-      node.closeColumns = function () { open(false); };
       requestAnimationFrame(function () { if (o.columns.open && node.isConnected) open(true); });
     }
     return node;

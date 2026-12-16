@@ -12,7 +12,7 @@
 - Council: new look. The wiki's banner layout, tables in panels that read better in dark mode, one line of controls above each table, and sorting on all of them.
 - Council: the dashboard shows low activity (no Duel points, days offline, no donations) and the top 10. The Duel tier is off by default, under + Columns in the table header.
 - Council: the main menu, page tabs and table controls each have their own look. Filters are dropdowns, and every page starts at the same height. Pages use more of a wide screen, and the sorted column is marked in purple.
-- Council: Captain's Log shows the leaders' schedule, as an Upcoming view and a Next turn column. Upcoming also shows how each day's captain is chosen, and who leads the Duel for the weekend turns.
+- Council: Captain's Log shows the leaders' schedule, as an Upcoming view and a Next turn column. Upcoming has every day of this week and next, who leads the Duel for the weekend turns, and an info icon with how each day's captain is chosen.
 - Council: design values in one file, shared pieces in one file, and written design rules with examples. Dates, control borders and the focus ring are easier to see in light mode.
 - Council: infractions, member profiles and CSV imports taken out for now. No build step or packages needed.
 

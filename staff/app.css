@@ -117,6 +117,16 @@ small { font-size: var(--text-small); font-weight: 400; }
 .tbl .adder { width: 1%; padding: 0; text-align: right; }
 .tbl thead .adder button { display: inline-flex; flex-direction: row; align-items: center; gap: var(--space-4); width: auto; padding: var(--space-8) var(--space-16); color: var(--accent); font-weight: 600; white-space: nowrap; }
 .tbl thead .adder button:hover { text-decoration: underline; }
+.tbl thead .has-info > button { display: inline-flex; width: auto; vertical-align: middle; }
+.tbl thead .has-info > button:first-child { padding-right: var(--space-4); }
+.tbl thead .has-info > .info { align-items: center; padding: 0 var(--space-8) 0 0; }
+.info i { display: grid; place-items: center; width: 20px; height: 20px; border: 2px solid var(--accent); border-radius: var(--radius-pill); color: var(--accent); font: 700 var(--text-small)/1 var(--font-text); }
+.info:hover i, .info[aria-expanded=true] i { background: var(--accent); color: var(--bg); }
+.tip { right: auto; width: min(380px, 100%); gap: var(--space-8); }
+.tip dl { margin: 0; }
+.tip dl div { display: grid; grid-template-columns: 6em 1fr; gap: var(--space-12); padding: var(--space-8) 0; border-top: 1px solid var(--line); }
+.tip dt { color: var(--mute); }
+.tip dd { margin: 0; }
 .ahead { color: var(--good); font-weight: 700; }
 .away { padding: 1px var(--space-8); border-radius: var(--radius-small); background: var(--gold-bg); color: var(--gold-ink); font-weight: 700; }
 .win, .loss { font-weight: 700; text-transform: uppercase; letter-spacing: .03em; color: var(--good); }
