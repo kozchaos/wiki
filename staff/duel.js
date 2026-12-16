@@ -196,7 +196,8 @@
       if (table) table.replaceWith(next);
       else page.append(next);
       table = next;
-      if (focus && page.querySelector(focus)) page.querySelector(focus).focus();
+      // After the table has reopened its "+ Columns" box, or the focus has nowhere to go.
+      if (focus) requestAnimationFrame(function () { const next = page.querySelector(focus); if (next) next.focus(); });
     }
     build();
     return page;
