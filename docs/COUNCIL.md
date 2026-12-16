@@ -25,8 +25,6 @@ To set it:
 
 Only a salt and hash are saved. Changing it signs everyone out. Change it when an officer leaves.
 
-While the council is in preview the passphrase is `council-preview`. **Set a real one before launch.**
-
 ## Pages
 
 `staff/app.js` holds the passphrase screen, the menu and the list of pages. Each page has its own file: `dashboard.js`, `members.js`, `duel.js`, `goldmine.js`, `captains.js`. `data.js` loads the data files and draws the "Last updated" line and plain tables. Texts are in `i18n.js`, in English, Spanish and Portuguese. There is nothing to build or install.
