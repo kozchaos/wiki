@@ -56,6 +56,7 @@
       crew.push(card("captains", t("captains.turnsCard"), at, [
         UI.facts([[t("captains.eligible"), String(gaps.eligible.length)]]),
         UI.watch("#/captains/no-turn", t("captains.noTurn", { from: root.KozData.formatStamp(log[log.length - 1].at, lang, true, true) }), gaps.noTurn, 5),
+        UI.watch("#/captains/more-than-one", t("captains.repeat"), gaps.repeat.map(function (n) { return n + " (" + gaps.counts[n] + ")"; }), 5),
         UI.watch("#/captains/not-scheduled", t("captains.unscheduled"), gaps.unscheduled, 5)
       ]));
     }

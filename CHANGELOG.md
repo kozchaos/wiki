@@ -14,7 +14,7 @@
 - Council: the main menu, page tabs and table controls each have their own look. Filters are dropdowns, and every page starts at the same height. Pages use more of a wide screen, and the sorted column is marked in purple.
 - Council: Captain's Log shows the leaders' schedule, as an Upcoming view and a Next turn column. Upcoming has every day of this week and next, who leads the Duel for the weekend turns, and an info icon with how each day's captain is chosen.
 - Council: dates show as a date and time only, without "today" or "days ago", and Last login says as of when.
-- Council: a Captains section on the dashboard with the next seven days and a Captain turns card, with who is eligible, who has had no turn and who isn't on the schedule.
+- Council: a Captains section on the dashboard with the next seven days and a Captain turns card, with who is eligible, who has had no turn or more than one, and who isn't on the schedule.
 - Council: design values in one file, shared pieces in one file, and written design rules with examples. Dates, control borders and the focus ring are easier to see in light mode.
 - Council: infractions, member profiles and CSV imports taken out for now. No build step or packages needed.
 
