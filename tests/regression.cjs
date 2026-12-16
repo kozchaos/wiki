@@ -61,7 +61,7 @@ const members = load("members.js", sandbox);
   const used = {};
   const keyRe = /(?:\bt\(|\[|\? |: )"([a-z]+\.[a-zA-Z0-9]+)"(?=\s*[,)\]])/g;
   let found;
-  const sources = loginSource + memberSource + dataSource + ["table.js", "duel.js", "goldmine.js", "captains.js", "dashboard.js"].map(function (f) { return fs.readFileSync(path.join(staff, f), "utf8"); }).join("");
+  const sources = loginSource + memberSource + dataSource + ["ui.js", "table.js", "duel.js", "goldmine.js", "captains.js", "dashboard.js"].map(function (f) { return fs.readFileSync(path.join(staff, f), "utf8"); }).join("");
   while ((found = keyRe.exec(sources))) used[found[1]] = true;
   const keys = Object.keys(i18n.STR.en).sort().join();
   ["es", "pt"].forEach(function (code) { assert(Object.keys(i18n.STR[code]).sort().join() === keys, code + " has the same texts as English"); });
@@ -160,7 +160,7 @@ const members = load("members.js", sandbox);
   assert(by("dan", "R4", "name", 1).join() === "Danimals", "member search and rank filter");
   const pageFiles = ["members.js", "duel.js", "goldmine.js", "captains.js"].map(function (f) { return fs.readFileSync(path.join(staff, f), "utf8"); });
   pageFiles.forEach(function (src) { assert((src.match(/KozTable\.create\(/g) || []).length === (src.match(/updated: /g) || []).length, "every table says when it was updated"); });
-  assert(fs.readFileSync(path.join(staff, "table.js"), "utf8").includes("KozData.updated(o.updated)"), "the shared table shows the date");
+  assert(fs.readFileSync(path.join(staff, "table.js"), "utf8").includes("KozUI.updated(o.updated)"), "the shared table shows the date");
   const off = function (text) { return members.daysOff({ lastLogin: text }); };
   assert(off("Online") === 0 && off("23h ago") === 0 && off("1d ago") === 1 && off("3d ago") === 3 && off(null) === null, "days offline");
   assert(members.LOW["offline-3"]({ lastLogin: "5d ago" }) && !members.LOW["offline-2"]({ lastLogin: "5d ago" }) && !members.LOW["no-donations"]({ donations: null }), "low activity lists");
@@ -170,6 +170,17 @@ const members = load("members.js", sandbox);
   const crew = captains.roster(captains.history(log), { members: [{ name: "A", rank: "R4" }, { name: "C", rank: "R1" }] });
   const who = function (n) { return crew.find(function (p) { return p.name === n; }); };
   assert(crew.length === 3 && who("A").count === 2 && who("A").rank === "R4" && who("C").count === 0 && who("C").last === null && who("B").rank === null, "the captain's log lists members without a turn and captains who left");
+
+  // One source for the look: values live in tokens.css, pieces in ui.js and table.js.
+  const tokens = fs.readFileSync(path.join(staff, "tokens.css"), "utf8");
+  const css = fs.readFileSync(path.join(staff, "app.css"), "utf8");
+  const named = new Set([...tokens.matchAll(/^  (--[a-z0-9-]+):.*\/\* .+ \*\/$/gm)].map(function (m) { return m[1]; }));
+  const asked = new Set([...css.matchAll(/var\((--[a-z0-9-]+)\)/g)].map(function (m) { return m[1]; }));
+  asked.forEach(function (n) { assert(named.has(n), "tokens.css sets and explains " + n); });
+  named.forEach(function (n) { assert(asked.has(n), n + " is used in app.css"); });
+  assert(!/#[0-9a-f]{3,8}\b|rgba?\(|light-dark\(/i.test(css), "app.css takes its colors from tokens.css");
+  assert(!/font-size: \d/.test(css) && !/border-radius: [1-9]/.test(css), "app.css takes text sizes and corners from tokens.css");
+  pageFiles.forEach(function (src) { assert(!/class: "(badge|card|tabs|switch|dd|win|loss|title)\b/.test(src), "pages use the shared pieces in ui.js"); });
 
   const deploy = fs.readFileSync(path.join(root, ".github", "workflows", "deploy.yml"), "utf8");
   assert(deploy.includes("node tests/regression.cjs"), "workflow runs regression tests");

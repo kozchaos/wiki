@@ -1,5 +1,6 @@
 // The council's frame: passphrase, banner, menu and which page shows. Each page has its own file.
 (function () {
+  const make = KozUI.make;
   const SESSION = "koz-council-session";
   const ui = { route: "", notice: null };
   // The session remembers which passphrase opened it, so changing it signs everyone out.
@@ -33,58 +34,17 @@
     return PAGES[parts[0]] ? { name: parts[0], arg: parts[1] || "" } : { name: "dashboard", arg: "" };
   }
 
-  function el(tag, attrs, kids) {
-    const n = document.createElement(tag);
-    Object.keys(attrs || {}).forEach(function (k) {
-      const v = attrs[k];
-      if (v == null || v === false) return;
-      if (k === "class") n.className = v;
-      else if (k === "htmlFor") n.htmlFor = v;
-      else if (k.indexOf("on") === 0 && typeof v === "function") n.addEventListener(k.slice(2).toLowerCase(), v);
-      else n.setAttribute(k, v === true ? "" : String(v));
-    });
-    (kids || []).forEach(function (kid) {
-      if (kid == null || kid === false) return;
-      n.append(kid instanceof Node ? kid : document.createTextNode(String(kid)));
-    });
-    return n;
-  }
-
   function field(label, control) {
-    return el("label", { class: "field" }, [el("span", {}, [label]), control]);
+    return make("label", { class: "field" }, [make("span", {}, [label]), control]);
   }
 
   function notice() {
     if (!ui.notice) return null;
-    return el("div", { class: "alert " + (ui.notice.type === "err" ? "err" : "ok"), role: ui.notice.type === "err" ? "alert" : "status" }, [ui.notice.text]);
+    return make("div", { class: "alert " + (ui.notice.type === "err" ? "err" : "ok"), role: ui.notice.type === "err" ? "alert" : "status" }, [ui.notice.text]);
   }
 
-  function langSwitch() {
-    const wrap = el("span", { class: "tr" });
-    wrap.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9s1.3-6.3 3.8-9z"/></svg>');
-    KozI18n.choices().forEach(function (code) {
-      wrap.append(el("a", {
-        href: "#",
-        lang: code,
-        translate: "no",
-        "data-tl": code,
-        onclick: function (e) {
-          e.preventDefault();
-          KozI18n.setLang(code);
-          render();
-        }
-      }, [KozI18n.NAMES[code]]));
-    });
-    return wrap;
-  }
-
-  // The same banner as the wiki, so moving between the two feels like one site.
   function banner(right) {
-    return el("header", { class: "banner" }, [
-      el("img", { class: "logo", src: "../assets/koz-chaos-logo.png", alt: "" }),
-      el("div", { class: "brand" }, [el("b", {}, [t("brand")]), el("span", {}, [t("brand.sub")]), langSwitch()]),
-      right || null
-    ]);
+    return KozUI.banner({ logo: "../assets/koz-chaos-logo.png", right: right, pick: function (code) { KozI18n.setLang(code); render(); } });
   }
 
   function readSession() {
@@ -106,16 +66,16 @@
   }
 
   function viewLogin() {
-    return el("div", { class: "gate" }, [
+    return make("div", { class: "gate" }, [
       banner(),
-      el("main", {}, [
-        el("form", { class: "card stack", autocomplete: "off", style: "width:min(460px,100%)", onsubmit: onLogin }, [
+      make("main", {}, [
+        make("form", { class: "card", autocomplete: "off", onsubmit: onLogin }, [
           notice(),
-          el("h1", {}, [t("login.title")]),
-          el("p", { class: "lead" }, [t(gate ? "login.lead" : "login.noGate")]),
-          field(t("login.passphrase"), el("input", { id: "council-passphrase", name: "council-passphrase", type: "password", autocomplete: "current-password", required: true })),
-          el("button", { class: "primary", type: "submit" }, [t("login.submit")]),
-          el("a", { href: "../" }, [t("nav.back")])
+          make("h1", {}, [t("login.title")]),
+          make("p", { class: "lead" }, [t(gate ? "login.lead" : "login.noGate")]),
+          field(t("login.passphrase"), make("input", { id: "council-passphrase", name: "council-passphrase", type: "password", autocomplete: "current-password", required: "" })),
+          make("button", { class: "primary", type: "submit" }, [t("login.submit")]),
+          make("a", { href: "../" }, [t("nav.back")])
         ])
       ])
     ]);
@@ -138,18 +98,16 @@
   function shell() {
     const now = route();
     const section = SECTIONS.find(function (x) { return x.pages.includes(now.name); });
-    const link = function (name, label, on) { return el("a", { href: "#/" + name, "aria-current": on ? "page" : null }, [t(label)]); };
-    const nav = el("nav", { class: "nav", "aria-label": t("nav.aria") }, SECTIONS.map(function (x) { return link(x.pages[0], x.label, x === section); })
-      .concat(el("a", { class: "wiki", href: "../", title: t("nav.back") }, ["Wiki ↗"])));
+    const nav = KozUI.menu(SECTIONS.map(function (x) { return { href: "#/" + x.pages[0], label: t(x.label), on: x === section }; }), "../");
     const main = PAGES[now.name].view(now.arg);
     // A section with several pages keeps its own name as the title, with a tab for each page beside it.
     if (section.pages.length > 1) {
       const title = main.querySelector(".title");
       title.firstElementChild.textContent = t(section.label);
-      title.append(KozData.tabs(t(section.label), section.pages.map(function (name) { return { label: t(PAGES[name].label), href: "#/" + name, on: name === now.name }; })));
+      title.append(KozUI.tabs(t(section.label), section.pages.map(function (name) { return { label: t(PAGES[name].label), href: "#/" + name, on: name === now.name }; })));
     }
     const frag = document.createDocumentFragment();
-    frag.append(banner(el("button", { type: "button", class: "out", onclick: logout }, [t("nav.signOut")])), nav, el("main", { class: "page" }, [notice(), main]));
+    frag.append(banner(make("button", { type: "button", class: "out", onclick: logout }, [t("nav.signOut")])), nav, make("main", { class: "page" }, [notice(), main]));
     return frag;
   }
 
@@ -165,7 +123,7 @@
       node = signedIn ? shell() : viewLogin();
     } catch (err) {
       console.error(err);
-      node = el("p", { class: "err", role: "alert" }, [t("screen.fail")]);
+      node = KozUI.missing(t("screen.fail"));
     }
     document.getElementById("app").replaceChildren(node);
     const next = focusId && document.getElementById(focusId);

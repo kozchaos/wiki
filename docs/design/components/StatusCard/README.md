@@ -1,0 +1,5 @@
+Where one thing stands right now: a title that opens its page, two or three facts and the capture date.
+
+- Call `ui.card(href, title, updated, ui.facts(rows))`. Rows are `[label, value]`.
+- Three facts at most. More than that belongs on the page it links to.
+- Four across on a desktop in `cards four`, two on a tablet, one on a phone.

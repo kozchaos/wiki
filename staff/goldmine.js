@@ -17,12 +17,12 @@
   function view(captures, groups) {
     const t = root.KozI18n.t;
     const lang = root.KozI18n.lang();
-    const make = root.KozData.make;
+    const make = root.KozUI.make;
     const when = function (at) { return root.KozData.formatStamp(at, lang, true); };
-    const page = make("div", { class: "goldmine" }, [root.KozData.heading(t("mine.title"))]);
+    const page = make("div", { class: "goldmine" }, [root.KozUI.heading(t("mine.title"))]);
     const list = battles(captures);
     if (!list.length) {
-      page.append(make("p", { class: "err", role: "alert" }, [t("mine.missing")]));
+      page.append(root.KozUI.missing(t("mine.missing")));
       return page;
     }
     const wins = list.filter(function (b) { return b.win; }).length;
@@ -37,7 +37,7 @@
           { key: "group", label: t("mine.group"), asc: true, value: function (b) { return b.group; } },
           { key: "opponent", label: t("mine.opponent"), asc: true, value: function (b) { return b.opponent.tag; },
             cell: function (b) { return make("span", {}, ["[" + b.opponent.tag + "] " + b.opponent.name, make("small", {}, [" " + t("mine.from", { kingdom: b.opponent.kingdom, group: b.opponent.group })])]); } },
-          { key: "win", label: t("mine.result"), value: function (b) { return b.win ? 1 : 0; }, cell: function (b) { return make("span", { class: b.win ? "win" : "loss" }, [t(b.win ? "mine.win" : "mine.loss")]); } },
+          { key: "win", label: t("mine.result"), value: function (b) { return b.win ? 1 : 0; }, cell: function (b) { return root.KozUI.result(b.win); } },
           { key: "gold", label: t("mine.ourGold"), num: true, value: function (b) { return b.gold; }, cell: gold(true) },
           { key: "theirGold", label: t("mine.theirGold"), num: true, value: function (b) { return b.opponent.gold; }, cell: gold(false) },
           { key: "players", label: t("mine.ourPlayers"), num: true, value: function (b) { return b.players; } },
@@ -64,7 +64,7 @@
         cols: [
           { key: "name", label: t("allies.name"), name: true, asc: true, value: function (m) { return m.name.toLowerCase(); }, cell: function (m) { return m.name; } },
           { key: "group", label: t("mine.group"), value: function (m) { return -order.indexOf(of(m)); }, cell: function (m) { return label[of(m)]; } },
-          { key: "rank", label: t("col.rank"), value: function (m) { return m.rank; }, cell: function (m) { return make("span", { class: "badge " + m.rank.toLowerCase() }, [m.rank]); } },
+          { key: "rank", label: t("col.rank"), value: function (m) { return m.rank; }, cell: function (m) { return root.KozUI.badge(m.rank); } },
           { key: "power", label: t("stat.power"), num: true, value: function (m) { return m.power; }, cell: function (m, v) { return root.KozMembers.short(v); } }
         ]
       })

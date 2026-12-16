@@ -44,12 +44,12 @@
     const abbr = function (r, v) { return v == null ? "–" : short(v); };
     return [
       { key: "name", label: t("allies.name"), name: true, asc: true, value: function (m) { return m.name.toLowerCase(); }, cell: function (m) { return m.name; } },
-      { key: "rank", label: t("col.rank"), value: function (m) { return m.rank; }, cell: function (m) { return root.KozData.make("span", { class: "badge " + m.rank.toLowerCase() }, [m.rank]); } },
+      { key: "rank", label: t("col.rank"), value: function (m) { return m.rank; }, cell: function (m) { return root.KozUI.badge(m.rank); } },
       { key: "power", label: t("stat.power"), num: true, value: function (m) { return m.power; }, cell: abbr, title: exact,
         sub: function (rows) { return t("members.total", { n: short(rows.reduce(function (s, m) { return s + (m.power || 0); }, 0)) }); } },
       { key: "castle", label: t("stat.castle"), num: true, value: function (m) { return m.castle; } },
       { key: "lastLogin", label: t("members.lastLogin"), num: true, asc: true, value: function (m) { return root.KozData.hoursSince(m.lastLogin); },
-        cell: function (m) { return root.KozData.make("span", { class: daysOff(m) >= 1 ? "away" : null }, [m.lastLogin || "–"]); } },
+        cell: function (m) { return root.KozUI.make("span", { class: daysOff(m) >= 1 ? "away" : null }, [m.lastLogin || "–"]); } },
       { key: "kills", label: t("stat.kills"), num: true, value: function (m) { return m.kills; }, cell: abbr, title: exact },
       { key: "donations", label: t("members.donations"), num: true, value: function (m) { return m.donations; }, cell: function (m, v) { return v == null ? "–" : v.toLocaleString("en-US"); },
         sub: function () { return t("members.donationsReset"); } }
@@ -58,10 +58,10 @@
 
   function view(capture, rankings, low) {
     const t = root.KozI18n.t;
-    const make = root.KozData.make;
-    const page = make("div", {}, [root.KozData.heading(t("members.title"))]);
+    const make = root.KozUI.make;
+    const page = make("div", {}, [root.KozUI.heading(t("members.title"))]);
     if (!capture || !Array.isArray(capture.members)) {
-      page.append(make("p", { class: "err", role: "alert" }, [t("members.missing")]));
+      page.append(root.KozUI.missing(t("members.missing")));
       return page;
     }
     if (LOW[low]) { state.q = ""; state.on = {}; }

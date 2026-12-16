@@ -34,7 +34,7 @@
   //    updated [[label, capturedAt]], tools (before the filters), aside (a quiet control beside the date), columns { panel, open, toggled(open) } (a "+ Columns" button at the right end of the header), heading (a title on the same line), pinned() rows of cells shown first, tie(a, b)
   function create(o) {
     const t = root.KozI18n.t;
-    const make = root.KozData.make;
+    const make = root.KozUI.make;
     const s = o.state;
     const filters = make("div", { class: "filters", role: "group", "aria-label": t("table.filters") });
     const add = o.columns ? make("button", { type: "button", class: "add", id: "add-columns", "aria-expanded": "false", "aria-label": t("members.columns"), onclick: function () { open(o.columns.panel.hidden); } }, ["+", make("span", {}, [t("members.columns")])]) : null;
@@ -60,7 +60,7 @@
       if (!cols.some(function (c) { return c.key === s.sort; })) { s.sort = cols[0].key; s.dir = cols[0].asc ? 1 : -1; }
       const shown = pick(o.rows, o);
       filters.replaceChildren.apply(filters, (o.filters || []).map(function (f) {
-        return root.KozData.dropdown({
+        return root.KozUI.dropdown({
           id: "filter-" + f.key, label: f.label, filter: true, value: chosen(f, s).key,
           options: f.options.map(function (x) { return { key: x.key, label: x.label, count: x.test ? o.rows.filter(x.test).length : o.rows.length }; }),
           pick: function (key) { s.on = Object.assign({}, s.on); s.on[f.key] = key; draw("#filter-" + f.key); }
@@ -106,7 +106,7 @@
     }
     if (o.tools) bar.append(o.tools);
     if ((o.filters && o.filters.length) || o.only) bar.append(filters);
-    const end = make("div", { class: "end" }, [o.aside || null, root.KozData.updated(o.updated)]);
+    const end = make("div", { class: "end" }, [o.aside || null, root.KozUI.updated(o.updated)]);
     bar.append(end);
     draw();
     new ResizeObserver(fit).observe(node);

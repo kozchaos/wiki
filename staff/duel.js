@@ -79,11 +79,11 @@
   // weeks: every week on file, newest first. onWeek(week) loads another one.
   function view(capture, weeks, onWeek, low) {
     const t = root.KozI18n.t;
-    const make = root.KozData.make;
+    const make = root.KozUI.make;
     const page = make("div", { class: "duel" });
-    page.append(root.KozData.heading(t("duel.title")));
+    page.append(root.KozUI.heading(t("duel.title")));
     if (!capture || !Array.isArray(capture.players)) {
-      page.append(make("p", { class: "err", role: "alert" }, [t("duel.missing")]));
+      page.append(root.KozUI.missing(t("duel.missing")));
       return page;
     }
     rule = rule || loadRule();
@@ -96,7 +96,7 @@
     const sides = capture.alliances.filter(has);
     if (!sides.some(function (a) { return a.tag === state.side; })) state.side = capture.alliances[0].tag;
 
-    const week = root.KozData.dropdown({
+    const week = root.KozUI.dropdown({
       id: "duel-week", label: t("duel.week"), value: capture.week, pick: onWeek,
       options: weeks.map(function (w) { return { key: w.week, label: root.KozData.formatStamp(w.week, root.KozI18n.lang(), true) }; })
     });
@@ -112,7 +112,7 @@
         { key: "total", label: t("duel.total"), num: true, value: function (p) { return p.total; }, cell: function (p, v) { return make("b", {}, [points(v)]); }, title: function (p, v) { return num(v); } },
         { key: "avg", label: t("duel.avg"), num: true, value: function (p) { return average(p, capture); }, cell: function (p, v) { return v == null ? "–" : points(v); } },
         tiersOn ? [{ key: "tier", label: t("duel.tier"), value: function (p) { const i = TIERS.indexOf(tierOf(p, capture, rule)); return i < 0 ? null : -i; },
-          cell: function (p) { const k = tierOf(p, capture, rule); return k ? make("span", { class: "badge tier-" + k }, [t("tier." + k)]) : "–"; } }] : []);
+          cell: function (p) { const k = tierOf(p, capture, rule); return k ? root.KozUI.badge("tier-" + k, t("tier." + k)) : "–"; } }] : []);
     }
 
     // Alliance against alliance, as the first rows so the days line up with the players below.
@@ -136,7 +136,7 @@
     const inputs = {};
     ["top", "active", "engaged"].forEach(function (k) { inputs[k] = make("input", { id: "rule-" + k, type: "number", min: "0.01", step: "0.01", inputmode: "decimal", oninput: readRule }); });
     let need = "";
-    inputs.need = root.KozData.dropdown({
+    inputs.need = root.KozUI.dropdown({
       id: "rule-need", name: t("duel.need"), pick: function (key) { need = key; readRule(); },
       options: [{ key: "", label: t("duel.needAuto") }].concat([1, 2, 3, 4, 5, 6].map(function (n) { return { key: String(n), label: t(n === 1 ? "duel.needOne" : "duel.needN", { n: n }) }; }))
     });
@@ -180,7 +180,7 @@
     function build(focus) {
       const tools = document.createDocumentFragment();
       if (sides.length > 1) {
-        tools.append(root.KozData.switcher(t("duel.alliance"), sides.map(function (a) {
+        tools.append(root.KozUI.switcher(t("duel.alliance"), sides.map(function (a) {
           return { key: a.tag, label: "[" + a.tag + "]", on: a.tag === state.side, click: function () { state.side = a.tag; build('[data-key="' + a.tag + '"]'); } };
         })));
       }

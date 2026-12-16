@@ -27,23 +27,27 @@ Only a salt and hash are saved. Changing it signs everyone out. Change it when a
 
 ## Pages
 
-`staff/app.js` holds the passphrase screen, the menu and the list of pages. Each page has its own file: `dashboard.js`, `members.js`, `duel.js`, `goldmine.js`, `captains.js`. `table.js` is the one table they all use: search, filters, sorting, and the line above it with the date. `data.js` loads the data files. Texts are in `i18n.js`, in English, Spanish and Portuguese. There is nothing to build or install.
+`staff/app.js` holds the passphrase screen, the menu and the list of pages. Each page has its own file: `dashboard.js`, `members.js`, `duel.js`, `goldmine.js`, `captains.js`. They are built from `ui.js` (banner, menu, tabs, filters, badges, cards, dates) and `table.js`, the one table they all use. `data.js` loads the data files. Texts are in `i18n.js`, in English, Spanish and Portuguese. There is nothing to build or install.
 
 The menu shows sections, set in `SECTIONS` in `app.js`. A section with more than one page shows them as tabs beside its title, so a new event adds a tab and the menu stays short.
-
-Controls come in three levels, and each level has its own look. Keep them apart:
-
-1. **Main menu**: the solid purple bar under the banner (`app.js`).
-2. **Tabs**: underlined text beside the section title, for its pages or views (`KozData.tabs`).
-3. **Table controls**: small outlined buttons above the table. A filter is a dropdown that names itself, such as "Rank: All" (`KozData.dropdown`), so another filter is one more entry in the table's `filters` list. A choice between two or three is a small switch (`KozData.switcher`).
-
-Every page starts with the same two rows, title then table controls, so nothing jumps between pages. Optional columns are added from "+ Columns" at the right end of the table header. Use our own dropdown, not the browser's `select`, which shows its own colors.
 
 The banner copies the size and layout of the wiki's banner in `template.html`; change them together.
 
 The low activity counts on the dashboard link to lists such as `#/members/offline-2` and `#/duel/no-points-tue`. The rules are `LOW` in `members.js` and `noPoints` in `duel.js`.
 
 Infractions, member profiles and CSV imports were taken out for now. They stored data only in each officer's browser. The last version with them is commit `8c36723`.
+
+## Design
+
+- `staff/tokens.css` holds every color, text size, space, corner and shadow, each with a note on what it is for. `app.css` uses only those names. To change a value, change it there.
+- `docs/design/README.md` has the rules: the three levels of controls, layout, color, type, wording, and what was tried and dropped.
+- `docs/design/components/` has a guide and a live example for each component.
+- The tests fail if `app.css` sets its own color, text size or corner, if a value has no note, or if a page makes its own badge, card or tabs.
+
+The "KOZ Council" design system in Daniel's Claude account is built from these files, so Claude Design can use the same colors, type and components. The repo is the master. Don't edit the design system by hand. After a design change here is approved:
+
+1. Run `node tools/build-design-system.cjs <folder> /_blob/<id of the crest in the design system>`.
+2. Publish the files it writes to the design system. Its `project/design-system.json` is kept there, and only `lastChange` is updated.
 
 ## Data files
 
@@ -56,7 +60,7 @@ staff/data/members/2026-12-13.json
 
 - A new capture is a new file. Never overwrite an old one: comparisons read the earlier files.
 - Every file needs `capturedAt`. Use a full time with its offset, such as `2026-12-15T22:01:00-07:00`. Use a plain date only when the time wasn't recorded.
-- The newest capture is shown, with its date on the page. Every table and card must show when its data was updated (`KozData.updated`), in the same place on every page.
+- The newest capture is shown, with its date on the page. Every table and card must show when its data was updated (`KozUI.updated`), in the same place on every page.
 - `null` means not captured. It is not the same as zero.
 - `lastLogin` keeps the game's own text (`Online`, `11m ago`, `5h ago`, `2d ago`). It is relative to `capturedAt`.
 

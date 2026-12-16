@@ -35,20 +35,20 @@
   function view(captures, capture) {
     const t = root.KozI18n.t;
     const lang = root.KozI18n.lang();
-    const make = root.KozData.make;
+    const make = root.KozUI.make;
     const page = make("div", { class: "captains" });
-    const title = root.KozData.heading(t("captains.title"));
+    const title = root.KozUI.heading(t("captains.title"));
     page.append(title);
     const list = history(captures);
     if (!list.length) {
-      page.append(make("p", { class: "err", role: "alert" }, [t("captains.missing")]));
+      page.append(root.KozUI.missing(t("captains.missing")));
       return page;
     }
     const people = roster(list, capture);
     const rankOf = {};
     people.forEach(function (p) { rankOf[p.name] = p.rank; });
     const when = function (at) { return at ? root.KozData.formatStamp(at, lang, true) : "–"; };
-    const rank = function (get) { return { key: "rank", label: t("col.rank"), width: "12%", value: get, cell: function (r, v) { return v ? make("span", { class: "badge " + v.toLowerCase() }, [v]) : "–"; } }; };
+    const rank = function (get) { return { key: "rank", label: t("col.rank"), width: "12%", value: get, cell: function (r, v) { return v ? root.KozUI.badge(v) : "–"; } }; };
     const since = root.KozData.formatStamp(list[list.length - 1].at, lang, true, true);
     const updated = [["", captures[0].capturedAt]];
     const had = function (p) { return p.count > 0; };
@@ -84,7 +84,7 @@
     let views = make("span");
     title.append(views);
     function draw(focus) {
-      const now = root.KozData.tabs(t("captains.view"), [["member", false], ["date", true]].map(function (v) {
+      const now = root.KozUI.tabs(t("captains.view"), [["member", false], ["date", true]].map(function (v) {
         return { key: v[0], label: t(v[1] ? "captains.bydate" : "captains.member"), on: byDate === v[1], click: function () { byDate = v[1]; draw('[data-key="' + v[0] + '"]'); } };
       }));
       views.replaceWith(now);
