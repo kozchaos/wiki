@@ -128,7 +128,7 @@ small { font-size: var(--text-small); font-weight: 400; }
 .tbl.scrolls thead .adder { position: sticky; right: 0; z-index: 3; border-left: 1px solid var(--line); }
 .tbl.scrolls .adder span { display: none; }
 .goldmine tbody .name { white-space: nowrap; }
-.captains .scrolls table { min-width: 560px; }
+.captains .tbl tbody > tr > *, .captains .tbl thead small { white-space: nowrap; }
 .goldmine .scrolls td:nth-child(3) { min-width: 170px; }
 .badge { display: inline-flex; align-items: center; min-height: 26px; padding: 0 var(--space-8); border-radius: var(--radius-pill); background: var(--tint); color: var(--accent); font-size: var(--text-small); font-weight: 700; white-space: nowrap; }
 .badge.r5, .badge.tier-top { background: var(--gold-bg); color: var(--gold-ink); box-shadow: inset 0 0 0 1px var(--gold); }

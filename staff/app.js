@@ -8,14 +8,14 @@
   let signedIn = false;
 
   // The newest captures from staff/data, loaded once at the start.
-  const shared = { members: null, rankings: null, duel: null, duelNow: null, duelWeeks: [], goldmine: [], groups: null, captains: [] };
+  const shared = { members: null, rankings: null, duel: null, duelNow: null, duelWeeks: [], goldmine: [], groups: null, captains: [], plan: null };
 
   const PAGES = {
     dashboard: { label: "dash.title", view: function () { return KozDashboard.view(Object.assign({}, shared, { duel: shared.duelNow })); } },
     members: { label: "members.title", view: function (arg) { return KozMembers.view(shared.members, shared.rankings, arg); } },
     duel: { label: "duel.title", view: function (arg) { return KozDuel.view(shared.duel, shared.duelWeeks, openWeek, arg); } },
     "gold-mine": { label: "mine.title", view: function () { return KozGoldMine.view(shared.goldmine, shared.groups); } },
-    captains: { label: "captains.title", view: function () { return KozCaptains.view(shared.captains, shared.members); } }
+    captains: { label: "captains.title", view: function () { return KozCaptains.view(shared.captains, shared.members, shared.plan); } }
   };
   // The menu. A section with more than one page shows them as tabs beside the title, so a
   // new event adds a tab and not a menu item.
@@ -149,7 +149,7 @@
 
   async function start() {
     const loaded = await Promise.all([fetchJson("gate.json"), KozData.latest("members", fetchJson), KozData.latest("rankings", fetchJson), fetchJson("data/duel/index.json"),
-      KozData.all("goldmine", fetchJson), KozData.latest("goldmine-groups", fetchJson), KozData.all("captains", fetchJson)]);
+      KozData.all("goldmine", fetchJson), KozData.latest("goldmine-groups", fetchJson), KozData.all("captains", fetchJson), KozData.latest("captain-schedule", fetchJson)]);
     gate = loaded[0];
     shared.members = loaded[1];
     shared.rankings = loaded[2];
@@ -162,6 +162,7 @@
     shared.goldmine = loaded[4];
     shared.groups = loaded[5];
     shared.captains = loaded[6];
+    shared.plan = loaded[7];
     signedIn = readSession();
     render();
   }

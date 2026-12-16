@@ -39,6 +39,17 @@
     return new Intl.DateTimeFormat(LOCALE[lang] || LOCALE.en, opts).format(stamp.at);
   }
 
+  // "Wed, Dec 16", for planned days.
+  function formatDay(value, lang) {
+    const stamp = parseStamp(value);
+    return stamp ? new Intl.DateTimeFormat(LOCALE[lang] || LOCALE.en, { weekday: "short", month: "short", day: "numeric" }).format(stamp.at) : "";
+  }
+
+  // The date in Mountain Time, as "2026-12-16". Leaders plan in it, and the game resets at 5 PM there.
+  function mountainDay(at) {
+    return new Intl.DateTimeFormat("en-CA", { timeZone: "America/Denver", year: "numeric", month: "2-digit", day: "2-digit" }).format(at);
+  }
+
   function newestFirst(captures) {
     return (captures || []).filter(function (c) { return c && c.file && parseStamp(c.capturedAt); })
       .sort(function (a, b) { return parseStamp(b.capturedAt).at - parseStamp(a.capturedAt).at; });
@@ -65,5 +76,5 @@
     return m ? Number(m[1]) * { m: 1 / 60, h: 1, d: 24 }[m[2].toLowerCase()] : null;
   }
 
-  return { parseStamp: parseStamp, daysOld: daysOld, formatStamp: formatStamp, newestFirst: newestFirst, latest: latest, all: all, hoursSince: hoursSince };
+  return { parseStamp: parseStamp, daysOld: daysOld, formatStamp: formatStamp, formatDay: formatDay, mountainDay: mountainDay, newestFirst: newestFirst, latest: latest, all: all, hoursSince: hoursSince };
 });
