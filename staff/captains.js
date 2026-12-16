@@ -45,6 +45,14 @@
   // How each day's captain is chosen, from the R5's notice in the game (Dec 7, 2026).
   const RULES = [["captains.dayRotation", "captains.ruleRotation"], ["captains.dayChoice", "captains.ruleChoice"], ["captains.dayLeaders", "captains.ruleLeaders"], ["captains.dayTopR3", "captains.ruleTopR3"], ["captains.dayTopR4", "captains.ruleTopR4"]];
 
+  // Who can be captain Monday to Wednesday by that notice, and of those, who has had no turn and who isn't planned.
+  function gaps(list, capture, plan) {
+    const had = new Set(list.map(function (a) { return a.captain; }));
+    const planned = new Set(((plan && plan.turns) || []).map(function (p) { return p.name; }));
+    const eligible = ((capture && capture.members) || []).filter(function (m) { return ["R3", "R2"].includes(m.rank) && m.castle >= 20; }).map(function (m) { return m.name; });
+    return { eligible: eligible, noTurn: eligible.filter(function (n) { return !had.has(n); }), unscheduled: eligible.filter(function (n) { return !planned.has(n); }) };
+  }
+
   function addDays(date, n) { return new Date(Date.parse(date + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10); }
   function weekday(date) { return new Date(date + "T00:00:00Z").getUTCDay(); }
   // A Duel week runs Monday to Saturday, and its ranking decides that Saturday and the Sunday after.
@@ -70,7 +78,8 @@
     return rows.sort(function (a, b) { return a.date.localeCompare(b.date); });
   }
 
-  function view(captures, capture, plan, duel) {
+  // low: a list the dashboard links to, as #/captains/no-turn or #/captains/not-scheduled.
+  function view(captures, capture, plan, duel, low) {
     const t = root.KozI18n.t;
     const lang = root.KozI18n.lang();
     const make = root.KozUI.make;
@@ -100,10 +109,15 @@
     const both = plan ? [[t("captains.logDate"), captures[0].capturedAt], [t("captains.planDate"), plan.capturedAt]] : updated;
     const had = function (p) { return p.count > 0; };
 
+    const lists = gaps(list, capture, plan);
+    const only = { "no-turn": { label: t("captains.noTurn", { from: since }), names: lists.noTurn }, "not-scheduled": { label: t("captains.unscheduled"), names: lists.unscheduled } }[low];
+    if (only) { show = "member"; members.q = ""; members.on = {}; }
+
     function memberTable() {
       return root.KozTable.create({
         rows: people, state: members, search: "captain-q", nameOf: function (p) { return p.name; }, updated: both,
         tie: function (a, b) { return String(b.rank || "").localeCompare(String(a.rank || "")) || a.name.localeCompare(b.name); },
+        only: only ? { label: only.label, test: function (p) { return only.names.includes(p.name); }, clear: function () { location.hash = "#/captains"; } } : null,
         filters: [{ key: "turn", label: t("captains.count"), options: [{ key: "", label: t("members.all") }, { key: "had", label: t("captains.had"), test: had }, { key: "none", label: t("captains.none"), test: function (p) { return !had(p); } }] }],
         cols: [
           { key: "name", label: t("allies.name"), name: true, asc: true, width: plan ? "24%" : "28%", value: function (p) { return p.name.toLowerCase(); }, cell: function (p) { return p.name; } },
@@ -169,5 +183,5 @@
     return page;
   }
 
-  return { view: view, history: history, roster: roster, turns: turns, upcoming: upcoming, calendar: calendar };
+  return { view: view, history: history, roster: roster, turns: turns, upcoming: upcoming, calendar: calendar, gaps: gaps };
 });

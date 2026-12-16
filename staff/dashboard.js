@@ -58,7 +58,16 @@
       low.push(card("members", t("dash.lowOffline"), d.members.capturedAt, ["offline-1", "offline-2", "offline-3"].map(function (k) { return UI.watch("#/members/" + k, t("low." + k), names(k)); })));
       if (d.rankings) low.push(card("members", t("dash.lowDonations"), d.rankings.capturedAt, [UI.watch("#/members/no-donations", t("low.no-donations"), names("no-donations"))]));
     }
-    page.append(make("h2", {}, [t("dash.low")]), make("div", { class: "cards three" }, low));
+    if (d.members && d.captains.length && d.plan) {
+      const log = root.KozCaptains.history(d.captains);
+      const gaps = root.KozCaptains.gaps(log, d.members, d.plan);
+      low.push(card("captains", t("captains.turnsCard"), [[t("captains.logDate"), d.captains[0].capturedAt], [t("captains.planDate"), d.plan.capturedAt], [t("captains.listDate"), d.members.capturedAt]], [
+        UI.facts([[t("captains.eligible"), String(gaps.eligible.length)]]),
+        UI.watch("#/captains/no-turn", t("captains.noTurn", { from: root.KozData.formatStamp(log[log.length - 1].at, lang, true, true) }), gaps.noTurn),
+        UI.watch("#/captains/not-scheduled", t("captains.unscheduled"), gaps.unscheduled)
+      ]));
+    }
+    page.append(make("h2", {}, [t("dash.low")]), make("div", { class: "cards " + (low.length > 3 ? "four" : "three") }, low));
 
     const best = [];
     if (d.duel) best.push(card("duel", t("dash.topDuel"), d.duel.capturedAt, [top(d.duel.players.filter(function (p) { return p.alliance === "KOZ"; }), function (p) { return p.total; }, D.points)]));

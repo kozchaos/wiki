@@ -142,6 +142,8 @@ const members = load("members.js", sandbox);
   const ranks = { A: "R3", B: "R3", C: "R4", D: "R2" };
   const points = [["A", 5], ["B", 9], ["C", 7], ["D", 20]].map(function (p) { return { name: p[0], alliance: "KOZ", total: p[1] }; }).concat({ name: "B", alliance: "X", total: 99 });
   const cal = function (days, now) { return captains.calendar(plan, [], { week: "2026-12-14", days: days, players: points }, ranks, new Date(now)); };
+  const gaps = captains.gaps([{ captain: "A" }], { members: [["A", "R3", 22], ["B", "R2", 20], ["C", "R4", 25], ["D", "R2", 19], ["E", "R3", 21]].map(function (m) { return { name: m[0], rank: m[1], castle: m[2] }; }) }, { turns: [{ date: "2026-12-21", name: "B" }] });
+  assert(gaps.eligible.join() === "A,B,E" && gaps.noTurn.join() === "B,E" && gaps.unscheduled.join() === "A,E", "captain turns counts R3s and R2s at castle 20 or higher");
   const soFar = cal(["final", "open"], "2026-12-16T15:00:00Z");
   assert(soFar.map(function (r) { return r.date.slice(8) + (r.name || "?") + (r.leads ? "*" : ""); }).join() === "16A,17?,18?,19B*,20C*,21A,22?,23?,24?,25?,26?,27?", "Upcoming has every day of this week and next, with the Duel leaders");
   assert(cal(["final", "final"], "2026-12-20T02:00:00Z")[0].name === "B" && !cal(["final", "final"], "2026-12-20T02:00:00Z")[0].leads, "a finished Duel week names its winner");
