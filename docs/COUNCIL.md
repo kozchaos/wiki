@@ -27,7 +27,11 @@ Only a salt and hash are saved. Changing it signs everyone out. Change it when a
 
 ## Pages
 
-`staff/app.js` holds the passphrase screen, the menu and the list of pages. Each page has its own file: `dashboard.js`, `members.js`, `duel.js`, `goldmine.js`, `captains.js`. `data.js` loads the data files and draws the "Last updated" line and plain tables. Texts are in `i18n.js`, in English, Spanish and Portuguese. There is nothing to build or install.
+`staff/app.js` holds the passphrase screen, the menu and the list of pages. Each page has its own file: `dashboard.js`, `members.js`, `duel.js`, `goldmine.js`, `captains.js`. `table.js` is the one table they all use: search, filters, sorting, and the line above it with the date. `data.js` loads the data files. Texts are in `i18n.js`, in English, Spanish and Portuguese. There is nothing to build or install.
+
+The menu shows sections, set in `SECTIONS` in `app.js`. A section with more than one page shows them as tabs, so a new event is a new tab under Events and the menu stays short. The banner copies the size and layout of the wiki's banner in `template.html`; change them together.
+
+The low activity counts on the dashboard link to lists such as `#/members/offline-2` and `#/duel/no-points-tue`. The rules are `LOW` in `members.js` and `noPoints` in `duel.js`.
 
 Infractions, member profiles and CSV imports were taken out for now. They stored data only in each officer's browser. The last version with them is commit `8c36723`.
 
@@ -42,7 +46,7 @@ staff/data/members/2026-12-13.json
 
 - A new capture is a new file. Never overwrite an old one: comparisons read the earlier files.
 - Every file needs `capturedAt`. Use a full time with its offset, such as `2026-12-15T22:01:00-07:00`. Use a plain date only when the time wasn't recorded.
-- The newest capture is shown, with its date on the page. Every table or report must show a "Last updated" line (`KozData.stamp`).
+- The newest capture is shown, with its date on the page. Every table and card must show when its data was updated (`KozData.updated`), in the same place on every page.
 - `null` means not captured. It is not the same as zero.
 - `lastLogin` keeps the game's own text (`Online`, `11m ago`, `5h ago`, `2d ago`). It is relative to `capturedAt`.
 

@@ -7,8 +7,10 @@
 - Council: new member table with search, rank filter and sorting, including kills and weekly donations. Tables show when their data was last updated.
 - Council: Alliance Duel page with both alliances, points by day, and an activity tier whose rule can be changed on the page.
 - Council: past Duel weeks can be picked on the Duel page, starting with the week of Dec 7.
-- Council: Gold Mine page with battle results and who was picked, and Ship Captains page from the Alliance Log.
+- Council: Gold Mine page with battle results and who was picked, and Captain's Log page from the Alliance Log, by member (with everyone who hasn't had a turn) or by date.
 - Council: the dashboard now shows the newest captures. The old roster numbers no longer show.
+- Council: new look. The wiki's banner layout, tables in panels that read better in dark mode, one line of controls above each table, and sorting on all of them.
+- Council: the dashboard shows low activity (no Duel points, days offline, no donations) and the top 10. The Duel tier is off by default, under + Columns.
 - Council: infractions, member profiles and CSV imports taken out for now. No build step or packages needed.
 
 ## v2.0.0 (2026-12-10)

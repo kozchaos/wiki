@@ -39,21 +39,17 @@
     return new Intl.DateTimeFormat(LOCALE[lang] || LOCALE.en, opts).format(stamp.at);
   }
 
-  // The "Last updated" line. Every table and report on the council shows one.
-  // label: names the data when a page shows more than one date.
-  function stamp(value, label) {
-    const i18n = root.KozI18n;
-    const p = document.createElement("p");
-    p.className = "stamp";
-    const when = formatStamp(value, i18n.lang());
-    const days = daysOld(value);
-    if (!when) p.textContent = i18n.t("data.noDate");
-    else p.textContent = i18n.t("data.updated", {
-      when: when,
-      age: days === 0 ? i18n.t("data.today") : days === 1 ? i18n.t("data.yesterday") : i18n.t("data.daysAgo", { n: days })
-    });
-    if (label) p.prepend(label + ": ");
-    return p;
+  // When the data was captured. Every table and report shows this, in the same place: the right end of
+  // the line above it. items: [label, capturedAt]; the label is for pages with more than one date.
+  function updated(items) {
+    const t = root.KozI18n.t;
+    const lang = root.KozI18n.lang();
+    return make("p", { class: "updated" }, items.map(function (item) {
+      const days = daysOld(item[1]);
+      const full = formatStamp(item[1], lang);
+      const age = days === 0 ? t("data.today") : days === 1 ? t("data.yesterday") : t("data.daysAgo", { n: days });
+      return make("span", { title: full || null }, [(item[0] || t("data.updated")) + " " + (full ? formatStamp(item[1], lang, true) + " (" + age + ")" : t("data.noDate"))]);
+    }));
   }
 
   function newestFirst(captures) {
@@ -84,22 +80,6 @@
     return node;
   }
 
-  // A read-only table. cols: [label key, "name" | "num" | none]. The first column names the row.
-  function table(cols, rows) {
-    const t = root.KozI18n.t;
-    const wrap = make("div", { class: "member-wrap plain" }, [make("table", {}, [
-      make("thead", {}, [make("tr", {}, cols.map(function (c) { return make("th", { scope: "col", class: c[1] }, [t(c[0])]); }))]),
-      make("tbody", {}, rows.map(function (row) {
-        return make("tr", {}, row.map(function (v, i) { return i ? make("td", { class: cols[i][1] }, [v]) : make("th", { scope: "row", class: "name" }, [v]); }));
-      }))
-    ])]);
-    new ResizeObserver(function () {
-      wrap.classList.remove("scrolls");
-      if (wrap.firstElementChild.offsetWidth > wrap.clientWidth + 1) wrap.classList.add("scrolls");
-    }).observe(wrap);
-    return wrap;
-  }
-
   // The game shows "Online", "11m ago", "5h ago" or "2d ago". Hours make those sortable.
   function hoursSince(text) {
     if (!text) return null;
@@ -108,5 +88,5 @@
     return m ? Number(m[1]) * { m: 1 / 60, h: 1, d: 24 }[m[2].toLowerCase()] : null;
   }
 
-  return { parseStamp: parseStamp, daysOld: daysOld, formatStamp: formatStamp, stamp: stamp, newestFirst: newestFirst, latest: latest, all: all, make: make, table: table, hoursSince: hoursSince };
+  return { parseStamp: parseStamp, daysOld: daysOld, formatStamp: formatStamp, updated: updated, newestFirst: newestFirst, latest: latest, all: all, make: make, hoursSince: hoursSince };
 });

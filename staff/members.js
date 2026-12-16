@@ -5,24 +5,8 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.KozMembers = api;
 })(typeof self !== "undefined" ? self : this, function (root) {
-  const COLUMNS = {
-    name: { label: "allies.name", asc: true },
-    rank: { label: "col.rank" },
-    power: { label: "stat.power", num: true },
-    castle: { label: "stat.castle", num: true },
-    lastLogin: { label: "members.lastLogin", num: true, asc: true },
-    kills: { label: "stat.kills", num: true },
-    donations: { label: "members.donations", num: true }
-  };
-  const BASE = ["name", "rank", "power", "castle", "lastLogin", "kills", "donations"];
   const RANKS = ["R5", "R4", "R3", "R2", "R1"];
-  const state = { q: "", rank: "", sort: "rank", dir: -1 };
-
-  function value(member, key) {
-    if (key === "lastLogin") return root.KozData.hoursSince(member.lastLogin);
-    if (key === "name") return member.name.toLowerCase();
-    return member[key] == null ? null : member[key];
-  }
+  const state = { q: "", filter: "", sort: "rank", dir: -1 };
 
   // One row per member on the Member List. Its own power is the fallback for anyone not yet in the rankings.
   function joined(capture, rankings) {
@@ -34,20 +18,19 @@
     });
   }
 
-  function select(list, opts) {
-    const q = opts.q.trim().toLowerCase();
-    return list.filter(function (m) {
-      return (!opts.rank || m.rank === opts.rank) && m.name.toLowerCase().includes(q);
-    }).sort(function (a, b) {
-      const x = value(a, opts.sort);
-      const y = value(b, opts.sort);
-      // Values that were not captured stay at the bottom in both directions.
-      if (x == null && y != null) return 1;
-      if (y == null && x != null) return -1;
-      if (x != null && x !== y) return (typeof x === "string" ? x.localeCompare(y) : x - y) * opts.dir;
-      return (b.power || 0) - (a.power || 0) || a.name.localeCompare(b.name);
-    });
+  // Whole days offline when captured: 0 is under a day. null when the login wasn't captured.
+  function daysOff(m) {
+    const h = root.KozData.hoursSince(m.lastLogin);
+    return h == null ? null : Math.floor(h / 24);
   }
+
+  // The lists the dashboard links to, as #/members/<key>.
+  const LOW = {
+    "offline-1": function (m) { return daysOff(m) === 1; },
+    "offline-2": function (m) { return daysOff(m) === 2; },
+    "offline-3": function (m) { return daysOff(m) >= 3; },
+    "no-donations": function (m) { return m.donations === 0; }
+  };
 
   function short(n) {
     if (n >= 1e9) return (n / 1e9).toFixed(2) + "B";
@@ -56,91 +39,43 @@
     return String(n);
   }
 
-  function make(tag, attrs, kids) {
-    const node = document.createElement(tag);
-    Object.keys(attrs || {}).forEach(function (k) {
-      if (k.slice(0, 2) === "on") node.addEventListener(k.slice(2), attrs[k]);
-      else if (attrs[k] != null) node.setAttribute(k, attrs[k]);
-    });
-    (kids || []).forEach(function (kid) { if (kid != null) node.append(kid); });
-    return node;
+  function columns(t) {
+    const exact = function (r, v) { return v == null ? t("members.notCaptured") : v.toLocaleString("en-US"); };
+    const abbr = function (r, v) { return v == null ? "–" : short(v); };
+    return [
+      { key: "name", label: t("allies.name"), name: true, asc: true, value: function (m) { return m.name.toLowerCase(); }, cell: function (m) { return m.name; } },
+      { key: "rank", label: t("col.rank"), value: function (m) { return m.rank; }, cell: function (m) { return root.KozData.make("span", { class: "badge " + m.rank.toLowerCase() }, [m.rank]); } },
+      { key: "power", label: t("stat.power"), num: true, value: function (m) { return m.power; }, cell: abbr, title: exact,
+        sub: function (rows) { return t("members.total", { n: short(rows.reduce(function (s, m) { return s + (m.power || 0); }, 0)) }); } },
+      { key: "castle", label: t("stat.castle"), num: true, value: function (m) { return m.castle; } },
+      { key: "lastLogin", label: t("members.lastLogin"), num: true, asc: true, value: function (m) { return root.KozData.hoursSince(m.lastLogin); },
+        cell: function (m) { return root.KozData.make("span", { class: daysOff(m) >= 1 ? "away" : null }, [m.lastLogin || "–"]); } },
+      { key: "kills", label: t("stat.kills"), num: true, value: function (m) { return m.kills; }, cell: abbr, title: exact },
+      { key: "donations", label: t("members.donations"), num: true, value: function (m) { return m.donations; }, cell: function (m, v) { return v == null ? "–" : v.toLocaleString("en-US"); },
+        sub: function () { return t("members.donationsReset"); } }
+    ];
   }
 
-  function view(capture, rankings) {
+  function view(capture, rankings, low) {
     const t = root.KozI18n.t;
-    const page = make("div", { class: "members" }, [make("h1", {}, [t("members.title")])]);
+    const make = root.KozData.make;
+    const page = make("div", {}, [make("h1", {}, [t("members.title")])]);
     if (!capture || !Array.isArray(capture.members)) {
       page.append(make("p", { class: "err", role: "alert" }, [t("members.missing")]));
       return page;
     }
-    const list = joined(capture, rankings);
-    const chips = make("div", { class: "chips", role: "group", "aria-label": t("members.byRank") });
-    const sum = make("p", { class: "sum", "aria-live": "polite" });
-    const head = make("tr");
-    const body = make("tbody");
-    const wrap = make("div", { class: "member-wrap" }, [make("table", {}, [make("thead", {}, [head]), body])]);
-
-    function fit() {
-      wrap.classList.remove("scrolls");
-      if (wrap.firstElementChild.offsetWidth > wrap.clientWidth + 1) wrap.classList.add("scrolls");
-    }
-
-    function cell(m, key) {
-      if (key === "name") return make("th", { scope: "row", class: "name" }, [m.name]);
-      if (key === "rank") return make("td", {}, [make("span", { class: "badge " + String(m.rank).toLowerCase() }, [m.rank])]);
-      const raw = m[key];
-      let text = raw;
-      if (raw == null) text = "–";
-      else if (key === "power" || key === "kills") text = short(raw);
-      else if (key === "donations") text = raw.toLocaleString("en-US");
-      const away = key === "lastLogin" && root.KozData.hoursSince(raw) >= 72;
-      return make("td", { class: "num" + (raw == null ? " mute" : ""), title: raw == null ? t("members.notCaptured") : key === "power" || key === "kills" ? raw.toLocaleString("en-US") : null },
-        [make("span", { class: away ? "away" : null }, [String(text)])]);
-    }
-
-    function draw(focus) {
-      const keys = BASE;
-      const shown = select(list, state);
-      chips.replaceChildren.apply(chips, [""].concat(RANKS).map(function (r) {
-        const count = r ? list.filter(function (m) { return m.rank === r; }).length : list.length;
-        return make("button", { type: "button", "data-rank": r, "aria-pressed": String(state.rank === r), onclick: function () { state.rank = r; draw('[data-rank="' + r + '"]'); } },
-          [r || t("members.all"), " ", make("small", {}, [String(count)])]);
-      }));
-      const known = shown.filter(function (m) { return m.power != null; });
-      const gap = shown.length - known.length;
-      sum.textContent = t("members.sum", { n: shown.length, power: short(known.reduce(function (s, m) { return s + m.power; }, 0)) }) +
-        (gap ? " " + t("members.gap", { n: gap }) : "");
-      head.replaceChildren.apply(head, keys.map(function (key) {
-        const on = state.sort === key;
-        return make("th", { scope: "col", class: (COLUMNS[key].num ? "num" : "") + (key === "name" ? "name" : ""), "aria-sort": on ? (state.dir < 0 ? "descending" : "ascending") : "none" }, [
-          make("button", { type: "button", "data-sort": key, onclick: function () {
-            if (on) state.dir *= -1;
-            else { state.sort = key; state.dir = COLUMNS[key].asc ? 1 : -1; }
-            draw('[data-sort="' + key + '"]');
-          } }, [t(COLUMNS[key].label) + (on ? (state.dir < 0 ? " ↓" : " ↑") : "")])
-        ]);
-      }));
-      body.replaceChildren.apply(body, shown.length
-        ? shown.map(function (m) { return make("tr", {}, keys.map(function (key) { return cell(m, key); })); })
-        : [make("tr", {}, [make("td", { class: "mute", colspan: keys.length }, [t("members.empty")])])]);
-      fit();
-      if (focus) page.querySelector(focus).focus();
-    }
-
-    const search = make("input", { id: "member-q", type: "search", autocomplete: "off", placeholder: t("members.search"), "aria-label": t("members.search"), oninput: function (e) { state.q = e.target.value; draw(); } });
-    search.value = state.q;
-    page.append(
-      root.KozData.stamp(capture.capturedAt, t("members.listData")),
-      rankings ? root.KozData.stamp(rankings.capturedAt, t("members.rankData")) : "",
-      rankings && !rankings.donationsFinal ? make("p", { class: "stamp" }, [t("members.donationsOpen")]) : "",
-      make("div", { class: "tools" }, [search, chips]),
-      make("div", { class: "under" }, [sum]),
-      wrap
-    );
-    draw();
-    new ResizeObserver(fit).observe(page);
+    if (LOW[low]) { state.q = ""; state.filter = ""; }
+    page.append(root.KozTable.create({
+      rows: joined(capture, rankings), cols: columns(t), state: state, search: "member-q",
+      nameOf: function (m) { return m.name; },
+      tie: function (a, b) { return (b.power || 0) - (a.power || 0) || a.name.localeCompare(b.name); },
+      filterLabel: t("members.byRank"),
+      filters: [{ key: "", label: t("members.all") }].concat(RANKS.map(function (r) { return { key: r, label: r, test: function (m) { return m.rank === r; } }; })),
+      only: LOW[low] ? { label: t("low." + low), test: LOW[low], clear: function () { location.hash = "#/members"; } } : null,
+      updated: rankings ? [[t("members.rankData"), rankings.capturedAt], [t("members.listData"), capture.capturedAt]] : [["", capture.capturedAt]]
+    }));
     return page;
   }
 
-  return { view: view, joined: joined, select: select, short: short };
+  return { view: view, joined: joined, columns: columns, daysOff: daysOff, short: short, LOW: LOW };
 });

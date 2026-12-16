@@ -36,6 +36,7 @@ sandbox.localStorage = {
 const auth = load("auth.js", sandbox);
 const data = load("data.js", sandbox);
 sandbox.KozData = data;
+const table = load("table.js", sandbox);
 const members = load("members.js", sandbox);
 
 (async function () {
@@ -60,7 +61,7 @@ const members = load("members.js", sandbox);
   const used = {};
   const keyRe = /(?:\bt\(|\[|\? |: )"([a-z]+\.[a-zA-Z0-9]+)"(?=\s*[,)\]])/g;
   let found;
-  const sources = loginSource + memberSource + dataSource + ["duel.js", "goldmine.js", "captains.js", "dashboard.js"].map(function (f) { return fs.readFileSync(path.join(staff, f), "utf8"); }).join("");
+  const sources = loginSource + memberSource + dataSource + ["table.js", "duel.js", "goldmine.js", "captains.js", "dashboard.js"].map(function (f) { return fs.readFileSync(path.join(staff, f), "utf8"); }).join("");
   while ((found = keyRe.exec(sources))) used[found[1]] = true;
   const keys = Object.keys(i18n.STR.en).sort().join();
   ["es", "pt"].forEach(function (code) { assert(Object.keys(i18n.STR[code]).sort().join() === keys, code + " has the same texts as English"); });
@@ -149,11 +150,26 @@ const members = load("members.js", sandbox);
   assert(first.members.length === 97, "the first capture is intact");
   const join = members.joined({ members: [{ name: "A", rank: "R1", power: 1, castle: 2, lastLogin: "Online" }, { name: "B", rank: "R1", power: 5, castle: 2, lastLogin: "Online" }] }, { members: [{ name: "A", power: 9, kills: 0, donations: 0 }, { name: "Gone", power: 7, kills: 1, donations: 1 }] });
   assert(join.length === 2 && join[0].power === 9 && join[0].kills === 0 && join[1].power === 5 && join[1].kills === null, "rankings fill in members, and only members on the list show");
-  const by = function (q, rank, sort, dir) { return members.select(first.members, { q: q, rank: rank, sort: sort, dir: dir }).map(function (m) { return m.name; }); };
+  const by = function (q, rank, sort, dir) { return table.pick(members.joined(first), {
+    cols: members.columns(function (k) { return k; }), state: { q: q, filter: rank, sort: sort, dir: dir }, nameOf: function (m) { return m.name; },
+    filters: ["", "R4"].map(function (k) { return { key: k, test: k ? function (m) { return m.rank === k; } : null }; }),
+    tie: function (a, b) { return (b.power || 0) - (a.power || 0); }
+  }).map(function (m) { return m.name; }); };
   assert(by("", "", "rank", -1)[0] === "ThreeTrees" && by("", "", "power", -1)[0] === "KKenny", "member sorting");
   assert(by("", "", "power", -1).slice(-2).sort().join() === "Lord Peterson,Mannyflowers" && by("", "", "power", 1).slice(-2).sort().join() === "Lord Peterson,Mannyflowers", "missing values stay last both ways");
   assert(by("dan", "R4", "name", 1).join() === "Danimals", "member search and rank filter");
-  assert(memberSource.includes("KozData.stamp(capture.capturedAt") && memberSource.includes("KozData.stamp(rankings.capturedAt"), "the member table dates both of its sources");
+  const pageFiles = ["members.js", "duel.js", "goldmine.js", "captains.js"].map(function (f) { return fs.readFileSync(path.join(staff, f), "utf8"); });
+  pageFiles.forEach(function (src) { assert((src.match(/KozTable\.create\(/g) || []).length === (src.match(/updated: /g) || []).length, "every table says when it was updated"); });
+  assert(fs.readFileSync(path.join(staff, "table.js"), "utf8").includes("KozData.updated(o.updated)"), "the shared table shows the date");
+  const off = function (text) { return members.daysOff({ lastLogin: text }); };
+  assert(off("Online") === 0 && off("23h ago") === 0 && off("1d ago") === 1 && off("3d ago") === 3 && off(null) === null, "days offline");
+  assert(members.LOW["offline-3"]({ lastLogin: "5d ago" }) && !members.LOW["offline-2"]({ lastLogin: "5d ago" }) && !members.LOW["no-donations"]({ donations: null }), "low activity lists");
+  const part = { days: ["final", "final", "open", "none", "none", "none"] };
+  assert(duel.seenDays(part).join() === "mon,tue,wed", "low activity covers closed days and the open one");
+  assert(duel.noPoints({ days: [null, 0, 9, null, null, null] }, "tue") && !duel.noPoints({ days: [null, 0, 9, null, null, null] }, "mon"), "no points counts only days the player was in");
+  const crew = captains.roster(captains.history(log), { members: [{ name: "A", rank: "R4" }, { name: "C", rank: "R1" }] });
+  const who = function (n) { return crew.find(function (p) { return p.name === n; }); };
+  assert(crew.length === 3 && who("A").count === 2 && who("A").rank === "R4" && who("C").count === 0 && who("C").last === null && who("B").rank === null, "the captain's log lists members without a turn and captains who left");
 
   const deploy = fs.readFileSync(path.join(root, ".github", "workflows", "deploy.yml"), "utf8");
   assert(deploy.includes("node tests/regression.cjs"), "workflow runs regression tests");

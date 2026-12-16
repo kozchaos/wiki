@@ -11,17 +11,26 @@
 
   const PAGES = {
     dashboard: { label: "dash.title", view: function () { return KozDashboard.view(Object.assign({}, shared, { duel: shared.duelNow })); } },
-    members: { label: "members.title", view: function () { return KozMembers.view(shared.members, shared.rankings); } },
-    duel: { label: "duel.title", view: function () { return KozDuel.view(shared.duel, shared.duelWeeks, openWeek); } },
+    members: { label: "members.title", view: function (arg) { return KozMembers.view(shared.members, shared.rankings, arg); } },
+    duel: { label: "duel.title", view: function (arg) { return KozDuel.view(shared.duel, shared.duelWeeks, openWeek, arg); } },
     "gold-mine": { label: "mine.title", view: function () { return KozGoldMine.view(shared.goldmine, shared.groups); } },
-    captains: { label: "captains.title", view: function () { return KozCaptains.view(shared.captains); } }
+    captains: { label: "captains.title", view: function () { return KozCaptains.view(shared.captains, shared.members); } }
   };
+  // The menu. A section with more than one page shows them as tabs above the page, so a new event
+  // adds a tab and not a menu item.
+  const SECTIONS = [
+    { label: "dash.title", pages: ["dashboard"] },
+    { label: "members.title", pages: ["members"] },
+    { label: "nav.events", pages: ["duel", "gold-mine"] },
+    { label: "captains.title", pages: ["captains"] }
+  ];
 
   function t(key, vars) { return KozI18n.t(key, vars); }
 
-  function page() {
-    const name = location.hash.replace(/^#\/?/, "");
-    return PAGES[name] ? name : "dashboard";
+  // "#/members/offline-2" is the members page showing one list.
+  function route() {
+    const parts = location.hash.replace(/^#\/?/, "").split("/");
+    return PAGES[parts[0]] ? { name: parts[0], arg: parts[1] || "" } : { name: "dashboard", arg: "" };
   }
 
   function el(tag, attrs, kids) {
@@ -69,16 +78,12 @@
     return wrap;
   }
 
-  function banner(innerWho) {
+  // The same banner as the wiki, so moving between the two feels like one site.
+  function banner(right) {
     return el("header", { class: "banner" }, [
-      el("img", { src: "../assets/koz-chaos-logo.png", alt: "" }),
-      el("div", { class: "brand" }, [
-        el("b", {}, [t("brand")]),
-        el("span", {}, [t("brand.sub")]),
-        langSwitch(),
-        el("div", {}, [el("a", { class: "quiet", href: "../" }, [t("nav.back")])])
-      ]),
-      innerWho || null
+      el("img", { class: "logo", src: "../assets/koz-chaos-logo.png", alt: "" }),
+      el("div", { class: "brand" }, [el("b", {}, [t("brand")]), el("span", {}, [t("brand.sub")]), langSwitch()]),
+      right || null
     ]);
   }
 
@@ -109,7 +114,8 @@
           el("h1", {}, [t("login.title")]),
           el("p", { class: "lead" }, [t(gate ? "login.lead" : "login.noGate")]),
           field(t("login.passphrase"), el("input", { id: "council-passphrase", name: "council-passphrase", type: "password", autocomplete: "current-password", required: true })),
-          el("button", { class: "primary", type: "submit" }, [t("login.submit")])
+          el("button", { class: "primary", type: "submit" }, [t("login.submit")]),
+          el("a", { href: "../" }, [t("nav.back")])
         ])
       ])
     ]);
@@ -129,14 +135,15 @@
     render();
   }
 
-  function shell(main) {
-    const current = page();
-    const nav = el("nav", { class: "nav", "aria-label": t("nav.aria") }, Object.keys(PAGES).map(function (name) {
-      return el("a", { href: "#/" + name, "aria-current": name === current ? "page" : null }, [t(PAGES[name].label)]);
-    }));
-    const who = el("div", { class: "who" }, [el("button", { type: "button", class: "ghost", onclick: logout }, [t("nav.signOut")])]);
+  function shell() {
+    const now = route();
+    const section = SECTIONS.find(function (x) { return x.pages.includes(now.name); });
+    const link = function (name, label, on) { return el("a", { href: "#/" + name, "aria-current": on ? "page" : null }, [t(label)]); };
+    const nav = el("nav", { class: "nav", "aria-label": t("nav.aria") }, SECTIONS.map(function (x) { return link(x.pages[0], x.label, x === section); })
+      .concat(el("a", { class: "wiki", href: "../", title: t("nav.back") }, ["Wiki"])));
+    const tabs = section.pages.length > 1 ? el("nav", { class: "tabs", "aria-label": t(section.label) }, section.pages.map(function (name) { return link(name, PAGES[name].label, name === now.name); })) : null;
     const frag = document.createDocumentFragment();
-    frag.append(banner(who), nav, el("main", { class: "page" }, [notice(), main]));
+    frag.append(banner(el("button", { type: "button", class: "out", onclick: logout }, [t("nav.signOut")])), nav, el("main", { class: "page" }, [notice(), tabs, PAGES[now.name].view(now.arg)]));
     return frag;
   }
 
@@ -146,11 +153,10 @@
       ui.route = location.hash;
     }
     document.documentElement.lang = KozI18n.lang();
-    document.title = t("brand") + " · KOZ Chaos";
     const focusId = document.activeElement && document.activeElement.id;
     let node;
     try {
-      node = signedIn ? shell(PAGES[page()].view()) : viewLogin();
+      node = signedIn ? shell() : viewLogin();
     } catch (err) {
       console.error(err);
       node = el("p", { class: "err", role: "alert" }, [t("screen.fail")]);
@@ -196,6 +202,10 @@
     render();
   }
 
+  // An open "+ Columns" box closes when you click anywhere else.
+  document.addEventListener("pointerdown", function (e) {
+    document.querySelectorAll("details.options[open]").forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
+  });
   window.addEventListener("hashchange", render);
   start();
 })();
