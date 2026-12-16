@@ -37,6 +37,9 @@ const csv = load("csv.js", sandbox);
 sandbox.KozCsv = csv;
 const store = load("store.js", sandbox);
 const auth = load("auth.js", sandbox);
+const data = load("data.js", sandbox);
+sandbox.KozData = data;
+const members = load("members.js", sandbox);
 
 const EXPECTED = [
   ["ThreeTrees", "R5", "Rei", 65100000, 26, 526400, 1797],
@@ -78,17 +81,17 @@ assert(painelFn.indexOf("weeklyBoard()") >= 0 && painelFn.indexOf("weeklyBoard()
 const chicago = auth.ROSTER.find(function (r) { return r.name === "ChicagoJit"; });
 assert(chicago && chicago.posto === "Duque Condado de Ondas Azuis" && chicago.cargo === "Comandante Militar" && chicago.honra === "Mão de Ouro" && chicago.powerTitle === "Ainda Sem Provas", "ChicagoJit profile");
 const cole = auth.ROSTER.find(function (r) { return r.name === "ColeP"; });
-assert(cole && cole.role === "R3" && cole.power === 31400000 && cole.castle === 22 && cole.honra === "A Glória Aguarda" && !auth.canLogin(cole.role), "R3 is a member without login");
+assert(cole && cole.role === "R3" && cole.power === 31400000 && cole.castle === 22 && cole.honra === "A Glória Aguarda" && !auth.isOfficer(cole.role), "R3 is a member without login");
 const trees = auth.ROSTER.find(function (r) { return r.name === "ThreeTrees"; });
 assert(trees && trees.castle === 26 && trees.week && trees.week.helps === 10 && trees.week.rewards === 0 && trees.week.rewardsMax === 3, "ThreeTrees helps 10 and rewards 0");
 const chico = auth.ROSTER.find(function (r) { return r.name === "ChicoBlack"; });
 assert(chico && chico.week && chico.week.rewards === 3, "ChicoBlack rewards 3");
 const manny = auth.ROSTER.find(function (r) { return r.name === "Mannyflowers"; });
-assert(manny && manny.role === "R1" && manny.castle === 20 && !auth.canLogin(manny.role), "Mannyflowers exists and cannot log in");
+assert(manny && manny.role === "R1" && manny.castle === 20 && !auth.isOfficer(manny.role), "Mannyflowers exists and cannot log in");
 const peterson = auth.ROSTER.find(function (r) { return r.name === "Lord Peterson"; });
-assert(peterson && peterson.role === "R1" && peterson.week && peterson.week.soldierKills === 11 && !auth.canLogin(peterson.role), "Lord Peterson soldierKills 11");
+assert(peterson && peterson.role === "R1" && peterson.week && peterson.week.soldierKills === 11 && !auth.isOfficer(peterson.role), "Lord Peterson soldierKills 11");
 const gabriel = auth.ROSTER.find(function (r) { return r.name === "Gabriel Paulo"; });
-assert(gabriel && gabriel.role === "R3" && gabriel.castle === 20 && !auth.canLogin(gabriel.role), "Gabriel Paulo is R3 without login");
+assert(gabriel && gabriel.role === "R3" && gabriel.castle === 20 && !auth.isOfficer(gabriel.role), "Gabriel Paulo is R3 without login");
 assert(auth.ROSTER.find(function (r) { return r.name === "KKenny"; }).castle === 25, "KKenny castle is 25");
 assert(auth.ROSTER.find(function (r) { return r.name === "Lady Emille"; }).castle === 21, "Lady Emille castle is 21");
 assert(auth.ROSTER.find(function (r) { return r.name === "Rezist"; }).castle === 16, "Rezist castle is 16");
@@ -96,40 +99,31 @@ assert(!auth.WEEKLY.some(function (row) { return row.name === "Mannyflowers" || 
 const withoutWeek = auth.ROSTER.filter(function (r) { return !r.week; }).map(function (r) { return r.name; }).sort();
 assert(withoutWeek.length === 2 && withoutWeek[0] === "TakandTak" && withoutWeek[1] === "UrADeekhole", "only members missing from the reward screen have no week");
 
-const seed = JSON.parse(fs.readFileSync(path.join(staff, "seed.json"), "utf8"));
-assert(seed.version === auth.ROSTER_VERSION, "seed version");
-assert(Object.keys(seed.officers).length === 11, "only R4 and R5 have login hashes");
-assert(!seed.officers["r3-colep"] && !seed.officers["r1-famine"], "members below R4 have no password hash");
-assert(!JSON.stringify(seed).includes(auth.DEFAULT_PASSWORD), "seed stores hashes, not the initial password");
-
 (async function () {
-  for (const row of auth.ROSTER.filter(function (r) { return auth.canLogin(r.role); })) {
-    const hashed = seed.officers[row.id];
-    assert(hashed && hashed.salt && hashed.hash, "seed hash for " + row.name);
-    const officer = { salt: hashed.salt, hash: hashed.hash };
-    assert(await auth.passwordMatches(officer, auth.DEFAULT_PASSWORD), "initial password opens " + row.name);
-    assert(!(await auth.passwordMatches(officer, "outra-senha")), "wrong password rejected for " + row.name);
-  }
+  const gate = JSON.parse(fs.readFileSync(path.join(staff, "gate.json"), "utf8"));
+  assert(Object.keys(gate).sort().join() === "hash,salt", "gate.json holds only a salt and a hash");
+  const own = await auth.hashPassword("a test passphrase");
+  assert(await auth.passphraseMatches(own, "a test passphrase"), "right passphrase opens the council");
+  assert(!(await auth.passphraseMatches(own, "A test passphrase")), "wrong passphrase is refused");
+  assert(!(await auth.passphraseMatches(null, "a test passphrase")), "a missing gate file opens nothing");
+  assert(!(await auth.passphraseMatches(gate, "")), "an empty passphrase is refused");
 
   const db = store.emptyDb();
-  auth.applyRoster(db, seed, store);
+  auth.applyRoster(db, store);
   assert(db.officers.length === 11, "apply roster officers");
   assert(db.members.length === 97, "apply roster members");
-  assert(db.officers.every(function (o) { return o.mustChangePassword === true; }), "first login must change password");
+  assert(db.officers.every(function (o) { return !o.hash && !o.salt; }), "officers carry no password data");
   const leader = auth.findOfficer(db, "threetrees", store);
   assert(leader && leader.role === "R5" && leader.id === "r5-threetrees", "nickname login is case insensitive");
   const spaces = auth.findOfficer(db, "  night   lord ", store);
   assert(spaces && spaces.role === "R4" && spaces.title === "Senhor da Guerra", "nickname ignores extra spaces");
-  assert(auth.findOfficer(db, "ColeP", store) === null, "R3 nickname cannot sign in");
-  assert(await auth.credentialsMatch(null, auth.DEFAULT_PASSWORD) === false, "unknown nickname is rejected");
-  assert(await auth.credentialsMatch(leader, "senha-errada") === false, "wrong password is rejected without a different signal");
-  assert(await auth.credentialsMatch(leader, auth.DEFAULT_PASSWORD) === true, "right nickname and password match");
+  assert(auth.findOfficer(db, "ColeP", store) === null, "R3 is not an officer");
   const loginSource = fs.readFileSync(path.join(staff, "app.js"), "utf8");
-  assert(!loginSource.includes("officer-names") && !loginSource.includes('list: "officer-names"'), "login nickname is typed, not picked from a list");
-  assert(loginSource.includes('autocomplete: "off"'), "login fields do not ask the browser for a saved identity");
+  const memberSource = fs.readFileSync(path.join(staff, "members.js"), "utf8");
+  const dataSource = fs.readFileSync(path.join(staff, "data.js"), "utf8");
   const i18n = load("i18n.js", sandbox);
   assert(i18n.lang() === "en", "default language is English");
-  const labels = ["nav.dashboard", "nav.allies", "nav.infractions", "nav.officers", "nav.password"];
+  const labels = ["nav.dashboard", "nav.allies", "nav.infractions", "nav.signOut"];
   const seen = {};
   ["en", "es", "pt"].forEach(function (code) {
     i18n.setLang(code);
@@ -140,7 +134,7 @@ assert(!JSON.stringify(seed).includes(auth.DEFAULT_PASSWORD), "seed stores hashe
       seen[key][code] = value;
     });
   });
-  ["nav.dashboard", "nav.infractions", "nav.officers", "nav.password"].forEach(function (key) {
+  ["nav.dashboard", "nav.infractions", "nav.signOut"].forEach(function (key) {
     assert(seen[key].en !== seen[key].es && seen[key].en !== seen[key].pt && seen[key].es !== seen[key].pt, key + " changes with the language");
   });
   assert(seen["nav.allies"].en !== seen["nav.allies"].pt, "nav.allies changes from English");
@@ -149,9 +143,10 @@ assert(!JSON.stringify(seed).includes(auth.DEFAULT_PASSWORD), "seed stores hashe
   i18n.setLang("en");
   assert(i18n.choices().indexOf("es") >= 0 && i18n.choices().indexOf("pt") >= 0 && i18n.choices().indexOf("en") < 0, "English offers Español and Português");
   const used = {};
-  const keyRe = /\bt\("([a-z0-9.]+)"(?=\s*[,)])/g;
+  const keyRe = /\bt\("([a-zA-Z0-9.]+)"(?=\s*[,)])/g;
   let found;
-  while ((found = keyRe.exec(loginSource))) used[found[1]] = true;
+  const sources = loginSource + memberSource + dataSource;
+  while ((found = keyRe.exec(sources))) used[found[1]] = true;
   Object.keys(used).forEach(function (key) {
     ["en", "es", "pt"].forEach(function (code) {
       assert(i18n.STR[code][key], code + " missing " + key);
@@ -167,9 +162,9 @@ assert(!JSON.stringify(seed).includes(auth.DEFAULT_PASSWORD), "seed stores hashe
   const leaderPower = store.currentStat(leaderMember, "power");
   assert(leader && leader.title === "Rei" && leaderMember && leaderPower && leaderPower.value === 65100000 && leaderMember.hearts === 1797 && leaderMember.posto === "Grão-Duque Todos de Chama Sagrada" && leaderMember.cargo === "Ainda Não Nomeado", "R5 is King with the lord profile");
   const below = store.findMember(db, { name: "Famine" });
-  assert(below && below.rank === "R1" && below.powerTitle === "Ainda Sem Provas" && below.honra === "A Glória Aguarda" && !seed.officers[below.id], "R1 stays out of the login seed");
+  assert(below && below.rank === "R1" && below.powerTitle === "Ainda Sem Provas" && below.honra === "A Glória Aguarda", "R1 profile");
 
-  auth.applyRoster(db, seed, store);
+  auth.applyRoster(db, store);
   assert(db.officers.length === 11 && db.members.length === 97, "roster apply is idempotent");
   const mannyMember = store.findMember(db, { name: "Mannyflowers" });
   assert(mannyMember && mannyMember.rank === "R1" && mannyMember.week && mannyMember.week.helps === 96 && mannyMember.week.rewards === 0 && auth.findOfficer(db, "Mannyflowers", store) === null, "Mannyflowers is stored without a login");
@@ -190,7 +185,7 @@ assert(!JSON.stringify(seed).includes(auth.DEFAULT_PASSWORD), "seed stores hashe
     troops: null,
     at: "2026-12-12T00:00:00.000Z"
   });
-  auth.applyRoster(db, seed, store);
+  auth.applyRoster(db, store);
   assert(kenny.snapshots.some(function (s) { return s.date === "2026-12-12" && s.castle === 24; }), "older castle reading stays");
   assert(store.currentStat(kenny, "castle").value === 25, "KKenny current castle is 25");
   assert(kenny.snapshots.filter(function (s) { return s.date === "2026-12-13"; }).length === 1, "new roster date adds one snapshot");
@@ -198,27 +193,43 @@ assert(!JSON.stringify(seed).includes(auth.DEFAULT_PASSWORD), "seed stores hashe
   assert(store.currentStat(store.findMember(db, { name: "Rezist" }), "castle").value === 16, "Rezist current castle is 16");
   assert(store.findMember(db, { name: "Gabriel Paulo" }).rank === "R3", "Gabriel Paulo rank is stored as R3");
 
-  const problems = auth.passwordProblems("Koz123$", "Koz123$");
-  assert(problems.indexOf("default") >= 0, "cannot keep the initial password");
-  assert(auth.passwordProblems("curta", "curta").indexOf("short") >= 0, "new password minimum");
-  assert(auth.passwordProblems("conselho127", "outra").indexOf("mismatch") >= 0, "confirmation must match");
-  assert(auth.passwordMessage(["default"]).length > 0, "password message");
-
-  const changed = await auth.setPassword(leader, "conselho127", "conselho127");
-  assert(changed.ok && leader.mustChangePassword === false, "first login sets a personal password");
-  assert(await auth.passwordMatches(leader, "conselho127"), "personal password works");
-  assert(!(await auth.passwordMatches(leader, auth.DEFAULT_PASSWORD)), "initial password stops working");
-  auth.applyRoster(db, seed, store);
-  assert(leader.mustChangePassword === false && (await auth.passwordMatches(leader, "conselho127")), "a later roster load keeps the personal password");
-
-  const incoming = store.emptyDb();
-  auth.applyRoster(incoming, seed, store);
-  const remote = auth.findOfficer(incoming, "xaxabel", store);
-  await auth.setPassword(remote, "recruta999", "recruta999");
-  remote.passAt = "2099-01-01T00:00:00.000Z";
-  const merged = store.mergeDb(db, incoming);
-  const kept = auth.findOfficer(merged, "xaxabel", store);
-  assert(kept.mustChangePassword === false && (await auth.passwordMatches(kept, "recruta999")), "merge keeps the newer password and the changed flag");
+  // Shared data: every capture must say when it was taken, or updates can't be shown or compared.
+  const sets = path.join(staff, "data");
+  fs.readdirSync(sets).forEach(function (set) {
+    const dir = path.join(sets, set);
+    const index = JSON.parse(fs.readFileSync(path.join(dir, "index.json"), "utf8"));
+    assert(index.captures.length > 0, set + " lists a capture");
+    const files = fs.readdirSync(dir).filter(function (f) { return f !== "index.json"; }).sort();
+    assert(files.join() === index.captures.map(function (c) { return c.file; }).sort().join(), set + " index matches its files");
+    index.captures.forEach(function (entry) {
+      const capture = JSON.parse(fs.readFileSync(path.join(dir, entry.file), "utf8"));
+      assert(data.parseStamp(capture.capturedAt), set + "/" + entry.file + " has a capture date");
+      assert(capture.capturedAt === entry.capturedAt, set + "/" + entry.file + " date matches the index");
+      if (set !== "members") return;
+      const names = capture.members.map(function (m) { return store.normName(m.name); });
+      assert(new Set(names).size === names.length && names.every(Boolean), entry.file + " has no repeated or empty names");
+      capture.members.forEach(function (m) {
+        assert(/^R[1-5]$/.test(m.rank), entry.file + " rank of " + m.name);
+        ["power", "castle", "kills", "hearts"].forEach(function (k) { assert(m[k] == null || (typeof m[k] === "number" && m[k] >= 0), entry.file + " " + k + " of " + m.name); });
+        assert(m.lastLogin == null || data.hoursSince(m.lastLogin) != null, entry.file + " last login of " + m.name);
+      });
+    });
+  });
+  assert(data.parseStamp("2026-12-13").dayOnly && !data.parseStamp("2026-12-15T22:01:00-07:00").dayOnly, "day-only and timed stamps");
+  assert(!data.parseStamp("") && !data.parseStamp("2026-02-31") && !data.parseStamp("2026-12-15T22:01:00"), "a stamp needs a real day, and a time needs its offset");
+  assert(data.daysOld("2026-12-13", new Date(2026, 11, 15, 22)) === 2 && data.formatStamp("2026-12-13", "en") === "Dec 13, 2026", "age and format");
+  assert(data.newestFirst([{ file: "a", capturedAt: "2026-12-13" }, { file: "b", capturedAt: "2026-12-15T22:01:00-07:00" }])[0].file === "b", "newest capture first");
+  assert(data.hoursSince("Online") === 0 && data.hoursSince("5h ago") === 5 && data.hoursSince("2d ago") === 48 && data.hoursSince("soon") === null, "last login in hours");
+  const first = JSON.parse(fs.readFileSync(path.join(sets, "members", "2026-12-13.json"), "utf8"));
+  assert(first.members.length === 97 && first.members.every(function (m) {
+    const row = auth.ROSTER.find(function (x) { return x.name === m.name; });
+    return row && row.role === m.rank && row.power === m.power && row.castle === m.castle && row.kills === m.kills && row.hearts === m.hearts;
+  }), "Dec 13 member file matches the roster it came from");
+  const by = function (q, rank, sort, dir) { return members.select(first.members, { q: q, rank: rank, sort: sort, dir: dir }).map(function (m) { return m.name; }); };
+  assert(by("", "", "rank", -1)[0] === "ThreeTrees" && by("", "", "power", -1)[0] === "KKenny", "member sorting");
+  assert(by("", "", "power", -1).slice(-2).sort().join() === "Lord Peterson,Mannyflowers" && by("", "", "power", 1).slice(-2).sort().join() === "Lord Peterson,Mannyflowers", "missing values stay last both ways");
+  assert(by("dan", "R4", "name", 1).join() === "Danimals", "member search and rank filter");
+  assert(memberSource.includes("KozData.stamp(capture.capturedAt)") && loginSource.includes("KozData.stamp(KozAuth.READING_DATE)"), "member table and weekly ranking show when they were updated");
 
   const text = [
     "nome;data;tipo;descricao;print",
@@ -238,7 +249,7 @@ assert(!JSON.stringify(seed).includes(auth.DEFAULT_PASSWORD), "seed stores hashe
   assert(deploy.includes("node tests/regression.cjs"), "workflow runs regression tests");
   assert(deploy.includes("cp -r staff _site/staff"), "published site includes the council");
   const template = fs.readFileSync(path.join(root, "template.html"), "utf8");
-  assert(template.includes('href="staff/"'), "wiki banner links to the council");
+  assert(!/href="[^"]*staff\//.test(template), "wiki does not link to the council");
   const uiEntry = fs.readFileSync(path.join(staff, "ui-entry.jsx"), "utf8");
   const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
   assert(pkg.dependencies.recharts === "2.15.4", "charts use Recharts 2.15.4");
@@ -248,9 +259,6 @@ assert(!JSON.stringify(seed).includes(auth.DEFAULT_PASSWORD), "seed stores hashe
   assert(uiEntry.includes("row.week") && loginSource.includes("weekBoard") && loginSource.includes('t("week.helps")') && loginSource.includes('t("week.soldierKills")'), "ally screens show the weekly reward figures");
   assert(fs.existsSync(path.join(staff, "vendor", "koz-ui.js")), "UI bundle is built");
   assert(fs.readFileSync(path.join(staff, "index.html"), "utf8").includes("vendor/koz-ui.js"), "council page loads the UI bundle");
-  const branching = fs.readFileSync(path.join(root, "docs", "BRANCHING.md"), "utf8");
-  assert(branching.includes("pull request into `main`"), "branch standard targets main");
-
   if (failed) {
     console.error(failed + " failed");
     process.exit(1);

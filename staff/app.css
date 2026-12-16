@@ -324,3 +324,43 @@ td a:hover { text-decoration: underline; }
   * { scroll-behavior: auto; }
   .weekly-bars i, .weekly-top .track i { transition: none; }
 }
+
+/* Last-updated line, shown with every table and report */
+.stamp { margin: 0 0 14px; color: var(--mute); }
+
+/* Member table */
+.members .tools, .members .under { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 10px; }
+.members .under { flex-wrap: nowrap; justify-content: space-between; }
+.members input[type=search] { flex: 1 1 220px; max-width: 340px; min-height: 44px; padding: 8px 14px; font-size: 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.members .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.members .chips button, .members summary { min-height: 44px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--red-ink); cursor: pointer; white-space: nowrap; }
+.members .chips button[aria-pressed=true] { background: var(--red); border-color: var(--red); color: #fff7ef; font-weight: 700; }
+.members .chips small { font-size: 14px; font-weight: 400; }
+.members .sum { margin: 0; color: var(--mute); }
+.members .columns { position: relative; flex: none; }
+.members summary { display: flex; align-items: center; list-style: none; }
+.members summary::-webkit-details-marker { display: none; }
+.members .columns div { position: absolute; right: 0; top: calc(100% + 6px); z-index: 4; min-width: 170px; padding: 6px 14px; background: var(--bg); border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 14px 34px #0004; }
+.members .columns label { display: flex; gap: 10px; align-items: center; min-height: 44px; cursor: pointer; }
+.members .columns input { width: 20px; height: 20px; accent-color: var(--red); }
+.member-wrap table { width: 100%; border-collapse: separate; border-spacing: 0; }
+.member-wrap th, .member-wrap td { padding: 9px 12px; border-bottom: 1px solid var(--line); text-align: left; font-size: inherit; letter-spacing: 0; text-transform: none; color: inherit; overflow-wrap: normal; }
+.member-wrap .num { text-align: right; font-variant-numeric: tabular-nums; }
+.member-wrap .num span { white-space: nowrap; }
+.member-wrap thead th { padding: 0; background: var(--panel); }
+.member-wrap thead button { width: 100%; min-height: 46px; padding: 6px 12px; border: 0; background: none; font-weight: 700; line-height: 1.15; text-align: inherit; }
+.member-wrap tbody .name { font-weight: 600; background: var(--bg); }
+.member-wrap tbody tr:hover > * { background: var(--panel); }
+.member-wrap .away { padding: 1px 7px; border-radius: 6px; background: var(--gold); color: #1c1a19; font-weight: 700; }
+.member-wrap.scrolls { overflow: auto; max-height: 82vh; }
+.member-wrap.scrolls thead th { position: sticky; top: 0; z-index: 2; }
+.member-wrap.scrolls .name { position: sticky; left: 0; z-index: 1; border-right: 1px solid var(--line); }
+.member-wrap.scrolls thead .name { z-index: 3; }
+@media (max-width: 600px) {
+  .members input[type=search] { flex-basis: 100%; max-width: none; }
+  .members .chips { width: 100%; flex-wrap: nowrap; gap: 4px; }
+  .members .chips button { flex: 1 1 auto; padding-inline: 2px; font-size: 15px; }
+  .member-wrap { font-size: 16px; }
+  .member-wrap th, .member-wrap td { padding: 9px 5px; }
+  .member-wrap thead button { padding: 6px 5px; font-size: 14px; }
+}

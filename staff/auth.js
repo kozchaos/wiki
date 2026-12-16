@@ -3,7 +3,6 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.KozAuth = api;
 })(typeof self !== "undefined" ? self : this, function () {
-  const DEFAULT_PASSWORD = "Koz123$";
   const ROSTER_VERSION = "2026-12-13";
   const READING_DATE = "2026-12-13";
   const READING_AT = "2026-12-13T00:00:00.000Z";
@@ -152,7 +151,7 @@
     };
   }
 
-  function canLogin(role) {
+  function isOfficer(role) {
     return role === "R4" || role === "R5";
   }
 
@@ -161,7 +160,6 @@
     return value;
   }
 
-  // Council offices can sign in. Everyone else is a member only.
   // Lord profile numbers override the member-list power when both exist.
   const ROSTER = [
     ally("R5", "ThreeTrees", 65100000, 26, { id: "r5-threetrees", title: "Rei", kills: 526400, hearts: 1797, posto: "Grão-Duque Todos de Chama Sagrada", cargo: "Ainda Não Nomeado" }),
@@ -290,47 +288,11 @@
     return d === 0;
   }
 
-  const DUMMY_SALT = "AAAAAAAAAAAAAAAAAAAAAA==";
-  const DUMMY_HASH = "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA=";
-
-  async function passwordMatches(officer, password) {
-    if (!officer || !officer.salt || !officer.hash) return false;
-    const hashed = await hashPassword(String(password || ""), officer.salt);
-    return sameHash(hashed.hash, officer.hash);
-  }
-
-  async function credentialsMatch(officer, password) {
-    const eligible = officer && officer.salt && officer.hash && (officer.role === "R4" || officer.role === "R5");
-    const matches = await passwordMatches(eligible ? officer : { salt: DUMMY_SALT, hash: DUMMY_HASH }, password);
-    return !!(eligible && matches);
-  }
-
-  function passwordProblems(password, confirm) {
-    const problems = [];
-    const next = String(password || "");
-    if (next !== String(confirm || "")) problems.push("mismatch");
-    if (next.length < 8) problems.push("short");
-    if (next === DEFAULT_PASSWORD) problems.push("default");
-    return problems;
-  }
-
-  function passwordMessage(problems) {
-    const list = problems || [];
-    if (list.indexOf("mismatch") >= 0) return "A nova senha precisa ser igual nos dois campos.";
-    if (list.indexOf("short") >= 0) return "A nova senha precisa ter pelo menos 8 caracteres.";
-    if (list.indexOf("default") >= 0) return "Escolha uma senha diferente da senha inicial.";
-    return "";
-  }
-
-  async function setPassword(officer, password, confirm) {
-    const problems = passwordProblems(password, confirm);
-    if (problems.length) return { ok: false, problems: problems };
-    const hashed = await hashPassword(password);
-    officer.salt = hashed.salt;
-    officer.hash = hashed.hash;
-    officer.mustChangePassword = false;
-    officer.passAt = new Date().toISOString();
-    return { ok: true, problems: [] };
+  // gate.json holds the salt and hash of the shared passphrase. See docs/COUNCIL.md to change it.
+  async function passphraseMatches(gate, passphrase) {
+    if (!gate || !gate.salt || !gate.hash) return false;
+    const hashed = await hashPassword(String(passphrase || ""), gate.salt);
+    return sameHash(hashed.hash, gate.hash);
   }
 
   function findOfficer(db, nickname, store) {
@@ -339,38 +301,16 @@
     return (db.officers || []).find(function (o) { return store.normName(o.name) === key; }) || null;
   }
 
-  function applyRoster(db, seed, store) {
-    const hashes = seed && seed.officers ? seed.officers : {};
+  function applyRoster(db, store) {
     if (!db.officers) db.officers = [];
     if (!db.members) db.members = [];
     ROSTER.forEach(function (row) {
-      if (canLogin(row.role)) {
-        const hashed = hashes[row.id];
-        if (hashed && hashed.salt && hashed.hash) {
-          let officer = db.officers.find(function (o) { return store.normName(o.name) === store.normName(row.name); });
-          if (!officer) {
-            officer = {
-              id: row.id,
-              name: row.name,
-              role: row.role,
-              title: row.title,
-              salt: hashed.salt,
-              hash: hashed.hash,
-              mustChangePassword: true,
-              passAt: READING_AT
-            };
-            db.officers.push(officer);
-          } else {
-            officer.role = row.role;
-            officer.title = row.title;
-            if (!officer.salt || !officer.hash) {
-              officer.salt = hashed.salt;
-              officer.hash = hashed.hash;
-              officer.mustChangePassword = true;
-              officer.passAt = officer.passAt || READING_AT;
-            }
-          }
-        }
+      if (isOfficer(row.role)) {
+        const officer = db.officers.find(function (o) { return store.normName(o.name) === store.normName(row.name); });
+        if (officer) {
+          officer.role = row.role;
+          officer.title = row.title;
+        } else db.officers.push({ id: row.id, name: row.name, role: row.role, title: row.title });
       }
       let member = store.findMember(db, { name: row.name });
       if (!member) {
@@ -518,20 +458,14 @@
   });
 
   return {
-    DEFAULT_PASSWORD: DEFAULT_PASSWORD,
     ROSTER_VERSION: ROSTER_VERSION,
+    READING_DATE: READING_DATE,
     ROSTER: ROSTER,
-    ITERATIONS: ITERATIONS,
     hashPassword: hashPassword,
-    sameHash: sameHash,
-    passwordMatches: passwordMatches,
-    credentialsMatch: credentialsMatch,
-    passwordProblems: passwordProblems,
-    passwordMessage: passwordMessage,
-    setPassword: setPassword,
+    passphraseMatches: passphraseMatches,
     findOfficer: findOfficer,
     applyRoster: applyRoster,
-    canLogin: canLogin,
+    isOfficer: isOfficer,
     namedText: namedText,
     WEEKLY: WEEKLY
   };

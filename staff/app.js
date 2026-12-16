@@ -24,15 +24,7 @@
   }
   function typeList() {
     return ["NAP", t("type.attack"), t("type.event"), t("type.donation"), t("type.idle"), t("type.conduct")];
-  }
-  function pwText(problems) {
-    const list = problems || [];
-    if (list.indexOf("mismatch") >= 0) return t("pw.mismatch");
-    if (list.indexOf("short") >= 0) return t("pw.short");
-    if (list.indexOf("default") >= 0) return t("pw.default");
-    return "";
-  }
-  function langSwitch() {
+  }  function langSwitch() {
     const wrap = el("span", { class: "tr" });
     wrap.insertAdjacentHTML("beforeend", '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.7 3.8 5.7 3.8 9s-1.3 6.3-3.8 9c-2.5-2.7-3.8-5.7-3.8-9s1.3-6.3 3.8-9z"/></svg>');
     KozI18n.choices().forEach(function (code) {
@@ -59,11 +51,6 @@
     pending: null,
     edit: false,
     stat: "power",
-    memberQ: "",
-    memberRank: "",
-    onlyInfractions: false,
-    memberSort: "name",
-    memberDir: 1,
     infQ: "",
     infType: ""
   };
@@ -91,48 +78,6 @@
       ui.notice = { type: "err", text: t("err.save") };
       return false;
     }
-  }
-
-  function readSession() {
-    try { return JSON.parse(sessionStorage.getItem(SESSION) || "null"); } catch (e) { return null; }
-  }
-
-  function writeSession(officer) {
-    session = {
-      id: officer.id,
-      name: officer.name,
-      role: officer.role,
-      title: officer.title || "",
-      mustChangePassword: !!officer.mustChangePassword
-    };
-    sessionStorage.setItem(SESSION, JSON.stringify(session));
-  }
-
-  function bytesToB64(bytes) {
-    let s = "";
-    bytes.forEach(function (b) { s += String.fromCharCode(b); });
-    return btoa(s);
-  }
-
-  function b64ToBytes(b64) {
-    const s = atob(b64);
-    const out = new Uint8Array(s.length);
-    for (let i = 0; i < s.length; i++) out[i] = s.charCodeAt(i);
-    return out;
-  }
-
-  async function hashPassword(password, saltB64) {
-    const salt = saltB64 ? b64ToBytes(saltB64) : crypto.getRandomValues(new Uint8Array(16));
-    const key = await crypto.subtle.importKey("raw", new TextEncoder().encode(password), "PBKDF2", false, ["deriveBits"]);
-    const bits = await crypto.subtle.deriveBits({ name: "PBKDF2", salt: salt, iterations: 100000, hash: "SHA-256" }, key, 256);
-    return { salt: bytesToB64(salt), hash: bytesToB64(new Uint8Array(bits)) };
-  }
-
-  function sameHash(a, b) {
-    if (!a || !b || a.length !== b.length) return false;
-    let d = 0;
-    for (let i = 0; i < a.length; i++) d |= a.charCodeAt(i) ^ b.charCodeAt(i);
-    return d === 0;
   }
 
   function el(tag, attrs, kids) {
@@ -245,12 +190,6 @@
     }
   }
 
-  function councilError(err) {
-    if (err && err.message === "bad-json") return t("err.json");
-    if (err && err.message === "no-r5") return t("err.noR5");
-    return t("err.copy");
-  }
-
   function reasonLabel(code) {
     return t("reason." + code) === "reason." + code ? code : t("reason." + code);
   }
@@ -261,18 +200,27 @@
     render();
   }
 
-  function logout() {
-    session = null;
-    sessionStorage.removeItem(SESSION);
-    ui.notice = null;
-    render();
+  // One shared passphrase opens the council, so there is no officer identity.
+  // The session remembers which passphrase opened it; changing it signs everyone out.
+  const COUNCIL = { id: "council", name: "Council", role: "R4", title: "" };
+  let gate = null;
+
+  function readSession() {
+    try {
+      return gate && sessionStorage.getItem(SESSION) === gate.hash ? COUNCIL : null;
+    } catch (e) { return null; }
   }
 
-  function downloadCopy() {
-    const payload = structuredClone(db);
-    payload.exportedAt = new Date().toISOString();
-    payload.exportedBy = session ? session.name : "";
-    download("koz-conselho-" + KozStore.todayIso() + ".json", JSON.stringify(payload, null, 2), "application/json");
+  function openSession() {
+    session = COUNCIL;
+    try { sessionStorage.setItem(SESSION, gate.hash); } catch (e) { /* private mode: signed in until reload */ }
+  }
+
+  function logout() {
+    session = null;
+    try { sessionStorage.removeItem(SESSION); } catch (e) { /* private mode */ }
+    ui.notice = null;
+    render();
   }
 
   function pickFile(accept, cb) {
@@ -282,58 +230,6 @@
       if (file) cb(file);
     });
     input.click();
-  }
-
-  async function onCouncilFile(file, mode) {
-    try {
-      const incoming = KozStore.parseCouncil(await readTextFile(file));
-      if (mode === "load") {
-        db = incoming;
-        saveDb();
-        ui.notice = { type: "ok", text: t("copy.loaded") };
-        render();
-        return;
-      }
-      if (mode === "replace") {
-        const ok = confirm(t("copy.confirmReplace", { members: incoming.members.length, infractions: incoming.infractions.length }));
-        if (!ok) return;
-        const me = session;
-        db = incoming;
-        saveDb();
-        const still = db.officers.find(function (o) { return KozStore.normName(o.name) === KozStore.normName(me.name); });
-        if (still) {
-          writeSession(still);
-          ui.notice = { type: "ok", text: t("copy.replaced") };
-        } else {
-          session = null;
-          sessionStorage.removeItem(SESSION);
-          ui.notice = { type: "ok", text: t("copy.replacedOut") };
-        }
-        render();
-        return;
-      }
-      const okMerge = confirm(t("copy.confirmMerge"));
-      if (!okMerge) return;
-      db = KozStore.mergeDb(db, incoming);
-      const me = db.officers.find(function (o) { return o.id === session.id; }) || db.officers.find(function (o) { return KozStore.normName(o.name) === KozStore.normName(session.name); });
-      if (me) writeSession(me);
-      saveDb();
-      ui.notice = { type: "ok", text: t("copy.merged", { members: db.members.length, infractions: db.infractions.length }) };
-      render();
-    } catch (err) {
-      ui.notice = { type: "err", text: councilError(err) };
-      render();
-    }
-  }
-
-  function syncBar() {
-    return el("div", { class: "sync" }, [
-      el("p", {}, [t("sync.text")]),
-      el("div", { class: "row" }, [
-        el("button", { type: "button", class: "primary", onclick: downloadCopy }, [t("sync.download")]),
-        el("button", { type: "button", class: "ghost", onclick: function () { pickFile("application/json,.json", function (f) { onCouncilFile(f, "merge"); }); } }, [t("sync.merge")])
-      ])
-    ]);
   }
 
   function banner(innerWho) {
@@ -349,82 +245,6 @@
     ]);
   }
 
-  function shell(main) {
-    const current = route().name === "aliado" ? "aliados" : route().name;
-    const links = [["painel", t("nav.dashboard")], ["aliados", t("nav.allies")], ["infracoes", t("nav.infractions")]];
-    if (session.role === "R5") links.push(["oficiais", t("nav.officers")]);
-    const nav = el("nav", { class: "nav", "aria-label": t("nav.aria") }, links.map(function (pair) {
-      const a = el("a", { href: "#/" + pair[0] }, [pair[1]]);
-      if (pair[0] === current) a.setAttribute("aria-current", "page");
-      return a;
-    }));
-    const who = el("div", { class: "who" }, [
-      rankBadge(session.role)
-    ].concat(honorBadges(session), honorBadges(memberByName(session.name)), [
-      el("span", { class: "who-name" }, [session.name]),
-      el("a", { href: "#/conta" }, [t("nav.password")]),
-      el("button", { type: "button", class: "ghost", onclick: logout }, [t("nav.signOut")])
-    ]));
-    const frag = document.createDocumentFragment();
-    frag.append(banner(who), nav, el("main", { class: "page", id: "conteudo" }, [notice(), syncBar(), main]));
-    return frag;
-  }
-
-  function viewGate() {
-    const create = el("form", { class: "card stack", onsubmit: onCreate }, [
-      el("h2", {}, [t("gate.createTitle")]),
-      el("p", { class: "lead" }, [t("gate.createLead")]),
-      field(t("gate.r5name"), el("input", { name: "name", autocomplete: "username", required: true, maxlength: "80" })),
-      field(t("gate.password"), el("input", { name: "password", type: "password", autocomplete: "new-password", required: true, minlength: "6" })),
-      field(t("gate.confirm"), el("input", { name: "confirm", type: "password", autocomplete: "new-password", required: true, minlength: "6" })),
-      el("button", { class: "primary", type: "submit" }, [t("gate.create")])
-    ]);
-    const load = el("div", { class: "card stack" }, [
-      el("h2", {}, [t("gate.loadTitle")]),
-      el("p", { class: "lead" }, [t("gate.loadLead")]),
-      el("button", { type: "button", class: "primary", onclick: function () { pickFile("application/json,.json", function (f) { onCouncilFile(f, "load"); }); } }, [t("gate.load")])
-    ]);
-    return el("div", { class: "gate" }, [
-      banner(),
-      el("main", {}, [
-        el("div", { class: "stack" }, [
-          notice(),
-          el("div", {}, [
-            el("h1", {}, [t("gate.title")]),
-            el("p", { class: "lead" }, [t("gate.lead")])
-          ]),
-          el("div", { class: "gate-grid" }, [create, load])
-        ])
-      ])
-    ]);
-  }
-
-  async function onCreate(e) {
-    e.preventDefault();
-    if (loadDb()) {
-      db = loadDb();
-      ui.notice = { type: "err", text: t("gate.exists") };
-      render();
-      return;
-    }
-    const fd = new FormData(e.target);
-    const name = String(fd.get("name") || "").trim();
-    const password = String(fd.get("password") || "");
-    if (!name || password.length < 6 || password !== fd.get("confirm")) {
-      ui.notice = { type: "err", text: t("gate.badCreate") };
-      render();
-      return;
-    }
-    const btn = e.target.querySelector("button");
-    btn.disabled = true;
-    const hashed = await hashPassword(password);
-    db = KozStore.emptyDb();
-    db.officers.push({ id: KozStore.newId(), name: name, role: "R5", salt: hashed.salt, hash: hashed.hash, passAt: new Date().toISOString() });
-    saveDb();
-    writeSession(db.officers[0]);
-    go("#/painel", t("gate.created"));
-  }
-
   function viewLogin() {
     return el("div", { class: "gate" }, [
       banner(),
@@ -432,9 +252,8 @@
         el("form", { class: "card stack", autocomplete: "off", style: "width:min(460px,100%)", onsubmit: onLogin }, [
           notice(),
           el("h1", {}, [t("login.title")]),
-          el("p", { class: "lead" }, [t("login.lead")]),
-          field(t("login.nick"), el("input", { name: "council-nick", type: "text", autocomplete: "off", autocapitalize: "none", spellcheck: "false", required: true, "aria-autocomplete": "none" })),
-          field(t("login.password"), el("input", { name: "council-secret", type: "password", autocomplete: "off", required: true })),
+          el("p", { class: "lead" }, [t(gate ? "login.lead" : "login.noGate")]),
+          field(t("login.passphrase"), el("input", { id: "council-passphrase", name: "council-passphrase", type: "password", autocomplete: "current-password", required: true })),
           el("button", { class: "primary", type: "submit" }, [t("login.submit")])
         ])
       ])
@@ -443,62 +262,32 @@
 
   async function onLogin(e) {
     e.preventDefault();
-    const fd = new FormData(e.target);
-    const officer = KozAuth.findOfficer(db, fd.get("council-nick"), KozStore);
-    const btn = e.target.querySelector("button");
-    btn.disabled = true;
-    const allowed = await KozAuth.credentialsMatch(officer, String(fd.get("council-secret") || ""));
-    if (!allowed) {
+    const value = String(new FormData(e.target).get("council-passphrase") || "");
+    e.target.querySelector("button").disabled = true;
+    if (!(await KozAuth.passphraseMatches(gate, value))) {
       ui.notice = { type: "err", text: t("login.bad") };
       render();
       return;
     }
-    writeSession(officer);
-    if (officer.mustChangePassword) {
-      ui.notice = null;
-      if (location.hash !== "#/bem-vindo") location.hash = "#/bem-vindo";
-      render();
-      return;
-    }
-    go("#/painel", t("login.back", { name: officer.name }));
+    openSession();
+    ui.notice = null;
+    render();
   }
 
-  function viewWelcome() {
-    const me = db.officers.find(function (o) { return o.id === session.id; }) || session;
-    return el("div", { class: "gate" }, [
-      banner(),
-      el("main", {}, [
-        el("form", { class: "card stack", style: "width:min(480px,100%)", onsubmit: onWelcome }, [
-          notice(),
-          el("div", { class: "row" }, [rankBadge(me.role)].concat(honorBadges(me), honorBadges(memberByName(me.name)))),
-          el("h1", {}, [t("welcome.title", { name: me.name })]),
-          el("p", { class: "lead" }, [me.title ? t("welcome.leadTitle", { role: me.role, title: KozI18n.titleName(me.title) }) : t("welcome.lead", { role: me.role })]),
-          field(t("welcome.new"), el("input", { name: "next", type: "password", autocomplete: "new-password", required: true, minlength: "8" })),
-          field(t("welcome.confirm"), el("input", { name: "confirm", type: "password", autocomplete: "new-password", required: true, minlength: "8" })),
-          el("div", { class: "row" }, [
-            el("button", { class: "primary", type: "submit" }, [t("welcome.submit")]),
-            el("button", { type: "button", class: "ghost", onclick: logout }, [t("nav.signOut")])
-          ])
-        ])
-      ])
+  function shell(main) {
+    const current = route().name === "aliado" ? "aliados" : route().name;
+    const links = [["painel", t("nav.dashboard")], ["aliados", t("nav.allies")], ["infracoes", t("nav.infractions")]];
+    const nav = el("nav", { class: "nav", "aria-label": t("nav.aria") }, links.map(function (pair) {
+      const a = el("a", { href: "#/" + pair[0] }, [pair[1]]);
+      if (pair[0] === current) a.setAttribute("aria-current", "page");
+      return a;
+    }));
+    const who = el("div", { class: "who" }, [
+      el("button", { type: "button", class: "ghost", onclick: logout }, [t("nav.signOut")])
     ]);
-  }
-
-  async function onWelcome(e) {
-    e.preventDefault();
-    const me = db.officers.find(function (o) { return o.id === session.id; });
-    const fd = new FormData(e.target);
-    const btn = e.target.querySelector("button.primary");
-    if (btn) btn.disabled = true;
-    const result = await KozAuth.setPassword(me, String(fd.get("next") || ""), String(fd.get("confirm") || ""));
-    if (!result.ok) {
-      ui.notice = { type: "err", text: pwText(result.problems) };
-      render();
-      return;
-    }
-    saveDb();
-    writeSession(me);
-    go("#/painel", t("welcome.ok", { name: me.name }));
+    const frag = document.createDocumentFragment();
+    frag.append(banner(who), nav, el("main", { class: "page", id: "conteudo" }, [notice(), main]));
+    return frag;
   }
 
   function bars(items) {
@@ -709,6 +498,7 @@
     const list = window.KozUI ? el("div", { id: "weekly-virtual" }) : table;
     return el("section", { class: "card weekly", id: "ranking-semanal" }, [
       el("h2", {}, [t("dash.weekly")]),
+      KozData.stamp(KozAuth.READING_DATE),
       el("p", { class: "lead" }, [t("dash.weeklyLead")]),
       list,
       weeklyTopChart(rows)
@@ -820,147 +610,6 @@
     saveDb();
     ui.notice = { type: "ok", text: t("undo.done", { infra: result.removedInfractions, snaps: result.removedSnapshots }) };
     render();
-  }
-
-  function viewAliados() {
-    let list = db.members.slice();
-    if (ui.memberRank === "none") list = list.filter(function (m) { return !m.rank; });
-    else if (ui.memberRank) list = list.filter(function (m) { return m.rank === ui.memberRank; });
-    if (ui.onlyInfractions) list = list.filter(function (m) { return KozStore.countFor(db, m.id) > 0; });
-    const q = KozStore.normName(ui.memberQ);
-    if (q) list = list.filter(function (m) { return KozStore.normName(m.name).includes(q) || KozStore.normName(m.gameId).includes(q); });
-    list.sort(compareMembers);
-    const rank = el("select", { id: "member-rank", onchange: function (e) { ui.memberRank = e.target.value; render(); } }, [
-      el("option", { value: "" }, [t("allies.allRanks")])
-    ]);
-    ["R5", "R4", "R3", "R2", "R1"].forEach(function (r) {
-      const o = el("option", { value: r }, [r]);
-      if (ui.memberRank === r) o.selected = true;
-      rank.append(o);
-    });
-    const none = el("option", { value: "none" }, [t("status.none")]);
-    if (ui.memberRank === "none") none.selected = true;
-    rank.append(none);
-    const only = el("input", { type: "checkbox", id: "only-inf", onchange: function (e) { ui.onlyInfractions = e.target.checked; render(); } });
-    only.checked = ui.onlyInfractions;
-    const sortKeys = ["name", "rank", "power", "kills", "contribution", "infractions"];
-    const sortLabels = {
-      name: t("allies.name"),
-      rank: t("col.rank"),
-      power: t("stat.power"),
-      kills: t("stat.kills"),
-      contribution: t("stat.contribution"),
-      infractions: t("nav.infractions")
-    };
-    const sort = el("select", { id: "member-sort", "aria-label": t("list.sort"), onchange: function (e) {
-      const key = e.target.value;
-      if (ui.memberSort !== key) {
-        ui.memberSort = key;
-        ui.memberDir = key === "name" ? 1 : -1;
-        render();
-      }
-    } }, sortKeys.map(function (key) {
-      const o = el("option", { value: key }, [sortLabels[key]]);
-      if (ui.memberSort === key) o.selected = true;
-      return o;
-    }));
-    return el("div", {}, [
-      el("h1", {}, [t("allies.title")]),
-      el("p", { class: "lead" }, [t("allies.lead")]),
-      importer("desempenho"),
-      el("div", { class: "filters" }, [
-        el("input", { id: "member-q", type: "search", placeholder: t("allies.search"), value: ui.memberQ, "aria-label": t("allies.searchLabel"), oninput: function (e) { ui.memberQ = e.target.value; render(); } }),
-        rank,
-        el("div", { class: "sort-tools" }, [
-          sort,
-          el("button", { type: "button", class: "ghost", "aria-label": t("list.flip"), onclick: function () { ui.memberDir *= -1; render(); } }, [ui.memberDir < 0 ? "↓" : "↑"])
-        ]),
-        el("label", { class: "row" }, [only, t("allies.withInfra")]),
-        el("a", { class: "primary", href: "#/aliado/novo", style: "display:inline-flex;align-items:center;text-decoration:none;color:#fff7ef;padding:0 14px;border-radius:8px;min-height:44px" }, [t("allies.new")])
-      ]),
-      list.length ? memberTable(list) : el("p", { class: "mute" }, [t("allies.empty")])
-    ]);
-  }
-
-  function memberValue(m, key) {
-    if (key === "name") return KozStore.normName(m.name);
-    if (key === "rank") return m.rank || "";
-    if (key === "infractions") return KozStore.countFor(db, m.id);
-    const stat = KozStore.currentStat(m, key);
-    return stat ? stat.value : null;
-  }
-
-  function compareMembers(a, b) {
-    const va = memberValue(a, ui.memberSort);
-    const vb = memberValue(b, ui.memberSort);
-    if (va == null && vb == null) return a.name.localeCompare(b.name, "pt");
-    if (va == null) return 1;
-    if (vb == null) return -1;
-    const base = typeof va === "string" ? va.localeCompare(vb, "pt") : va - vb;
-    return base * ui.memberDir;
-  }
-
-  function toggleSort(key) {
-    if (ui.memberSort === key) ui.memberDir *= -1;
-    else {
-      ui.memberSort = key;
-      ui.memberDir = key === "name" ? 1 : -1;
-    }
-    render();
-  }
-
-  function sortTh(label, key, kind) {
-    const mark = ui.memberSort === key ? (ui.memberDir < 0 ? " ↓" : " ↑") : "";
-    return el("th", { scope: "col", class: kind || "" }, [el("button", { type: "button", class: "sort", onclick: function () { toggleSort(key); } }, [label + mark])]);
-  }
-
-  function memberTable(list) {
-    ui.allyRows = list.map(function (m) {
-      const power = KozStore.currentStat(m, "power");
-      return {
-        key: m.id,
-        name: m.name,
-        href: "#/aliado/" + m.id,
-        rank: m.rank || "",
-        power: power ? fmt(power.value) : "—",
-        infractions: String(KozStore.countFor(db, m.id)),
-        week: weekText(m),
-        inactive: m.status === "inativo"
-      };
-    });
-    if (window.KozUI) return el("div", { id: "allies-virtual" });
-    return el("div", { class: "table-wrap" }, [
-      el("table", { class: "stack-table" }, [
-        el("thead", {}, [el("tr", {}, [
-          sortTh(t("allies.name"), "name", "primary"),
-          colHead(t("col.id")),
-          sortTh(t("col.rank"), "rank"),
-          sortTh(t("stat.power"), "power", "num"),
-          sortTh(t("stat.kills"), "kills", "num"),
-          sortTh(t("stat.contribution"), "contribution", "num"),
-          sortTh(t("nav.infractions"), "infractions", "num"),
-          colHead(t("allies.status"))
-        ])]),
-        el("tbody", {}, list.map(function (m) {
-          const power = KozStore.currentStat(m, "power");
-          const kills = KozStore.currentStat(m, "kills");
-          const contrib = KozStore.currentStat(m, "contribution");
-          return el("tr", { class: m.status === "inativo" ? "inativo" : "" }, [
-            td(t("allies.name"), el("span", {}, [
-              el("a", { href: "#/aliado/" + m.id }, [m.name]),
-              weekText(m) ? el("span", { class: "week-line" }, [" " + weekText(m)]) : null
-            ]), "primary"),
-            td(t("col.id"), m.gameId || "—"),
-            td(t("col.rank"), rankBadge(m.rank)),
-            td(t("stat.power"), power ? el("span", {}, [fmt(power.value), " ", deltaNode(power.delta)]) : "—", "num"),
-            td(t("stat.kills"), kills ? fmt(kills.value) : "—", "num"),
-            td(t("stat.contribution"), contrib ? fmt(contrib.value) : "—", "num"),
-            td(t("nav.infractions"), String(KozStore.countFor(db, m.id)), "num"),
-            td(t("allies.status"), statusBadge(m.status))
-          ]);
-        }))
-      ])
-    ]);
   }
 
   function viewAliado() {
@@ -1676,121 +1325,6 @@
     render();
   }
 
-  function viewOficiais() {
-    const form = el("form", { class: "card", onsubmit: onAddOfficer }, [
-      el("h2", {}, [t("off.new")]),
-      el("p", { class: "lead" }, [t("off.newLead")]),
-      el("div", { class: "fields" }, [
-        field(t("off.name"), el("input", { name: "name", required: true, maxlength: "80" })),
-        field(t("off.initial"), el("input", { name: "password", type: "password", required: true, minlength: "8", autocomplete: "new-password" })),
-        field(t("off.role"), el("select", { name: "role" }, [el("option", { value: "R4" }, ["R4"]), el("option", { value: "R5" }, ["R5"])]))
-      ]),
-      el("button", { class: "primary", type: "submit" }, [t("off.add")])
-    ]);
-    return el("div", {}, [
-      el("h1", {}, [t("off.title")]),
-      el("p", { class: "lead" }, [t("off.lead")]),
-      el("div", { class: "table-wrap" }, [
-        el("table", { class: "stack-table" }, [
-          el("thead", {}, [el("tr", {}, [
-            colHead(t("off.name"), "primary"),
-            colHead(t("off.role")),
-            colHead("", "actions")
-          ])]),
-          el("tbody", {}, db.officers.slice().sort(function (a, b) { return a.role < b.role ? 1 : -1; }).map(function (o) {
-            return el("tr", {}, [
-              td(t("off.name"), el("span", { class: "name-office" }, [o.name + (o.id === session.id ? " " + t("nav.you") : "")].concat(honorBadges(o), honorBadges(memberByName(o.name)))), "primary"),
-              td(t("off.role"), rankBadge(o.role)),
-              td("", el("button", { type: "button", class: "danger", onclick: function () { removeOfficer(o); } }, [t("off.remove")]), "actions")
-            ]);
-          }))
-        ])
-      ]),
-      form,
-      el("section", { class: "card", style: "margin-top:16px" }, [
-        el("h2", {}, [t("off.replaceTitle")]),
-        el("p", { class: "lead" }, [t("off.replaceLead")]),
-        el("div", { class: "row" }, [
-          el("button", { type: "button", class: "danger", onclick: function () { pickFile("application/json,.json", function (f) { onCouncilFile(f, "replace"); }); } }, [t("off.replace")]),
-          el("button", { type: "button", class: "danger", onclick: wipeLocal }, [t("off.wipe")])
-        ])
-      ])
-    ]);
-  }
-
-  async function onAddOfficer(e) {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const name = String(fd.get("name") || "").trim();
-    const password = String(fd.get("password") || "");
-    const role = String(fd.get("role") || "");
-    const problems = KozAuth.passwordProblems(password, password);
-    if (!name || problems.length) return fail(name ? pwText(problems) : t("pw.needName"));
-    if (role !== "R4" && role !== "R5") return fail(t("off.roleBad"));
-    if (db.officers.some(function (o) { return KozStore.normName(o.name) === KozStore.normName(name); })) return fail(t("off.dup"));
-    const btn = e.target.querySelector("button");
-    btn.disabled = true;
-    const hashed = await hashPassword(password);
-    db.officers.push({ id: KozStore.newId(), name: name, role: role, title: "", salt: hashed.salt, hash: hashed.hash, mustChangePassword: true, passAt: new Date().toISOString() });
-    saveDb();
-    ui.notice = { type: "ok", text: t("off.added", { name: name, role: role }) };
-    render();
-  }
-
-  function removeOfficer(o) {
-    const r5 = db.officers.filter(function (x) { return x.role === "R5"; }).length;
-    if (o.role === "R5" && r5 <= 1) return fail(t("off.needR5"));
-    if (!confirm(t("off.removeConfirm", { name: o.name }))) return;
-    db.officers = db.officers.filter(function (x) { return x.id !== o.id; });
-    saveDb();
-    if (o.id === session.id) {
-      logout();
-      return;
-    }
-    ui.notice = { type: "ok", text: t("off.removed", { name: o.name }) };
-    render();
-  }
-
-  function wipeLocal() {
-    if (!confirm(t("off.wipeConfirm"))) return;
-    localStorage.removeItem(KEY);
-    session = null;
-    sessionStorage.removeItem(SESSION);
-    db = KozStore.emptyDb();
-    if (rosterSeed) KozAuth.applyRoster(db, rosterSeed, KozStore);
-    saveDb();
-    ui.notice = { type: "ok", text: t("off.wiped") };
-    render();
-  }
-
-  function viewConta() {
-    return el("div", {}, [
-      el("h1", {}, [t("pw.title")]),
-      el("p", { class: "lead" }, [t("pw.lead")]),
-      el("form", { class: "card", style: "max-width:460px", onsubmit: onPassword }, [
-        field(t("pw.currentLabel"), el("input", { type: "password", name: "current", autocomplete: "current-password", required: true })),
-        field(t("welcome.new"), el("input", { type: "password", name: "next", autocomplete: "new-password", required: true, minlength: "8" })),
-        field(t("welcome.confirm"), el("input", { type: "password", name: "confirm", autocomplete: "new-password", required: true, minlength: "8" })),
-        el("button", { class: "primary", type: "submit" }, [t("pw.save")])
-      ])
-    ]);
-  }
-
-  async function onPassword(e) {
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const me = db.officers.find(function (o) { return o.id === session.id; });
-    const btn = e.target.querySelector("button");
-    btn.disabled = true;
-    if (!(await KozAuth.passwordMatches(me, String(fd.get("current") || "")))) return fail(t("pw.current"));
-    const result = await KozAuth.setPassword(me, String(fd.get("next") || ""), String(fd.get("confirm") || ""));
-    if (!result.ok) return fail(pwText(result.problems));
-    saveDb();
-    writeSession(me);
-    ui.notice = { type: "ok", text: t("pw.saved") };
-    render();
-  }
-
   function render() {
     const hash = location.hash || "#/painel";
     if (ui.route !== hash) {
@@ -1808,16 +1342,8 @@
     const caret = document.activeElement && document.activeElement.selectionStart;
     let node;
     try {
-      if (!db || !db.officers.length) node = viewGate();
-      else if (!session || !db.officers.some(function (o) { return o.id === session.id; })) node = viewLogin();
-      else if (session.mustChangePassword) node = viewWelcome();
-      else if (route().name === "oficiais" && session.role !== "R5") {
-        node = shell(el("div", {}, [
-          el("h1", {}, [t("off.onlyR5")]),
-          el("p", { class: "lead" }, [t("off.r4open")]),
-          el("a", { href: "#/painel" }, [t("off.toDash")])
-        ]));
-      } else node = shell(view());
+      if (!session) node = viewLogin();
+      else node = shell(view());
     } catch (err) {
       console.error(err);
       node = el("p", { class: "err", role: "alert" }, [t("screen.fail")]);
@@ -1841,45 +1367,37 @@
     if (weekly) KozUI.mountWeekly(weekly, ui.weeklyRows || []);
     const top = document.getElementById("vs-top-chart");
     if (top) KozUI.mountTop20(top, ui.topRows || []);
-    const allies = document.getElementById("allies-virtual");
-    if (allies) KozUI.mountAllies(allies, ui.allyRows || []);
     const series = document.getElementById("ally-series");
     if (series) KozUI.mountSeries(series, ui.seriesPoints || [], ui.seriesLabel || "", fmt);
   }
 
   function view() {
     const name = route().name;
-    if (name === "aliados") return viewAliados();
+    if (name === "aliados") return KozMembers.view(members);
     if (name === "aliado") return viewAliado();
     if (name === "infracoes") return viewInfracoes();
-    if (name === "oficiais") return viewOficiais();
-    if (name === "conta") return viewConta();
     return viewPainel();
   }
 
-  let rosterSeed = null;
+  let members = null;
 
-  async function ensureRoster() {
-    db = loadDb() || KozStore.emptyDb();
+  async function fetchJson(url) {
     try {
-      const res = await fetch("seed.json", { cache: "no-store" });
-      if (res.ok) rosterSeed = await res.json();
+      const res = await fetch(url, { cache: "no-store" });
+      return res.ok ? await res.json() : null;
     } catch (err) {
-      rosterSeed = null;
+      return null;
     }
-    if (rosterSeed) {
-      KozAuth.applyRoster(db, rosterSeed, KozStore);
-      saveDb();
-    }
+  }
+
+  async function start() {
+    db = loadDb() || KozStore.emptyDb();
+    KozAuth.applyRoster(db, KozStore);
+    saveDb();
+    const loaded = await Promise.all([fetchJson("gate.json"), KozData.latest("members", fetchJson)]);
+    gate = loaded[0];
+    members = loaded[1];
     session = readSession();
-    if (session && !db.officers.some(function (o) { return o.id === session.id; })) {
-      session = null;
-      sessionStorage.removeItem(SESSION);
-    }
-    if (session) {
-      const live = db.officers.find(function (o) { return o.id === session.id; });
-      if (live) writeSession(live);
-    }
     if (!location.hash) history.replaceState(null, "", "#/painel");
     render();
   }
@@ -1891,5 +1409,5 @@
     if (next) db = next;
     render();
   });
-  ensureRoster();
+  start();
 })();

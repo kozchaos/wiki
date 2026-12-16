@@ -462,94 +462,6 @@
     };
   }
 
-  function mergeDb(base, incoming) {
-    if (!incoming || incoming.version !== 1 || !Array.isArray(incoming.members) || !Array.isArray(incoming.officers)) {
-      throw new Error("bad-shape");
-    }
-    const out = structuredClone(base);
-    const inc = structuredClone(incoming);
-    (inc.officers || []).forEach(function (o) {
-      if (!o || !o.name || !o.hash || !o.salt) return;
-      if (o.role !== "R4" && o.role !== "R5") return;
-      const exists = out.officers.find(function (x) { return normName(x.name) === normName(o.name); });
-      if (!exists) out.officers.push(o);
-      else if ((o.passAt || "") > (exists.passAt || "")) {
-        exists.salt = o.salt;
-        exists.hash = o.hash;
-        exists.role = o.role;
-        exists.passAt = o.passAt;
-        exists.name = o.name;
-        exists.title = o.title || exists.title || "";
-        exists.mustChangePassword = !!o.mustChangePassword;
-      }
-    });
-    const memberMap = new Map();
-    (inc.members || []).forEach(function (m) {
-      if (!m) return;
-      let local = m.id && out.members.find(function (x) { return x.id === m.id; });
-      if (!local) local = findMember(out, m);
-      if (!local) {
-        const copy = structuredClone(m);
-        copy.id = copy.id || newId();
-        copy.snapshots = Array.isArray(copy.snapshots) ? copy.snapshots : [];
-        copy.name = clip(copy.name, 80) || "Sem nome";
-        copy.gameId = clip(copy.gameId, 40);
-        copy.notes = clip(copy.notes, 2000);
-        if (!copy.status) copy.status = "ativo";
-        out.members.push(copy);
-        memberMap.set(m.id, copy.id);
-        return;
-      }
-      memberMap.set(m.id, local.id);
-      if (m.gameId && !local.gameId) local.gameId = clip(m.gameId, 40);
-      if (m.name && normName(local.name).indexOf("id ") === 0) local.name = clip(m.name, 80);
-      if (m.rank && normRank(m.rank)) local.rank = normRank(m.rank);
-      if (m.status === "ativo" || m.status === "observacao" || m.status === "inativo") {
-        if ((m.updatedAt || "") >= (local.updatedAt || "")) local.status = m.status;
-      }
-      if (m.notes && (!local.notes || (m.updatedAt || "") >= (local.updatedAt || ""))) local.notes = clip(m.notes, 2000);
-      const seen = new Set((local.snapshots || []).map(snapKey));
-      (m.snapshots || []).forEach(function (s) {
-        if (!s) return;
-        const k = snapKey(s);
-        if (seen.has(k)) return;
-        local.snapshots.push(structuredClone(s));
-        seen.add(k);
-      });
-      local.snapshots.sort(cmpSnap);
-      if ((m.updatedAt || "") > (local.updatedAt || "")) local.updatedAt = m.updatedAt;
-    });
-    const seenInf = new Set(out.infractions.map(infKey));
-    (inc.infractions || []).forEach(function (inf) {
-      if (!inf) return;
-      const copy = structuredClone(inf);
-      copy.memberId = memberMap.get(inf.memberId) || inf.memberId;
-      if (!out.members.some(function (m) { return m.id === copy.memberId; })) return;
-      copy.id = copy.id || newId();
-      const k = infKey(copy);
-      if (seenInf.has(k)) return;
-      out.infractions.push(copy);
-      seenInf.add(k);
-    });
-    const seenImp = new Set(out.imports.map(function (i) { return i.id; }));
-    (inc.imports || []).forEach(function (imp) {
-      if (imp && !seenImp.has(imp.id)) out.imports.push(structuredClone(imp));
-    });
-    return out;
-  }
-
-  function parseCouncil(text) {
-    let data;
-    try { data = JSON.parse(text); } catch (e) { throw new Error("bad-json"); }
-    if (!data || data.version !== 1 || !Array.isArray(data.members) || !Array.isArray(data.officers)) throw new Error("bad-shape");
-    data.infractions = Array.isArray(data.infractions) ? data.infractions : [];
-    data.imports = Array.isArray(data.imports) ? data.imports : [];
-    delete data.exportedAt;
-    delete data.exportedBy;
-    if (!data.officers.some(function (o) { return o && o.role === "R5" && o.hash && o.salt && o.name; })) throw new Error("no-r5");
-    return data;
-  }
-
   function tally(db, since) {
     const list = since ? db.infractions.filter(function (i) { return (i.date || "") >= since; }) : db.infractions;
     const byType = new Map();
@@ -604,8 +516,6 @@
     planPerformance: planPerformance,
     commitPerformance: commitPerformance,
     undoImport: undoImport,
-    mergeDb: mergeDb,
-    parseCouncil: parseCouncil,
     tally: tally,
     countFor: countFor,
     allianceAverage: allianceAverage,
