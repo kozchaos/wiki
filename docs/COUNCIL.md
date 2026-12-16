@@ -17,9 +17,21 @@ The content rules in `CONTRIBUTING.md` (no names, rankings or member data) are f
 
 One shared passphrase opens the council. It keeps casual visitors out and is not security: the repo is public, so anyone can read the data files.
 
-To set it, run `node tools/set-passphrase.cjs` and commit `staff/gate.json`. Only a salt and hash are saved. Changing it signs everyone out. Change it when an officer leaves.
+To set it:
+
+1. Open `tools/set-passphrase.html` in a browser. It works from the file, with nothing installed.
+2. Type the new passphrase twice and copy the result.
+3. Paste it over everything in `staff/gate.json` and commit that file.
+
+Only a salt and hash are saved. Changing it signs everyone out. Change it when an officer leaves.
 
 While the council is in preview the passphrase is `council-preview`. **Set a real one before launch.**
+
+## Pages
+
+`staff/app.js` holds the passphrase screen, the menu and the list of pages. Each page has its own file: `dashboard.js`, `members.js`, `duel.js`, `goldmine.js`, `captains.js`. `data.js` loads the data files and draws the "Last updated" line and plain tables. Texts are in `i18n.js`, in English, Spanish and Portuguese. There is nothing to build or install.
+
+Infractions, member profiles and CSV imports were taken out for now. They stored data only in each officer's browser. The last version with them is commit `8c36723`.
 
 ## Data files
 
@@ -63,7 +75,6 @@ Keep anything worked out from the data, such as the activity tier, out of the da
 ## Run it
 
 ```
-npm ci && npm run build:ui
 node tests/regression.cjs
 python3 -m http.server
 ```

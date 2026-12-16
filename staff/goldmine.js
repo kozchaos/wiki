@@ -66,7 +66,7 @@
     }
     const played = groups.battles.map(function (at) { return list.find(function (b) { return b.at === at; }); }).filter(Boolean);
     page.append(
-      make("h2", {}, [t("mine.picked", { when: played.map(function (b) { return root.KozData.formatStamp(b.at, lang, true, true); }).reverse().join(", ") })]),
+      make("h2", {}, [t("mine.picked", { when: played.map(function (b) { return root.KozData.formatStamp(b.at, lang, true, true); }).join(", ") })]),
       make("p", { class: "sum" }, [t("mine.pickedLead")]),
       root.KozData.stamp(groups.capturedAt),
       make("p", { class: "sum" }, [played.map(function (b) {

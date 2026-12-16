@@ -8,7 +8,8 @@
 - Council: Alliance Duel page with both alliances, points by day, and an activity tier whose rule can be changed on the page.
 - Council: past Duel weeks can be picked on the Duel page, starting with the week of Dec 7.
 - Council: Gold Mine page with battle results and who was picked, and Ship Captains page from the Alliance Log.
-- Council: the dashboard now shows the newest captures. The old roster numbers and member profiles no longer show.
+- Council: the dashboard now shows the newest captures. The old roster numbers no longer show.
+- Council: infractions, member profiles and CSV imports taken out for now. No build step or packages needed.
 
 ## v2.0.0 (2026-12-10)
 
