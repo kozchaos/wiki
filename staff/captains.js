@@ -45,14 +45,12 @@
   // How each day's captain is chosen, from the R5's notice in the game (Dec 7, 2026).
   const RULES = [["captains.dayRotation", "captains.ruleRotation"], ["captains.dayChoice", "captains.ruleChoice"], ["captains.dayLeaders", "captains.ruleLeaders"], ["captains.dayTopR3", "captains.ruleTopR3"], ["captains.dayTopR4", "captains.ruleTopR4"]];
 
-  // Who can be captain Monday to Wednesday by that notice, and of those, who has had no turn, who has had more than
-  // one (any day counts, most turns first) and who isn't planned.
+  // Who can be captain Monday to Wednesday by that notice, and of those, who has had no turn and who isn't planned.
   function gaps(list, capture, plan) {
-    const had = {};
-    turns(list).forEach(function (p) { had[p.name] = p.count; });
+    const had = new Set(list.map(function (a) { return a.captain; }));
     const planned = new Set(((plan && plan.turns) || []).map(function (p) { return p.name; }));
     const eligible = ((capture && capture.members) || []).filter(function (m) { return ["R3", "R2"].includes(m.rank) && m.castle >= 20; }).map(function (m) { return m.name; });
-    return { eligible: eligible, noTurn: eligible.filter(function (n) { return !had[n]; }), repeat: eligible.filter(function (n) { return had[n] > 1; }).sort(function (a, b) { return had[b] - had[a] || a.localeCompare(b); }), counts: had, unscheduled: eligible.filter(function (n) { return !planned.has(n); }) };
+    return { eligible: eligible, noTurn: eligible.filter(function (n) { return !had.has(n); }), unscheduled: eligible.filter(function (n) { return !planned.has(n); }) };
   }
 
   function addDays(date, n) { return new Date(Date.parse(date + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10); }
@@ -80,7 +78,7 @@
     return rows.sort(function (a, b) { return a.date.localeCompare(b.date); });
   }
 
-  // low: a list the dashboard links to, as #/captains/no-turn, more-than-one or not-scheduled. "upcoming" opens that view.
+  // low: a list the dashboard links to, as #/captains/no-turn or #/captains/not-scheduled. "upcoming" opens that view.
   function view(captures, capture, plan, duel, low) {
     const t = root.KozI18n.t;
     const lang = root.KozI18n.lang();
@@ -112,7 +110,7 @@
     const had = function (p) { return p.count > 0; };
 
     const lists = gaps(list, capture, plan);
-    const only = { "no-turn": { label: t("captains.noTurn", { from: since }), names: lists.noTurn }, "more-than-one": { label: t("captains.repeat"), names: lists.repeat }, "not-scheduled": { label: t("captains.unscheduled"), names: lists.unscheduled } }[low];
+    const only = { "no-turn": { label: t("captains.noTurn", { from: since }), names: lists.noTurn }, "not-scheduled": { label: t("captains.unscheduled"), names: lists.unscheduled } }[low];
     if (only) { show = "member"; members.q = ""; members.on = {}; }
 
     function memberTable() {
