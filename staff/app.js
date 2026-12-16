@@ -276,7 +276,7 @@
 
   function shell(main) {
     const current = route().name === "aliado" ? "aliados" : route().name;
-    const links = [["painel", t("nav.dashboard")], ["aliados", t("nav.allies")], ["infracoes", t("nav.infractions")]];
+    const links = [["painel", t("nav.dashboard")], ["aliados", t("nav.allies")], ["duelo", t("duel.title")], ["infracoes", t("nav.infractions")]];
     const nav = el("nav", { class: "nav", "aria-label": t("nav.aria") }, links.map(function (pair) {
       const a = el("a", { href: "#/" + pair[0] }, [pair[1]]);
       if (pair[0] === current) a.setAttribute("aria-current", "page");
@@ -1374,12 +1374,14 @@
   function view() {
     const name = route().name;
     if (name === "aliados") return KozMembers.view(members);
+    if (name === "duelo") return KozDuel.view(duel);
     if (name === "aliado") return viewAliado();
     if (name === "infracoes") return viewInfracoes();
     return viewPainel();
   }
 
   let members = null;
+  let duel = null;
 
   async function fetchJson(url) {
     try {
@@ -1394,9 +1396,10 @@
     db = loadDb() || KozStore.emptyDb();
     KozAuth.applyRoster(db, KozStore);
     saveDb();
-    const loaded = await Promise.all([fetchJson("gate.json"), KozData.latest("members", fetchJson)]);
+    const loaded = await Promise.all([fetchJson("gate.json"), KozData.latest("members", fetchJson), KozData.latest("duel", fetchJson)]);
     gate = loaded[0];
     members = loaded[1];
+    duel = loaded[2];
     session = readSession();
     if (!location.hash) history.replaceState(null, "", "#/painel");
     render();

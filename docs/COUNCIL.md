@@ -38,6 +38,20 @@ staff/data/members/2026-12-13.json
 
 The tests check all of this.
 
+### Alliance Duel
+
+`staff/data/duel/` has one file per capture, named `<Monday of the week>_<capture time>.json`.
+
+- The game resets at 5 PM Mountain Time (midnight UTC). A Duel day closes then, and the next one opens.
+- `days` marks Monday to Saturday as `final`, `open` or `none`. Only final days count toward averages, and toward tiers unless the reader says otherwise.
+- In a player's `days`, `null` means not in the alliance that day. `0` means in the alliance with no points.
+- `total` must equal the sum of the days. Read the weekly ranking last and use it to check every player.
+- Only the current week shows in the game.
+
+### Calculated fields
+
+Keep anything worked out from the data, such as the activity tier, out of the data files. Work it out in the page, show the rule next to the result, and let the reader change it where that helps. The starting tier rule in `staff/duel.js` came from REAP and is not agreed for KOZ.
+
 ## Run it
 
 ```

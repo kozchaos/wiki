@@ -145,7 +145,7 @@ assert(withoutWeek.length === 2 && withoutWeek[0] === "TakandTak" && withoutWeek
   const used = {};
   const keyRe = /\bt\("([a-zA-Z0-9.]+)"(?=\s*[,)])/g;
   let found;
-  const sources = loginSource + memberSource + dataSource;
+  const sources = loginSource + memberSource + dataSource + fs.readFileSync(path.join(staff, "duel.js"), "utf8");
   while ((found = keyRe.exec(sources))) used[found[1]] = true;
   Object.keys(used).forEach(function (key) {
     ["en", "es", "pt"].forEach(function (code) {
@@ -215,6 +215,26 @@ assert(withoutWeek.length === 2 && withoutWeek[0] === "TakandTak" && withoutWeek
       });
     });
   });
+  fs.readdirSync(path.join(sets, "duel")).filter(function (f) { return f !== "index.json"; }).forEach(function (f) {
+    const c = JSON.parse(fs.readFileSync(path.join(sets, "duel", f), "utf8"));
+    assert(data.parseStamp(c.week).at.getDay() === 1, f + " week starts on a Monday");
+    assert(c.days.length === 6 && c.days.every(function (d) { return ["final", "open", "none"].includes(d); }), f + " says which days are final");
+    assert(new Set(c.players.map(function (p) { return p.alliance + "|" + p.name; })).size === c.players.length, f + " lists each player once");
+    c.players.forEach(function (p) {
+      assert(c.alliances.some(function (x) { return x.tag === p.alliance; }) && p.days.length === 6, f + " row of " + p.name);
+      assert(p.days.every(function (v, i) { return v == null || (Number.isInteger(v) && v >= 0 && c.days[i] !== "none"); }), f + " points of " + p.name);
+      assert(p.total === p.days.reduce(function (s, v) { return s + (v || 0); }, 0), f + " total of " + p.name);
+    });
+  });
+  const duel = load("duel.js", sandbox);
+  const R = duel.RULE;
+  const four = { days: ["final", "final", "final", "final", "open", "none"] };
+  const tier = function (days, r, c) { return duel.tierOf({ days: days }, c || four, Object.assign({}, R, r)); };
+  assert(tier([3e6, 3e6, 3e6, 0, 0, null]) === "top" && tier([3e6, 3e6, 1e6, 0, 0, null]) === "active", "one miss is allowed by default");
+  assert(tier([3e6, 3e6, 1e5, 0, 0, null]) === "coasting" && tier([3e6, 3e6, 1e5, 0, 0, null], { need: 2 }) === "top", "dropping the days needed from 3 to 2 changes the tier");
+  assert(tier([0, 0, 0, 0, 5e6, null]) === "inactive" && tier([0, 0, 0, 0, 5e6, null], { open: true, need: 1 }) === "top", "the open day counts only when asked");
+  assert(tier([null, null, null, 6e5, 0, null]) === "engaged" && tier([null, null, null, null, 9e6, null]) === "", "days before joining don't count");
+  assert(duel.validRule(R) && !duel.validRule(Object.assign({}, R, { active: 3e6 })) && !duel.validRule(null), "rule marks go down from Top");
   assert(data.parseStamp("2026-12-13").dayOnly && !data.parseStamp("2026-12-15T22:01:00-07:00").dayOnly, "day-only and timed stamps");
   assert(!data.parseStamp("") && !data.parseStamp("2026-02-31") && !data.parseStamp("2026-12-15T22:01:00"), "a stamp needs a real day, and a time needs its offset");
   assert(data.daysOld("2026-12-13", new Date(2026, 11, 15, 22)) === 2 && data.formatStamp("2026-12-13", "en") === "Dec 13, 2026", "age and format");

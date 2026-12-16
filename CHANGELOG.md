@@ -5,6 +5,7 @@
 - Council for R4s and the R5, copied from wagnermsc2014-ux/wiki. Not linked from the wiki.
 - Council: one shared passphrase replaces the officer logins.
 - Council: new member table with search, rank filter, sorting and optional columns. Tables show when their data was last updated.
+- Council: Alliance Duel page with both alliances, points by day, and an activity tier whose rule can be changed on the page.
 
 ## v2.0.0 (2026-12-10)
 

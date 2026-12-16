@@ -364,3 +364,23 @@ td a:hover { text-decoration: underline; }
   .member-wrap th, .member-wrap td { padding: 9px 5px; }
   .member-wrap thead button { padding: 6px 5px; font-size: 14px; }
 }
+
+/* Alliance Duel */
+.duel .match { margin: 0 0 10px; font-weight: 600; }
+.duel .versus { margin-bottom: 8px; }
+.duel .versus thead th { padding: 11px 12px; text-transform: none; font-size: inherit; font-weight: 700; }
+.duel .ahead { color: var(--up); }
+.duel .open { font-weight: 400; color: var(--mute); }
+.duel .chips.wraps { margin-bottom: 10px; }
+.duel .sum { margin-bottom: 8px; }
+.duel .rule { margin-bottom: 14px; }
+.duel .rule summary { width: max-content; }
+.duel .rule-grid { display: flex; flex-wrap: wrap; gap: 12px; align-items: flex-end; margin: 12px 0; }
+.duel .rule-grid label { display: grid; gap: 4px; font-size: 15px; }
+.duel .rule-grid label.check { display: flex; align-items: center; gap: 8px; min-height: 44px; }
+.duel .rule-grid input[type=number], .duel .rule-grid select { min-height: 44px; width: 170px; padding: 8px 10px; font-size: 16px; background: var(--bg); border: 1px solid var(--line); border-radius: 8px; }
+.duel .rule-grid input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--red); }
+.duel .badge { white-space: nowrap; }
+.duel .tier-top { background: var(--gold); color: #1c1a19; }
+.duel .tier-inactive { background: var(--err-bg); color: var(--err); }
+@media (max-width: 600px) { .duel .chips.wraps { flex-wrap: wrap; } .duel .versus thead th { padding: 9px 5px; font-size: 14px; } }
