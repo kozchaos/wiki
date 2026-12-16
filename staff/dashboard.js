@@ -26,7 +26,7 @@
     const now = [];
     const crew = [];
     if (d.members) {
-      now.push(card("members", t("members.title"), d.rankings ? [["", d.members.capturedAt], [t("dash.powerDate"), d.rankings.capturedAt]] : d.members.capturedAt, UI.facts([[t("dash.members"), String(list.length)], [t("dash.totalPower"), short(list.reduce(function (s, m) { return s + (m.power || 0); }, 0))]])));
+      now.push(card("members", t("members.title"), d.members.capturedAt, UI.facts([[t("dash.members"), String(list.length)], [t("dash.totalPower"), short(list.reduce(function (s, m) { return s + (m.power || 0); }, 0))]])));
     }
     if (d.duel) {
       const week = function (tag) { return d.duel.players.reduce(function (s, p) { return s + (p.alliance === tag ? p.total : 0); }, 0); };
