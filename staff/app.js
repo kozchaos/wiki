@@ -15,7 +15,7 @@
     members: { label: "members.title", view: function (arg) { return KozMembers.view(shared.members, shared.rankings, arg); } },
     duel: { label: "duel.title", view: function (arg) { return KozDuel.view(shared.duel, shared.duelWeeks, openWeek, arg); } },
     "gold-mine": { label: "mine.title", view: function () { return KozGoldMine.view(shared.goldmine, shared.groups); } },
-    captains: { label: "captains.title", view: function () { return KozCaptains.view(shared.captains, shared.members, shared.plan); } }
+    captains: { label: "captains.title", view: function () { return KozCaptains.view(shared.captains, shared.members, shared.plan, shared.duelNow); } }
   };
   // The menu. A section with more than one page shows them as tabs beside the title, so a
   // new event adds a tab and not a menu item.

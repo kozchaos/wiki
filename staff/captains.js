@@ -1,5 +1,5 @@
 // Ship Captains. By member and By date come from the in-game Alliance Log: who has been captain. Upcoming and
-// Next turn come from the leaders' own schedule. The page shows that plan as it is and works nothing out.
+// Next turn come from the leaders' own schedule, shown as it is. The days it leaves out follow the rules below.
 (function (root, factory) {
   const api = factory(root);
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -42,7 +42,35 @@
     return ((plan && plan.turns) || []).filter(function (p) { return p.date >= today && !done.includes(p.date); });
   }
 
-  function view(captures, capture, plan) {
+  // How each day's captain is chosen, Sunday first, from the R5's notice in the game (Dec 7, 2026).
+  const RULES = ["captains.ruleTopR4", "captains.ruleRotation", "captains.ruleRotation", "captains.ruleRotation", "captains.ruleChoice", "captains.ruleLeaders", "captains.ruleTopR3"];
+
+  function addDays(date, n) { return new Date(Date.parse(date + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10); }
+  function weekday(date) { return new Date(date + "T00:00:00Z").getUTCDay(); }
+  // A Duel week runs Monday to Saturday, and its ranking decides that Saturday and the Sunday after.
+  function monday(date) { return addDays(date, -((weekday(date) + 6) % 7)); }
+
+  // The member with the most points that week, among the ranks a weekend day is for. Nobody until there are points.
+  function leader(duel, date, rankOf) {
+    const ranks = { 6: ["R3"], 0: ["R4", "R5"] }[weekday(date)];
+    if (!ranks || !duel || duel.week !== monday(date)) return null;
+    const best = duel.players.filter(function (p) { return p.alliance === "KOZ" && p.total > 0 && ranks.includes(rankOf[p.name]); }).sort(function (a, b) { return b.total - a.total; })[0];
+    return best ? { name: best.name, leads: duel.days.some(function (d) { return d !== "final"; }) } : null;
+  }
+
+  // The planned turns, plus every other day of this week and next with the rule that decides it.
+  function calendar(plan, list, duel, rankOf, now) {
+    const today = root.KozData.mountainDay(now);
+    const done = list.map(function (a) { return root.KozData.mountainDay(new Date(a.at)); });
+    const rows = upcoming(plan, list, now).map(function (p) { return { date: p.date, name: p.name, leads: false }; });
+    for (let date = today; date <= addDays(monday(today), 13); date = addDays(date, 1)) {
+      if (done.includes(date) || rows.some(function (r) { return r.date === date; })) continue;
+      rows.push(Object.assign({ date: date, name: null, leads: false }, leader(duel, date, rankOf)));
+    }
+    return rows.map(function (r) { return Object.assign(r, { rule: RULES[weekday(r.date)] }); }).sort(function (a, b) { return a.date.localeCompare(b.date); });
+  }
+
+  function view(captures, capture, plan, duel) {
     const t = root.KozI18n.t;
     const lang = root.KozI18n.lang();
     const make = root.KozUI.make;
@@ -100,17 +128,20 @@
     }
 
     function planTable() {
-      const of = function (p) { return person[p.name] || { rank: null, count: 0, last: null }; };
+      const of = function (p) { return person[p.name] || { rank: null, count: null, last: null }; };
       return root.KozTable.create({
         heading: make("h2", {}, [t("captains.plan"), make("small", {}, [t("captains.planNote")])]),
-        rows: ahead, state: plans, search: "captain-q", nameOf: function (p) { return p.name; }, updated: both,
+        rows: calendar(plan, list, duel, rankOf, new Date()), state: plans, search: "captain-q", nameOf: function (p) { return p.name || ""; },
+        updated: duel ? both.concat([[t("captains.duelDate"), duel.capturedAt]]) : both,
         tie: function (a, b) { return a.date.localeCompare(b.date); },
         cols: [
-          { key: "date", label: t("captains.date"), name: true, asc: true, width: "22%", value: function (p) { return p.date; }, cell: function (p) { return day(p.date); } },
-          { key: "captain", label: t("captains.captain"), width: "28%", asc: true, value: function (p) { return p.name.toLowerCase(); }, cell: function (p) { return p.name; } },
+          { key: "date", label: t("captains.date"), name: true, asc: true, width: "16%", value: function (p) { return p.date; }, cell: function (p) { return day(p.date); } },
+          { key: "captain", label: t("captains.captain"), width: "26%", asc: true, value: function (p) { return p.name ? p.name.toLowerCase() : null; },
+            cell: function (p) { return p.name ? make("span", {}, [p.name, p.leads ? make("small", {}, [" " + t("captains.leads")]) : null]) : t("captains.open"); } },
+          { key: "how", label: t("captains.how"), width: "20%", asc: true, value: function (p) { return t(p.rule); } },
           rank(function (p) { return of(p).rank; }),
-          { key: "count", label: t("captains.count"), width: "16%", sub: function () { return t("captains.since", { from: since }); }, value: function (p) { return of(p).count; } },
-          { key: "last", label: t("captains.last"), width: "22%", value: function (p) { return of(p).last; }, cell: function (p, v) { return when(v); } }
+          { key: "count", label: t("captains.count"), width: "12%", sub: function () { return t("captains.since", { from: since }); }, value: function (p) { return of(p).count; } },
+          { key: "last", label: t("captains.last"), width: "16%", value: function (p) { return of(p).last; }, cell: function (p, v) { return when(v); } }
         ]
       });
     }
@@ -136,5 +167,5 @@
     return page;
   }
 
-  return { view: view, history: history, roster: roster, turns: turns, upcoming: upcoming };
+  return { view: view, history: history, roster: roster, turns: turns, upcoming: upcoming, calendar: calendar };
 });
