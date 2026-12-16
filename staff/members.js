@@ -6,7 +6,7 @@
   else root.KozMembers = api;
 })(typeof self !== "undefined" ? self : this, function (root) {
   const RANKS = ["R5", "R4", "R3", "R2", "R1"];
-  const state = { q: "", filter: "", sort: "rank", dir: -1 };
+  const state = { q: "", on: {}, sort: "rank", dir: -1 };
 
   // One row per member on the Member List. Its own power is the fallback for anyone not yet in the rankings.
   function joined(capture, rankings) {
@@ -59,18 +59,17 @@
   function view(capture, rankings, low) {
     const t = root.KozI18n.t;
     const make = root.KozData.make;
-    const page = make("div", {}, [make("h1", {}, [t("members.title")])]);
+    const page = make("div", {}, [root.KozData.heading(t("members.title"))]);
     if (!capture || !Array.isArray(capture.members)) {
       page.append(make("p", { class: "err", role: "alert" }, [t("members.missing")]));
       return page;
     }
-    if (LOW[low]) { state.q = ""; state.filter = ""; }
+    if (LOW[low]) { state.q = ""; state.on = {}; }
     page.append(root.KozTable.create({
       rows: joined(capture, rankings), cols: columns(t), state: state, search: "member-q",
       nameOf: function (m) { return m.name; },
       tie: function (a, b) { return (b.power || 0) - (a.power || 0) || a.name.localeCompare(b.name); },
-      filterLabel: t("members.byRank"),
-      filters: [{ key: "", label: t("members.all") }].concat(RANKS.map(function (r) { return { key: r, label: r, test: function (m) { return m.rank === r; } }; })),
+      filters: [{ key: "rank", label: t("col.rank"), options: [{ key: "", label: t("members.all") }].concat(RANKS.map(function (r) { return { key: r, label: r, test: function (m) { return m.rank === r; } }; })) }],
       only: LOW[low] ? { label: t("low." + low), test: LOW[low], clear: function () { location.hash = "#/members"; } } : null,
       updated: rankings ? [[t("members.rankData"), rankings.capturedAt], [t("members.listData"), capture.capturedAt]] : [["", capture.capturedAt]]
     }));

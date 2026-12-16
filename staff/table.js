@@ -4,14 +4,14 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.KozTable = api;
 })(typeof self !== "undefined" ? self : this, function (root) {
-  // Rows that match the search, the chosen filter and the one-off filter from a link, in order.
+  // Rows that match the search, every chosen filter and the one-off filter from a link, in order.
   function pick(rows, o) {
     const s = o.state;
     const q = (s.q || "").trim().toLowerCase();
-    const filter = (o.filters || []).find(function (f) { return f.key === (s.filter || ""); });
+    const tests = (o.filters || []).map(function (f) { return chosen(f, s).test; }).concat(o.only ? o.only.test : []).filter(Boolean);
     const col = o.cols.find(function (c) { return c.key === s.sort; }) || o.cols[0];
     return rows.filter(function (r) {
-      return (!filter || !filter.test || filter.test(r)) && (!o.only || o.only.test(r)) && (!q || String(o.nameOf(r)).toLowerCase().includes(q));
+      return tests.every(function (test) { return test(r); }) && (!q || String(o.nameOf(r)).toLowerCase().includes(q));
     }).sort(function (a, b) {
       const x = col.value(a);
       const y = col.value(b);
@@ -23,19 +23,35 @@
     });
   }
 
+  function chosen(filter, s) {
+    const key = (s.on && s.on[filter.key]) || "";
+    return filter.options.find(function (x) { return x.key === key; }) || filter.options[0];
+  }
+
   // o.cols: { key, label, value(row), cell(row, value), title(row, value), sub(rows), num, asc, name, width }
-  // o: rows, state { q, filter, sort, dir }, nameOf(row), search, filters, only { label, test, clear },
-  //    updated [[label, capturedAt]], tools (extra controls), heading (a title on the same line), pinned() rows of cells shown first, tie(a, b)
+  // o: rows, state { q, on { filter: option }, sort, dir }, nameOf(row), search,
+  //    filters [{ key, label, options [{ key, label, test }] }], the first option being everyone; only { label, test, clear },
+  //    updated [[label, capturedAt]], tools (before the filters), aside (a quiet control beside the date), columns { panel, open, toggled(open) } (a "+ Columns" button at the right end of the header), heading (a title on the same line), pinned() rows of cells shown first, tie(a, b)
   function create(o) {
     const t = root.KozI18n.t;
     const make = root.KozData.make;
     const s = o.state;
-    const chips = make("div", { class: "chips", role: "group", "aria-label": o.filterLabel || t("table.filter") });
+    const filters = make("div", { class: "filters", role: "group", "aria-label": t("table.filters") });
+    const add = o.columns ? make("button", { type: "button", class: "add", id: "add-columns", "aria-expanded": "false", "aria-label": t("members.columns"), onclick: function () { open(o.columns.panel.hidden); } }, ["+", make("span", {}, [t("members.columns")])]) : null;
     const head = make("tr");
     const body = make("tbody");
     const wrap = make("div", { class: "tbl" }, [make("table", {}, [make("thead", {}, [head]), body])]);
     const bar = make("div", { class: "bar" });
-    const node = make("div", { class: "block" }, [bar, wrap]);
+    const node = make("div", { class: "block" }, [bar, wrap, o.columns ? o.columns.panel : null]);
+
+    // The panel hangs from the button, wherever the header is on screen.
+    function open(yes) {
+      const panel = o.columns.panel;
+      panel.hidden = !yes;
+      add.setAttribute("aria-expanded", String(yes));
+      o.columns.toggled(yes);
+      if (yes) panel.style.top = add.getBoundingClientRect().bottom - node.getBoundingClientRect().top + 6 + "px";
+    }
 
     function cls(c) { return c.name ? "name" : c.num ? "num" : null; }
 
@@ -43,11 +59,13 @@
       const cols = o.cols;
       if (!cols.some(function (c) { return c.key === s.sort; })) { s.sort = cols[0].key; s.dir = cols[0].asc ? 1 : -1; }
       const shown = pick(o.rows, o);
-      chips.replaceChildren.apply(chips, (o.filters || []).map(function (f) {
-        const n = f.test ? o.rows.filter(f.test).length : o.rows.length;
-        return make("button", { type: "button", "data-filter": f.key, "aria-pressed": String((s.filter || "") === f.key), onclick: function () { s.filter = f.key; draw('[data-filter="' + f.key + '"]'); } },
-          [f.label, f.plain ? null : make("small", {}, [String(n)])]);
-      }).concat(o.only ? [make("button", { type: "button", class: "only", "aria-pressed": "true", title: t("table.clear"), onclick: o.only.clear }, [o.only.label, make("small", {}, [String(shown.length)]), " ×"])] : []));
+      filters.replaceChildren.apply(filters, (o.filters || []).map(function (f) {
+        return root.KozData.dropdown({
+          id: "filter-" + f.key, label: f.label, filter: true, value: chosen(f, s).key,
+          options: f.options.map(function (x) { return { key: x.key, label: x.label, count: x.test ? o.rows.filter(x.test).length : o.rows.length }; }),
+          pick: function (key) { s.on = Object.assign({}, s.on); s.on[f.key] = key; draw("#filter-" + f.key); }
+        });
+      }).concat(o.only ? [make("button", { type: "button", class: "only", title: t("table.clear"), onclick: o.only.clear }, [o.only.label, make("small", {}, [String(shown.length)]), "×"])] : []));
       head.replaceChildren.apply(head, cols.map(function (c) {
         const on = s.sort === c.key;
         const sub = c.sub && c.sub(shown);
@@ -56,20 +74,21 @@
             if (on) s.dir *= -1;
             else { s.sort = c.key; s.dir = c.asc ? 1 : -1; }
             draw('[data-sort="' + c.key + '"]');
-          } }, [make("span", {}, [c.label, on ? (s.dir < 0 ? " ↓" : " ↑") : ""]), sub ? make("small", {}, [sub]) : null])
+          } }, [make("span", {}, [c.label, on ? make("i", { class: "arrow", "aria-hidden": "true" }, [s.dir < 0 ? "▼" : "▲"]) : null]), sub ? make("small", {}, [sub]) : null])
         ]);
-      }));
+      }).concat(add ? [make("th", { class: "adder" }, [add])] : []));
+      const blank = function () { return add ? [make("td", { class: "adder" })] : []; };
       const pinned = (o.pinned ? o.pinned() : []).map(function (cells) {
-        return make("tr", { class: "pinned" }, cells.map(function (v, i) { return make(i ? "td" : "th", { scope: i ? null : "row", class: cls(cols[i]) }, [v]); }));
+        return make("tr", { class: "pinned" }, cells.map(function (v, i) { return make(i ? "td" : "th", { scope: i ? null : "row", class: cls(cols[i]) }, [v]); }).concat(blank()));
       });
       const rows = shown.map(function (r) {
         return make("tr", {}, cols.map(function (c) {
           const v = c.value(r);
           const inner = c.cell ? c.cell(r, v) : v == null ? "–" : String(v);
           return make(c.name ? "th" : "td", { scope: c.name ? "row" : null, class: ((cls(c) || "") + (v == null ? " none" : "")).trim() || null, title: c.title ? c.title(r, v) : null }, [inner]);
-        }));
+        }).concat(blank()));
       });
-      body.replaceChildren.apply(body, pinned.concat(rows.length ? rows : [make("tr", {}, [make("td", { class: "none", colspan: cols.length }, [t("table.empty")])])]));
+      body.replaceChildren.apply(body, pinned.concat(rows.length ? rows : [make("tr", {}, [make("td", { class: "none", colspan: cols.length + (add ? 1 : 0) }, [t("table.empty")])])]));
       fit();
       if (focus && node.querySelector(focus)) node.querySelector(focus).focus();
     }
@@ -86,11 +105,17 @@
       bar.append(input);
     }
     if (o.tools) bar.append(o.tools);
-    if ((o.filters && o.filters.length) || o.only) bar.append(chips);
-    bar.append(root.KozData.updated(o.updated));
+    if ((o.filters && o.filters.length) || o.only) bar.append(filters);
+    const end = make("div", { class: "end" }, [o.aside || null, root.KozData.updated(o.updated)]);
+    bar.append(end);
     draw();
     new ResizeObserver(fit).observe(node);
     node.redraw = draw;
+    if (o.columns) {
+      o.columns.panel.addEventListener("keydown", function (e) { if (e.key === "Escape") { open(false); add.focus(); } });
+      node.closeColumns = function () { open(false); };
+      requestAnimationFrame(function () { if (o.columns.open && node.isConnected) open(true); });
+    }
     return node;
   }
 

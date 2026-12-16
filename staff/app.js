@@ -16,8 +16,8 @@
     "gold-mine": { label: "mine.title", view: function () { return KozGoldMine.view(shared.goldmine, shared.groups); } },
     captains: { label: "captains.title", view: function () { return KozCaptains.view(shared.captains, shared.members); } }
   };
-  // The menu. A section with more than one page shows them as tabs above the page, so a new event
-  // adds a tab and not a menu item.
+  // The menu. A section with more than one page shows them as tabs beside the title, so a
+  // new event adds a tab and not a menu item.
   const SECTIONS = [
     { label: "dash.title", pages: ["dashboard"] },
     { label: "members.title", pages: ["members"] },
@@ -140,10 +140,16 @@
     const section = SECTIONS.find(function (x) { return x.pages.includes(now.name); });
     const link = function (name, label, on) { return el("a", { href: "#/" + name, "aria-current": on ? "page" : null }, [t(label)]); };
     const nav = el("nav", { class: "nav", "aria-label": t("nav.aria") }, SECTIONS.map(function (x) { return link(x.pages[0], x.label, x === section); })
-      .concat(el("a", { class: "wiki", href: "../", title: t("nav.back") }, ["Wiki"])));
-    const tabs = section.pages.length > 1 ? el("nav", { class: "tabs", "aria-label": t(section.label) }, section.pages.map(function (name) { return link(name, PAGES[name].label, name === now.name); })) : null;
+      .concat(el("a", { class: "wiki", href: "../", title: t("nav.back") }, ["Wiki ↗"])));
+    const main = PAGES[now.name].view(now.arg);
+    // A section with several pages keeps its own name as the title, with a tab for each page beside it.
+    if (section.pages.length > 1) {
+      const title = main.querySelector(".title");
+      title.firstElementChild.textContent = t(section.label);
+      title.append(KozData.tabs(t(section.label), section.pages.map(function (name) { return { label: t(PAGES[name].label), href: "#/" + name, on: name === now.name }; })));
+    }
     const frag = document.createDocumentFragment();
-    frag.append(banner(el("button", { type: "button", class: "out", onclick: logout }, [t("nav.signOut")])), nav, el("main", { class: "page" }, [notice(), tabs, PAGES[now.name].view(now.arg)]));
+    frag.append(banner(el("button", { type: "button", class: "out", onclick: logout }, [t("nav.signOut")])), nav, el("main", { class: "page" }, [notice(), main]));
     return frag;
   }
 
@@ -202,9 +208,13 @@
     render();
   }
 
-  // An open "+ Columns" box closes when you click anywhere else.
+  // An open list or "+ Columns" box closes when you click anywhere else.
   document.addEventListener("pointerdown", function (e) {
-    document.querySelectorAll("details.options[open]").forEach(function (d) { if (!d.contains(e.target)) d.open = false; });
+    document.querySelectorAll(".dd").forEach(function (d) { if (!d.contains(e.target)) d.close(); });
+    document.querySelectorAll(".block").forEach(function (b) {
+      const panel = b.querySelector(".pop:not([hidden])");
+      if (panel && !panel.contains(e.target) && !e.target.closest(".add")) b.closeColumns();
+    });
   });
   window.addEventListener("hashchange", render);
   start();

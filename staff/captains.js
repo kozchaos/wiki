@@ -4,7 +4,7 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.KozCaptains = api;
 })(typeof self !== "undefined" ? self : this, function (root) {
-  const members = { q: "", filter: "", sort: "last", dir: -1 };
+  const members = { q: "", on: {}, sort: "last", dir: -1 };
   const dates = { q: "", sort: "at", dir: -1 };
   let byDate = false;
 
@@ -37,7 +37,7 @@
     const lang = root.KozI18n.lang();
     const make = root.KozData.make;
     const page = make("div", { class: "captains" });
-    const title = make("div", { class: "title" }, [make("h1", {}, [t("captains.title")])]);
+    const title = root.KozData.heading(t("captains.title"));
     page.append(title);
     const list = history(captures);
     if (!list.length) {
@@ -57,7 +57,7 @@
       return root.KozTable.create({
         rows: people, state: members, search: "captain-q", nameOf: function (p) { return p.name; }, updated: updated,
         tie: function (a, b) { return String(b.rank || "").localeCompare(String(a.rank || "")) || a.name.localeCompare(b.name); },
-        filters: [{ key: "", label: t("members.all") }, { key: "had", label: t("captains.had"), test: had }, { key: "none", label: t("captains.none"), test: function (p) { return !had(p); } }],
+        filters: [{ key: "turn", label: t("captains.count"), options: [{ key: "", label: t("members.all") }, { key: "had", label: t("captains.had"), test: had }, { key: "none", label: t("captains.none"), test: function (p) { return !had(p); } }] }],
         cols: [
           { key: "name", label: t("allies.name"), name: true, asc: true, width: "28%", value: function (p) { return p.name.toLowerCase(); }, cell: function (p) { return p.name; } },
           rank(function (p) { return p.rank; }),
@@ -81,12 +81,14 @@
     }
 
     let table = null;
-    const views = make("div", { class: "chips", role: "group", "aria-label": t("captains.view") });
+    let views = make("span");
     title.append(views);
     function draw(focus) {
-      views.replaceChildren.apply(views, [["member", false], ["date", true]].map(function (v) {
-        return make("button", { type: "button", "data-view": v[0], "aria-pressed": String(byDate === v[1]), onclick: function () { byDate = v[1]; draw('[data-view="' + v[0] + '"]'); } }, [t(v[1] ? "captains.bydate" : "captains.member")]);
+      const now = root.KozData.tabs(t("captains.view"), [["member", false], ["date", true]].map(function (v) {
+        return { key: v[0], label: t(v[1] ? "captains.bydate" : "captains.member"), on: byDate === v[1], click: function () { byDate = v[1]; draw('[data-key="' + v[0] + '"]'); } };
       }));
+      views.replaceWith(now);
+      views = now;
       const next = byDate ? dateTable() : memberTable();
       if (table) table.replaceWith(next);
       else page.append(next);

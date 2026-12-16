@@ -36,7 +36,7 @@
       }));
     }
 
-    const page = make("div", { class: "dashboard" }, [make("h1", {}, [t("dash.title")])]);
+    const page = make("div", { class: "dashboard" }, [root.KozData.heading(t("dash.title"))]);
     const now = [];
     if (d.members) {
       now.push(card("members", t("members.title"), d.rankings ? [["", d.members.capturedAt], [t("dash.powerDate"), d.rankings.capturedAt]] : d.members.capturedAt, facts([[t("dash.members"), String(list.length)], [t("dash.totalPower"), short(list.reduce(function (s, m) { return s + (m.power || 0); }, 0))]])));
@@ -50,7 +50,7 @@
       const battles = root.KozGoldMine.battles(d.goldmine);
       const wins = battles.filter(function (b) { return b.win; }).length;
       now.push(card("gold-mine", t("mine.title"), d.goldmine[0].capturedAt, facts(battles.slice(0, 2).map(function (b) {
-        return [t("mine.groupN", { g: b.group }) + ", " + root.KozData.formatStamp(b.at, lang, true, true), t(b.win ? "mine.win" : "mine.loss") + ", [" + b.opponent.tag + "]"];
+        return [t("mine.groupN", { g: b.group }) + ", " + root.KozData.formatStamp(b.at, lang, true, true), make("span", {}, ["[" + b.opponent.tag + "] ", make("span", { class: b.win ? "win" : "loss" }, [t(b.win ? "mine.win" : "mine.loss")])])];
       }).concat([[t("dash.allBattles"), t("dash.winLoss", { wins: wins, losses: battles.length - wins })]]))));
     }
     if (d.captains.length) {

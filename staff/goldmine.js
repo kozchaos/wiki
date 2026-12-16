@@ -5,7 +5,7 @@
   else root.KozGoldMine = api;
 })(typeof self !== "undefined" ? self : this, function (root) {
   const sort = { sort: "at", dir: -1 };
-  const picks = { q: "", filter: "", sort: "group", dir: -1 };
+  const picks = { q: "", on: {}, sort: "group", dir: -1 };
 
   // The game may keep only the latest battles, so every capture is read and repeats are dropped.
   function battles(captures) {
@@ -19,7 +19,7 @@
     const lang = root.KozI18n.lang();
     const make = root.KozData.make;
     const when = function (at) { return root.KozData.formatStamp(at, lang, true); };
-    const page = make("div", { class: "goldmine" }, [make("h1", {}, [t("mine.title")])]);
+    const page = make("div", { class: "goldmine" }, [root.KozData.heading(t("mine.title"))]);
     const list = battles(captures);
     if (!list.length) {
       page.append(make("p", { class: "err", role: "alert" }, [t("mine.missing")]));
@@ -37,7 +37,7 @@
           { key: "group", label: t("mine.group"), asc: true, value: function (b) { return b.group; } },
           { key: "opponent", label: t("mine.opponent"), asc: true, value: function (b) { return b.opponent.tag; },
             cell: function (b) { return make("span", {}, ["[" + b.opponent.tag + "] " + b.opponent.name, make("small", {}, [" " + t("mine.from", { kingdom: b.opponent.kingdom, group: b.opponent.group })])]); } },
-          { key: "win", label: t("mine.result"), value: function (b) { return b.win ? 1 : 0; }, cell: function (b) { return make("span", { class: "badge " + (b.win ? "win" : "loss") }, [t(b.win ? "mine.win" : "mine.loss")]); } },
+          { key: "win", label: t("mine.result"), value: function (b) { return b.win ? 1 : 0; }, cell: function (b) { return make("span", { class: b.win ? "win" : "loss" }, [t(b.win ? "mine.win" : "mine.loss")]); } },
           { key: "gold", label: t("mine.ourGold"), num: true, value: function (b) { return b.gold; }, cell: gold(true) },
           { key: "theirGold", label: t("mine.theirGold"), num: true, value: function (b) { return b.opponent.gold; }, cell: gold(false) },
           { key: "players", label: t("mine.ourPlayers"), num: true, value: function (b) { return b.players; } },
@@ -59,9 +59,8 @@
       root.KozTable.create({
         rows: groups.members, state: picks, search: "mine-q", nameOf: function (m) { return m.name; }, updated: [["", groups.capturedAt]],
         tie: function (a, b) { return b.power - a.power; },
-        filterLabel: t("mine.group"),
-        // With no filter the table shows who was picked; everyone else is one tap away.
-        filters: [{ key: "", label: t("mine.allPicked"), test: function (m) { return of(m) !== "none"; } }].concat(order.map(function (k) { return { key: k, label: label[k], test: function (m) { return of(m) === k; } }; })),
+        // With no filter the table shows who was picked; everyone else is one choice away.
+        filters: [{ key: "group", label: t("mine.group"), options: [{ key: "", label: t("mine.allPicked"), test: function (m) { return of(m) !== "none"; } }].concat(order.map(function (k) { return { key: k, label: label[k], test: function (m) { return of(m) === k; } }; })) }],
         cols: [
           { key: "name", label: t("allies.name"), name: true, asc: true, value: function (m) { return m.name.toLowerCase(); }, cell: function (m) { return m.name; } },
           { key: "group", label: t("mine.group"), value: function (m) { return -order.indexOf(of(m)); }, cell: function (m) { return label[of(m)]; } },

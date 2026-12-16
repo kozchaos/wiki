@@ -11,7 +11,7 @@
   const RULE = { top: 2600000, active: 1000000, engaged: 540000, need: null, open: false };
   const KEY = "koz-duel-rule";
   const SHOW = "koz-duel-tier";
-  const state = { q: "", filter: "", side: "KOZ", sort: "total", dir: -1, options: false };
+  const state = { q: "", on: {}, side: "KOZ", sort: "total", dir: -1, options: false };
   let rule = null;
 
   function countedDays(capture, r) {
@@ -81,8 +81,7 @@
     const t = root.KozI18n.t;
     const make = root.KozData.make;
     const page = make("div", { class: "duel" });
-    const title = make("div", { class: "title" }, [make("h1", {}, [t("duel.title")])]);
-    page.append(title);
+    page.append(root.KozData.heading(t("duel.title")));
     if (!capture || !Array.isArray(capture.players)) {
       page.append(make("p", { class: "err", role: "alert" }, [t("duel.missing")]));
       return page;
@@ -90,18 +89,17 @@
     rule = rule || loadRule();
     let tiersOn = tierShown();
     const lowDay = seenDays(capture).find(function (d) { return low === "no-points-" + d; });
-    if (lowDay) { state.q = ""; state.filter = ""; state.side = "KOZ"; }
+    if (lowDay) { state.q = ""; state.on = {}; state.side = "KOZ"; }
     const num = function (n) { return n.toLocaleString("en-US"); };
     // The week of Dec 7 came from a KOZ-only report, so a week can have no opponent points.
     const has = function (a) { return capture.players.some(function (p) { return p.alliance === a.tag; }); };
     const sides = capture.alliances.filter(has);
     if (!sides.some(function (a) { return a.tag === state.side; })) state.side = capture.alliances[0].tag;
 
-    const week = make("select", { id: "duel-week", "aria-label": t("duel.pickWeek"), onchange: function () { onWeek(week.value); } }, weeks.map(function (w) {
-      return make("option", { value: w.week }, [t("duel.weekOf", { week: root.KozData.formatStamp(w.week, root.KozI18n.lang(), true) })]);
-    }));
-    week.value = capture.week;
-    title.append(week);
+    const week = root.KozData.dropdown({
+      id: "duel-week", label: t("duel.week"), value: capture.week, pick: onWeek,
+      options: weeks.map(function (w) { return { key: w.week, label: root.KozData.formatStamp(w.week, root.KozI18n.lang(), true) }; })
+    });
 
     function columns() {
       return [{ key: "name", label: t("duel.player"), name: true, asc: true, value: function (p) { return p.name.toLowerCase(); }, cell: function (p) { return p.name; } }].concat(
@@ -137,13 +135,16 @@
     const bad = make("p", { class: "err", role: "alert", hidden: "" }, [t("duel.ruleBad")]);
     const inputs = {};
     ["top", "active", "engaged"].forEach(function (k) { inputs[k] = make("input", { id: "rule-" + k, type: "number", min: "0.01", step: "0.01", inputmode: "decimal", oninput: readRule }); });
-    inputs.need = make("select", { id: "rule-need", onchange: readRule }, [make("option", { value: "" }, [t("duel.needAuto")])].concat(
-      [1, 2, 3, 4, 5, 6].map(function (n) { return make("option", { value: String(n) }, [t(n === 1 ? "duel.needOne" : "duel.needN", { n: n })]); })));
+    let need = "";
+    inputs.need = root.KozData.dropdown({
+      id: "rule-need", name: t("duel.need"), pick: function (key) { need = key; readRule(); },
+      options: [{ key: "", label: t("duel.needAuto") }].concat([1, 2, 3, 4, 5, 6].map(function (n) { return { key: String(n), label: t(n === 1 ? "duel.needOne" : "duel.needN", { n: n }) }; }))
+    });
     inputs.open = make("input", { id: "rule-open", type: "checkbox", onchange: readRule });
     function readRule() {
       const next = {
         top: Math.round(Number(inputs.top.value) * 1e6), active: Math.round(Number(inputs.active.value) * 1e6), engaged: Math.round(Number(inputs.engaged.value) * 1e6),
-        need: inputs.need.value === "" ? null : Number(inputs.need.value), open: inputs.open.checked
+        need: need === "" ? null : Number(need), open: inputs.open.checked
       };
       bad.hidden = validRule(next);
       if (!bad.hidden) return;
@@ -153,7 +154,8 @@
     }
     function fillRule() {
       ["top", "active", "engaged"].forEach(function (k) { inputs[k].value = String(rule[k] / 1e6); });
-      inputs.need.value = rule.need == null ? "" : String(rule.need);
+      need = rule.need == null ? "" : String(rule.need);
+      inputs.need.set(need);
       inputs.open.checked = rule.open;
       bad.hidden = true;
     }
@@ -161,40 +163,34 @@
     function options() {
       const show = make("input", { id: "show-tier", type: "checkbox", onchange: function () {
         tiersOn = show.checked;
-        state.filter = "";
+        state.on = {};
         try { localStorage.setItem(SHOW, tiersOn ? "1" : "0"); } catch (e) { /* private mode */ }
         build("#show-tier");
       } });
       show.checked = tiersOn;
       fillRule();
-      const box = make("details", { class: "options" }, [
-        make("summary", {}, ["+ " + t("members.columns")]),
-        make("div", { class: "pop" }, [make("label", { class: "check" }, [show, t("duel.showTier")])].concat(tiersOn ? [
+      return make("div", { class: "pop", role: "group", "aria-label": t("members.columns"), hidden: "" }, [make("label", { class: "check" }, [show, t("duel.showTier")])].concat(tiersOn ? [
           make("p", {}, [t("duel.ruleNote")]),
           make("label", {}, [t("duel.markTop"), inputs.top]), make("label", {}, [t("duel.markActive"), inputs.active]), make("label", {}, [t("duel.markEngaged"), inputs.engaged]),
-          make("label", {}, [t("duel.need"), inputs.need]), make("label", { class: "check" }, [inputs.open, t("duel.countOpen")]),
+          make("div", { class: "field" }, [t("duel.need"), inputs.need]), make("label", { class: "check" }, [inputs.open, t("duel.countOpen")]),
           bad, make("button", { type: "button", class: "ghost", onclick: function () { rule = Object.assign({}, RULE); saveRule(); fillRule(); table.redraw(); } }, [t("duel.ruleReset")])
-        ] : []))
-      ]);
-      box.open = state.options;
-      box.addEventListener("toggle", function () { state.options = box.open; });
-      box.addEventListener("keydown", function (e) { if (e.key === "Escape") { box.open = false; box.firstElementChild.focus(); } });
-      return box;
+        ] : []));
     }
 
     function build(focus) {
-      const side = make("div", { class: "chips", role: "group", "aria-label": t("duel.alliance") }, sides.length > 1 ? sides.map(function (a) {
-        return make("button", { type: "button", "data-side": a.tag, "aria-pressed": String(a.tag === state.side), onclick: function () { state.side = a.tag; build('[data-side="' + a.tag + '"]'); } }, ["[" + a.tag + "]"]);
-      }) : []);
       const tools = document.createDocumentFragment();
-      tools.append(side, options());
+      if (sides.length > 1) {
+        tools.append(root.KozData.switcher(t("duel.alliance"), sides.map(function (a) {
+          return { key: a.tag, label: "[" + a.tag + "]", on: a.tag === state.side, click: function () { state.side = a.tag; build('[data-key="' + a.tag + '"]'); } };
+        })));
+      }
       const next = root.KozTable.create({
         rows: capture.players.filter(function (p) { return p.alliance === state.side; }), cols: columns(), state: state, search: "duel-q",
         nameOf: function (p) { return p.name; },
         tie: function (a, b) { return b.total - a.total || a.name.localeCompare(b.name); },
-        filterLabel: t("duel.tier"),
-        filters: tiersOn ? [{ key: "", label: t("members.all") }].concat(TIERS.map(function (k) { return { key: k, label: t("tier." + k), test: function (p) { return tierOf(p, capture, rule) === k; } }; })) : [],
+        filters: tiersOn ? [{ key: "tier", label: t("duel.tier"), options: [{ key: "", label: t("members.all") }].concat(TIERS.map(function (k) { return { key: k, label: t("tier." + k), test: function (p) { return tierOf(p, capture, rule) === k; } }; })) }] : [],
         only: lowDay && state.side === "KOZ" ? { label: t("duel.noPoints", { day: t("duel." + lowDay) }), test: function (p) { return noPoints(p, lowDay); }, clear: function () { location.hash = "#/duel"; } } : null,
+        aside: weeks.length > 1 ? week : null, columns: { panel: options(), open: state.options, toggled: function (yes) { state.options = yes; } },
         tools: tools, pinned: pinned, updated: [["", capture.capturedAt]]
       });
       if (table) table.replaceWith(next);

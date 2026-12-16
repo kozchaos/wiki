@@ -151,8 +151,8 @@ const members = load("members.js", sandbox);
   const join = members.joined({ members: [{ name: "A", rank: "R1", power: 1, castle: 2, lastLogin: "Online" }, { name: "B", rank: "R1", power: 5, castle: 2, lastLogin: "Online" }] }, { members: [{ name: "A", power: 9, kills: 0, donations: 0 }, { name: "Gone", power: 7, kills: 1, donations: 1 }] });
   assert(join.length === 2 && join[0].power === 9 && join[0].kills === 0 && join[1].power === 5 && join[1].kills === null, "rankings fill in members, and only members on the list show");
   const by = function (q, rank, sort, dir) { return table.pick(members.joined(first), {
-    cols: members.columns(function (k) { return k; }), state: { q: q, filter: rank, sort: sort, dir: dir }, nameOf: function (m) { return m.name; },
-    filters: ["", "R4"].map(function (k) { return { key: k, test: k ? function (m) { return m.rank === k; } : null }; }),
+    cols: members.columns(function (k) { return k; }), state: { q: q, on: { rank: rank }, sort: sort, dir: dir }, nameOf: function (m) { return m.name; },
+    filters: [{ key: "rank", options: ["", "R4"].map(function (k) { return { key: k, test: k ? function (m) { return m.rank === k; } : null }; }) }],
     tie: function (a, b) { return (b.power || 0) - (a.power || 0); }
   }).map(function (m) { return m.name; }); };
   assert(by("", "", "rank", -1)[0] === "ThreeTrees" && by("", "", "power", -1)[0] === "KKenny", "member sorting");

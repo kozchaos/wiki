@@ -52,6 +52,82 @@
     }));
   }
 
+  // The first row of every page: the section's title, then its tabs if it has any.
+  function heading(text, tabs) {
+    return make("div", { class: "title" }, [make("h1", {}, [text]), tabs || null]);
+  }
+
+  // Three levels of controls, each with its own look: the main menu (app.js), tabs for the pages or views of
+  // a section, and the table controls (switcher and dropdown).
+  // items: { key, label, on, href or click }
+  function tabs(label, items) {
+    const links = items.some(function (x) { return x.href; });
+    return make(links ? "nav" : "div", { class: "tabs", role: links ? null : "group", "aria-label": label }, items.map(function (x) {
+      return x.href ? make("a", { href: x.href, "aria-current": x.on ? "page" : null }, [x.label])
+        : make("button", { type: "button", "data-key": x.key, "aria-pressed": String(x.on), onclick: x.click }, [x.label]);
+    }));
+  }
+
+  // One choice out of two or three, above a table.
+  function switcher(label, items) {
+    return make("div", { class: "switch", role: "group", "aria-label": label }, items.map(function (x) {
+      return make("button", { type: "button", "data-key": x.key, "aria-pressed": String(x.on), onclick: x.click }, [x.label]);
+    }));
+  }
+
+  // A filter that names itself: "Rank: All". o: { id, label, value, options [{ key, label, count }], pick(key) }
+  // Our own list, because the browser's uses its own colors.
+  function dropdown(o) {
+    let value = o.value || "";
+    const shown = make("b");
+    const button = make("button", { type: "button", id: o.id, "aria-haspopup": "listbox", "aria-expanded": "false", onclick: function () { toggle(list.hidden); } }, [o.label ? o.label + ":" : null, shown]);
+    const list = make("ul", { role: "listbox", "aria-label": o.label || o.name, hidden: "" });
+    const node = make("div", { class: "dd", onkeydown: keys }, [button, list]);
+    function items() { return Array.from(list.children); }
+    function toggle(yes, back) {
+      list.hidden = !yes;
+      button.setAttribute("aria-expanded", String(yes));
+      if (yes) {
+        list.classList.remove("end");
+        if (list.getBoundingClientRect().right > document.documentElement.clientWidth - 8) list.classList.add("end");
+        (items().find(function (x) { return x.getAttribute("aria-selected") === "true"; }) || items()[0]).focus();
+      } else if (back) button.focus();
+    }
+    function choose(key) {
+      const changed = key !== value;
+      node.set(key);
+      toggle(false, true);
+      if (changed) o.pick(key);
+    }
+    function keys(e) {
+      if (list.hidden) {
+        if (e.key === "ArrowDown" || e.key === "ArrowUp") { e.preventDefault(); toggle(true); }
+        return;
+      }
+      const all = items();
+      const at = all.indexOf(document.activeElement);
+      const to = { ArrowDown: at + 1, ArrowUp: at - 1, Home: 0, End: all.length - 1 }[e.key];
+      if (to != null) all[Math.max(0, Math.min(all.length - 1, to))].focus();
+      else if ((e.key === "Enter" || e.key === " ") && at >= 0) choose(all[at].dataset.key);
+      else if (e.key === "Escape") toggle(false, true);
+      else { if (e.key === "Tab") toggle(false); return; }
+      e.preventDefault();
+      e.stopPropagation();
+    }
+    node.set = function (key) {
+      value = key;
+      const now = o.options.find(function (x) { return x.key === key; }) || o.options[0];
+      shown.textContent = now.label;
+      node.classList.toggle("on", !!o.filter && key !== "");
+      list.replaceChildren.apply(list, o.options.map(function (x) {
+        return make("li", { role: "option", tabindex: "-1", "data-key": x.key, "aria-selected": String(x === now), onclick: function () { choose(x.key); } }, [make("span", {}, [x.label]), x.count == null ? null : make("small", {}, [String(x.count)])]);
+      }));
+    };
+    node.close = function () { if (!list.hidden) toggle(false); };
+    node.set(value);
+    return node;
+  }
+
   function newestFirst(captures) {
     return (captures || []).filter(function (c) { return c && c.file && parseStamp(c.capturedAt); })
       .sort(function (a, b) { return parseStamp(b.capturedAt).at - parseStamp(a.capturedAt).at; });
@@ -88,5 +164,5 @@
     return m ? Number(m[1]) * { m: 1 / 60, h: 1, d: 24 }[m[2].toLowerCase()] : null;
   }
 
-  return { parseStamp: parseStamp, daysOld: daysOld, formatStamp: formatStamp, updated: updated, newestFirst: newestFirst, latest: latest, all: all, make: make, hoursSince: hoursSince };
+  return { parseStamp: parseStamp, daysOld: daysOld, formatStamp: formatStamp, updated: updated, newestFirst: newestFirst, latest: latest, all: all, make: make, heading: heading, tabs: tabs, switcher: switcher, dropdown: dropdown, hoursSince: hoursSince };
 });

@@ -29,7 +29,17 @@ Only a salt and hash are saved. Changing it signs everyone out. Change it when a
 
 `staff/app.js` holds the passphrase screen, the menu and the list of pages. Each page has its own file: `dashboard.js`, `members.js`, `duel.js`, `goldmine.js`, `captains.js`. `table.js` is the one table they all use: search, filters, sorting, and the line above it with the date. `data.js` loads the data files. Texts are in `i18n.js`, in English, Spanish and Portuguese. There is nothing to build or install.
 
-The menu shows sections, set in `SECTIONS` in `app.js`. A section with more than one page shows them as tabs, so a new event is a new tab under Events and the menu stays short. The banner copies the size and layout of the wiki's banner in `template.html`; change them together.
+The menu shows sections, set in `SECTIONS` in `app.js`. A section with more than one page shows them as tabs beside its title, so a new event adds a tab and the menu stays short.
+
+Controls come in three levels, and each level has its own look. Keep them apart:
+
+1. **Main menu**: the solid purple bar under the banner (`app.js`).
+2. **Tabs**: underlined text beside the section title, for its pages or views (`KozData.tabs`).
+3. **Table controls**: small outlined buttons above the table. A filter is a dropdown that names itself, such as "Rank: All" (`KozData.dropdown`), so another filter is one more entry in the table's `filters` list. A choice between two or three is a small switch (`KozData.switcher`).
+
+Every page starts with the same two rows, title then table controls, so nothing jumps between pages. Optional columns are added from "+ Columns" at the right end of the table header. Use our own dropdown, not the browser's `select`, which shows its own colors.
+
+The banner copies the size and layout of the wiki's banner in `template.html`; change them together.
 
 The low activity counts on the dashboard link to lists such as `#/members/offline-2` and `#/duel/no-points-tue`. The rules are `LOW` in `members.js` and `noPoints` in `duel.js`.
 
