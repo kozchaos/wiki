@@ -176,9 +176,6 @@ small { font-size: var(--text-small); font-weight: 400; }
 .card dd { margin: 0; font-weight: 700; text-align: right; }
 .card dd .open, .card dd small { color: var(--mute); font-weight: 400; }
 .card ol { counter-reset: place; }
-.card .split { display: grid; grid-template-columns: 1fr 1fr; gap: 0 calc(3 * var(--space-24)); }
-.cards + .cards { margin-top: var(--space-24); }
-.card .over { margin: 0; padding: var(--space-8) 0; border-top: 1px solid var(--line); color: var(--mute); }
 .card li { counter-increment: place; }
 .card li span { flex: 1; overflow-wrap: anywhere; }
 .card li::before { content: counter(place); width: 20px; color: var(--mute); font-variant-numeric: tabular-nums; }
@@ -194,7 +191,7 @@ small { font-size: var(--text-small); font-weight: 400; }
 @media (max-width: 860px) {
   .banner { min-height: 96px; padding-left: 160px; }
   .banner .logo { left: 14px; top: 8px; height: 136px; }
-  .cards.three, .cards.two, .card .split { grid-template-columns: minmax(0, 1fr); }
+  .cards.three, .cards.two { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
   .banner { min-height: 0; padding: var(--space-8) var(--space-12) var(--space-8) 78px; gap: 0; }
@@ -215,7 +212,6 @@ small { font-size: var(--text-small); font-weight: 400; }
   h2 small { display: block; margin: var(--space-4) 0 0; }
   .cards.four { grid-template-columns: minmax(0, 1fr); }
   .cards { gap: var(--space-16); }
-  .cards + .cards { margin-top: var(--space-16); }
   .card { padding: var(--space-16); }
   .dashboard h2 { margin-top: var(--space-24); }
   .bar input[type=search] { flex: 1 1 100%; }

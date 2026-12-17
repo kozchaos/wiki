@@ -127,12 +127,6 @@
     return make("ol", {}, rows.map(function (r) { return make("li", {}, [make("span", {}, [r[0]]), make("b", {}, [r[1]])]); }));
   }
 
-  // Inside a card that takes a whole row: two halves side by side, stacked on a phone. Each is a list of elements.
-  function split(left, right) { return make("div", { class: "split" }, [make("div", {}, left), make("div", {}, right)]); }
-
-  // Inside a card: a label over a list that shares the card with something else.
-  function over(text) { return make("p", { class: "over" }, [text]); }
-
   // Inside a card: what it is, then how many, with the first few names below. It links to the full list.
   const NAMES = 8;
   // max: how many names to show, 8 unless the list is long and the card has other lines.
@@ -168,5 +162,5 @@
     }).concat(make("a", { class: "wiki", href: wiki, title: root.KozI18n.t("nav.back") }, ["Wiki ↗"])));
   }
 
-  return { make: make, updated: updated, heading: heading, tabs: tabs, switcher: switcher, dropdown: dropdown, missing: missing, badge: badge, result: result, card: card, facts: facts, places: places, split: split, over: over, watch: watch, banner: banner, menu: menu };
+  return { make: make, updated: updated, heading: heading, tabs: tabs, switcher: switcher, dropdown: dropdown, missing: missing, badge: badge, result: result, card: card, facts: facts, places: places, watch: watch, banner: banner, menu: menu };
 });

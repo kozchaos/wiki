@@ -41,14 +41,6 @@
       }).concat([[t("dash.allBattles"), t("dash.winLoss", { wins: wins, losses: battles.length - wins })]]))));
     }
     page.append(make("div", { class: "cards three" }, now));
-    const marshal = root.KozVanguard.events(d.vanguard)[0];
-    if (marshal) {
-      const V = root.KozVanguard;
-      page.append(make("div", { class: "cards" }, [card("vanguard", t("vanguard.title"), marshal.capturedAt, [UI.split(
-        [UI.facts([[t("dash.latestEvent"), root.KozData.formatDay(marshal.run, lang)], [t("vanguard.level"), String(marshal.difficulty)], [t("members.title"), String(marshal.members.length)], [t("dash.totalDamage"), V.short(V.total(marshal))]])],
-        [UI.over(t("dash.top", { n: 5 })), UI.places(marshal.members.slice(0, 5).map(function (m) { return [m.name, V.short(m.damage)]; }))]
-      )])]));
-    }
 
     if (d.members && d.captains.length && d.plan) {
       const C = root.KozCaptains;
