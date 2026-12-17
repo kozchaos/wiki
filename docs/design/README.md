@@ -25,7 +25,7 @@ The KOZ Council is a leadership site for the R4s and R5 of [KOZ] Chaos in Top Lo
 ## Layout
 
 - A page is always the same four things from the top: title with any tabs, table controls, table, then further sections.
-- Content runs up to 1280px wide. Past that, `gutter` grows at both sides. The banner and menu use the same gutter, so edges line up. Wider made tables hard to read, with too much space between columns.
+- Pages run up to 1720px wide with `gutter` at the sides. The banner and menu use the same gutter, so edges line up.
 - Dates sit at the right end of the controls line. In a card, they sit at the bottom.
 - A past-week picker is a quiet Filter beside the date, because past weeks are rarely opened.
 - The name column comes first and stays in view when a table scrolls sideways.
