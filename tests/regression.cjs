@@ -127,6 +127,13 @@ const members = load("members.js", sandbox);
     c.members.forEach(function (m) { assert(/^R[1-5]$/.test(m.rank) && !(m.group && m.alternate), "gold mine group of " + m.name); });
   });
   read("captains").forEach(function (c) { c.appointments.forEach(function (a) { assert(timed(a.at) && a.captain && a.by, "captain entry " + a.at); }); });
+  read("vanguard").forEach(function (c) {
+    assert(timed(c.startedAt) && whole(c.difficulty) && c.difficulty > 0 && (c.totalDamage === null || whole(c.totalDamage)) && timed(c.endedAt) && whole(c.mvpAttacks), "vanguard run " + c.startedAt);
+    assert(c.members.length > 0 && new Set(c.members.map(function (m) { return m.name; })).size === c.members.length, "vanguard lists each member once");
+    c.members.forEach(function (m, i) { assert(m.rank === i + 1 && whole(m.damage) && (!i || m.damage <= c.members[i - 1].damage), "vanguard row of " + m.name); });
+    const sum = c.members.reduce(function (s, m) { return s + m.damage; }, 0);
+    assert(c.totalDamage === null || Math.abs(sum - c.totalDamage) <= c.totalDamage * 0.02, "vanguard members add up to the alliance total");
+  });
   const mine = load("goldmine.js", sandbox);
   const captains = load("captains.js", sandbox);
   const log = [{ appointments: [{ at: "2026-12-02T00:00:00Z", captain: "A", by: "X" }, { at: "2026-12-01T00:00:00Z", captain: "B", by: "X" }] }, { appointments: [{ at: "2026-12-01T00:00:00Z", captain: "B", by: "X" }, { at: "2026-11-30T00:00:00Z", captain: "A", by: "X" }] }];
