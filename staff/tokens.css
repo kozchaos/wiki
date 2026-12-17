@@ -58,7 +58,7 @@
   --space-16: 16px; /* Sides of a table cell, inside pop-up boxes, and under a page title. */
   --space-24: 24px; /* Between cards, and at the sides of a card. */
   --space-40: 40px; /* Above a section, and at the foot of a page. */
-  --gutter: clamp(16px, 2.2vw, 40px); /* Page sides. The menu and banner use it too, so they line up. */
+  --gutter: max(clamp(16px, 2.2vw, 40px), (100vw - 1280px) / 2); /* Page sides, which keep the content to 1280px. The menu and banner use it too, so they line up. */
 
   /* Control heights */
   --height-control: 38px; /* Table controls. */

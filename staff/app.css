@@ -47,8 +47,8 @@ small { font-size: var(--text-small); font-weight: 400; }
 .alert { padding: var(--space-12) var(--space-16); border-radius: var(--radius-panel); margin: 0 0 var(--space-16); background: var(--error-bg); color: var(--error); }
 
 /* Banner: the wiki's layout and sizes (template.html), in the council's purple */
-.banner { position: relative; z-index: 5; display: flex; align-items: center; gap: var(--space-16); flex-wrap: wrap; min-height: 150px; padding: var(--space-16) var(--gutter) var(--space-16) 176px; background: linear-gradient(180deg, var(--banner-top), var(--brand)); color: var(--on-brand); }
-.banner .logo { position: absolute; left: 24px; top: 10px; height: 130px; width: auto; filter: drop-shadow(var(--shadow-crest)); }
+.banner { position: relative; z-index: 5; display: flex; align-items: center; gap: var(--space-16); flex-wrap: wrap; min-height: 150px; padding: var(--space-16) var(--gutter) var(--space-16) calc(var(--gutter) + 144px); background: linear-gradient(180deg, var(--banner-top), var(--brand)); color: var(--on-brand); }
+.banner .logo { position: absolute; left: calc(var(--gutter) - 8px); top: 10px; height: 130px; width: auto; filter: drop-shadow(var(--shadow-crest)); }
 .brand { flex: 1 1 220px; }
 .brand b { display: block; font: 700 var(--text-banner)/1.05 var(--font-title); }
 .brand span { font-size: var(--text-body); opacity: .85; }
@@ -73,7 +73,7 @@ small { font-size: var(--text-small); font-weight: 400; }
 .tabs > *:hover { color: var(--accent); border-color: var(--line); }
 .tabs > [aria-current=page], .tabs > [aria-pressed=true] { color: var(--accent); border-color: var(--accent); }
 .tabs > *:focus-visible { outline-offset: -3px; }
-.page { max-width: 1720px; margin: 0 auto; padding: var(--space-24) var(--gutter) var(--space-40); }
+.page { padding: var(--space-24) var(--gutter) var(--space-40); }
 .title { display: flex; align-items: center; gap: var(--space-24); min-height: 48px; margin-bottom: var(--space-16); border-bottom: 1px solid var(--line); }
 .title h1 { margin: 0; }
 
@@ -176,6 +176,9 @@ small { font-size: var(--text-small); font-weight: 400; }
 .card dd { margin: 0; font-weight: 700; text-align: right; }
 .card dd .open, .card dd small { color: var(--mute); font-weight: 400; }
 .card ol { counter-reset: place; }
+.card .split { display: grid; grid-template-columns: 1fr 1fr; gap: 0 calc(3 * var(--space-24)); }
+.cards + .cards { margin-top: var(--space-24); }
+.card .over { margin: 0; padding: var(--space-8) 0; border-top: 1px solid var(--line); color: var(--mute); }
 .card li { counter-increment: place; }
 .card li span { flex: 1; overflow-wrap: anywhere; }
 .card li::before { content: counter(place); width: 20px; color: var(--mute); font-variant-numeric: tabular-nums; }
@@ -191,7 +194,7 @@ small { font-size: var(--text-small); font-weight: 400; }
 @media (max-width: 860px) {
   .banner { min-height: 96px; padding-left: 160px; }
   .banner .logo { left: 14px; top: 8px; height: 136px; }
-  .cards.three, .cards.two { grid-template-columns: minmax(0, 1fr); }
+  .cards.three, .cards.two, .card .split { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 600px) {
   .banner { min-height: 0; padding: var(--space-8) var(--space-12) var(--space-8) 78px; gap: 0; }
@@ -212,6 +215,7 @@ small { font-size: var(--text-small); font-weight: 400; }
   h2 small { display: block; margin: var(--space-4) 0 0; }
   .cards.four { grid-template-columns: minmax(0, 1fr); }
   .cards { gap: var(--space-16); }
+  .cards + .cards { margin-top: var(--space-16); }
   .card { padding: var(--space-16); }
   .dashboard h2 { margin-top: var(--space-24); }
   .bar input[type=search] { flex: 1 1 100%; }
