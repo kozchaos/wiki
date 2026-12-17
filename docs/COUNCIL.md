@@ -83,6 +83,7 @@ The tests check all of this.
 - `goldmine-groups`: who was picked for each group before a battle.
 - `captains`: Cargo Ship captain appointments from the Alliance Log. All captures are merged.
 - `captain-schedule`: the leaders' planned captains, one `{ date, name }` per turn, dates in Mountain Time. It is a plan and not from the game. `capturedAt` is when that version of the schedule was saved. The newest file is shown; a changed schedule is a new file.
+- `vanguard`: one file per Vanguard Marshal run, named `<run date>_<capture time>.json`, with `run` as the Mountain Time date. Read it from the Alliance Rewards mail, which lists everyone ranked; the event's Rewards page stops at 20. The game rounds damage (2.76G is 2,760,000,000). `totalDamage` is the total the Rewards page shows, or `null` when it wasn't captured. `difficulty` and `startedAt` come from the Alliance Log. `mvpAttacks` is the first-place member's attack count, the only one shown.
 - A Duel week can have no opponent points (the week of Dec 7 came from a KOZ-only report). The page says so.
 
 ### Calculated fields
