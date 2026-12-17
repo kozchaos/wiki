@@ -8,13 +8,14 @@
   let signedIn = false;
 
   // The newest captures from staff/data, loaded once at the start.
-  const shared = { members: null, rankings: null, duel: null, duelNow: null, duelWeeks: [], goldmine: [], groups: null, captains: [], plan: null };
+  const shared = { members: null, rankings: null, duel: null, duelNow: null, duelWeeks: [], goldmine: [], vanguard: [], groups: null, captains: [], plan: null };
 
   const PAGES = {
     dashboard: { label: "dash.title", view: function () { return KozDashboard.view(Object.assign({}, shared, { duel: shared.duelNow })); } },
     members: { label: "members.title", view: function (arg) { return KozMembers.view(shared.members, shared.rankings, arg); } },
     duel: { label: "duel.title", view: function (arg) { return KozDuel.view(shared.duel, shared.duelWeeks, openWeek, arg); } },
     "gold-mine": { label: "mine.title", view: function () { return KozGoldMine.view(shared.goldmine, shared.groups); } },
+    vanguard: { label: "vanguard.title", view: function () { return KozVanguard.view(shared.vanguard, shared.members); } },
     captains: { label: "captains.title", view: function (arg) { return KozCaptains.view(shared.captains, shared.members, shared.plan, shared.duelNow, arg); } }
   };
   // The menu. A section with more than one page shows them as tabs beside the title, so a
@@ -22,7 +23,7 @@
   const SECTIONS = [
     { label: "dash.title", pages: ["dashboard"] },
     { label: "members.title", pages: ["members"] },
-    { label: "nav.events", pages: ["duel", "gold-mine"] },
+    { label: "nav.events", pages: ["duel", "gold-mine", "vanguard"] },
     { label: "captains.title", pages: ["captains"] }
   ];
 
@@ -149,7 +150,7 @@
 
   async function start() {
     const loaded = await Promise.all([fetchJson("gate.json"), KozData.latest("members", fetchJson), KozData.latest("rankings", fetchJson), fetchJson("data/duel/index.json"),
-      KozData.all("goldmine", fetchJson), KozData.latest("goldmine-groups", fetchJson), KozData.all("captains", fetchJson), KozData.latest("captain-schedule", fetchJson)]);
+      KozData.all("goldmine", fetchJson), KozData.latest("goldmine-groups", fetchJson), KozData.all("captains", fetchJson), KozData.latest("captain-schedule", fetchJson), KozData.all("vanguard", fetchJson)]);
     gate = loaded[0];
     shared.members = loaded[1];
     shared.rankings = loaded[2];
@@ -163,6 +164,7 @@
     shared.groups = loaded[5];
     shared.captains = loaded[6];
     shared.plan = loaded[7];
+    shared.vanguard = loaded[8];
     signedIn = readSession();
     render();
   }
