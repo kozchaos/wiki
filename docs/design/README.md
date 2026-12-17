@@ -65,7 +65,9 @@ The KOZ Council is a leadership site for the R4s and R5 of [KOZ] Chaos in Top Lo
 - Give dates and times, never "today" or "2 days ago". Where the game itself says "5h ago", the column says as of when.
 - Say when data is partial: "Wed (partial)", "resets Sun 5 PM MT".
 - Power is in millions with one decimal, 38.0M. Duel points have two, 12.05M. The exact number shows on hover.
-- A dash means no value was captured. It is not zero.
+- A dash means no value was captured. It is not zero. If it means something else, the note under the table says so.
+- Table controls start at the left edge of the table. A title goes on its own line above them.
+- A count of what a member did never changes with the columns on screen.
 - WIN and LOSS are the only words in capitals.
 - Every text exists in English, Spanish and Portuguese. Leave room, since Spanish runs longer.
 

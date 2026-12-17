@@ -14,14 +14,20 @@ button, summary { cursor: pointer; }
 input:not([type=checkbox]) { min-height: var(--height-touch); padding: var(--space-8) var(--space-12); font-size: var(--text-control); background: var(--bg); border: 1px solid var(--edge); border-radius: var(--radius-control); }
 
 /* Table controls, the third level: small, quiet, and all one height */
-.switch > *, .dd > button, .only, .ghost { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--height-control); padding: 0 var(--space-12); background: var(--control); border: 1px solid var(--edge); border-radius: var(--radius-control); font-size: var(--text-control); white-space: nowrap; }
-.switch > *:hover, .dd > button:hover, .only:hover, .ghost:hover { border-color: var(--accent); }
+.switch > *, .dd > button, .only, .ghost, .number { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--height-control); padding: 0 var(--space-12); background: var(--control); border: 1px solid var(--edge); border-radius: var(--radius-control); font-size: var(--text-control); white-space: nowrap; }
+.switch > *:hover, .dd > button:hover, .only:hover, .ghost:hover, .number:hover { border-color: var(--accent); }
 .switch { display: inline-flex; }
 .switch > * { border-radius: 0; margin-left: -1px; color: var(--mute); }
 .switch > *:first-child { margin-left: 0; border-radius: var(--radius-control) 0 0 var(--radius-control); }
 .switch > *:last-child { border-radius: 0 var(--radius-control) var(--radius-control) 0; }
-.switch > [aria-pressed=true], .dd.on > button, .only { position: relative; background: var(--tint); border-color: var(--accent); color: var(--accent); }
+.switch > [aria-pressed=true], .dd.on > button, .only, .number.on { position: relative; background: var(--tint); border-color: var(--accent); color: var(--accent); }
 .switch > *:focus-visible { z-index: 1; }
+.number { color: var(--mute); }
+.bar .number input { width: 3.25em; appearance: textfield; min-height: 0; padding: 0; border: 0; background: none; color: var(--ink); font-weight: 600; }
+.bar .number input::placeholder { color: var(--ink); opacity: 1; }
+.number input::-webkit-inner-spin-button { appearance: none; }
+.number:focus-within { outline: 3px solid var(--accent); outline-offset: 2px; }
+.bar .number input:focus-visible { outline: none; }
 .filters { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8); }
 .dd { position: relative; flex: none; }
 .dd > button { color: var(--mute); }
@@ -104,9 +110,12 @@ small { font-size: var(--text-small); font-weight: 400; }
 .tbl tbody tr:first-child > * { border-top: 0; }
 .tbl tbody tr:hover > * { background: var(--tint); }
 .tbl tbody .name { font-weight: 600; }
+.tbl thead .groups th { position: static; padding: var(--space-8) var(--space-16); border-bottom: 1px solid var(--edge); font: 700 var(--text-menu)/1.4 var(--font-title); text-align: center; }
+.tbl thead .groups + tr button { font-weight: 600; }
+.tbl .divide { border-left: 2px solid var(--edge); }
 .tbl .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.tbl .num + :not(.num):not(.name) { padding-left: var(--space-40); }
-.tbl thead .num + :not(.num):not(.name) { padding-left: var(--space-24); }
+.tbl .num + :not(.num):not(.name):not(.divide) { padding-left: var(--space-40); }
+.tbl thead .num + :not(.num):not(.name):not(.divide) { padding-left: var(--space-24); }
 .tbl .none, .tbl td small, .tbl th small { color: var(--mute); }
 .tbl thead th { position: sticky; top: var(--height-menu); z-index: 2; padding: 0; background: var(--head); }
 .tbl thead button { display: flex; flex-direction: column; justify-content: center; width: 100%; min-height: 48px; padding: var(--space-8) var(--space-16); border: 0; background: none; font-weight: 700; line-height: 1.2; text-align: left; }
@@ -137,7 +146,12 @@ small { font-size: var(--text-small); font-weight: 400; }
 .tbl.scrolls thead .name { z-index: 3; }
 .tbl.scrolls thead .adder { position: sticky; right: 0; z-index: 3; border-left: 1px solid var(--line); }
 .tbl.scrolls .adder span { display: none; }
-.vanguard section { margin-top: var(--space-40); }
+.vanguard thead button { white-space: nowrap; }
+/* Under a table: what its marks mean, and how many rows it shows */
+.foot { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-8) var(--space-24); margin-top: var(--space-12); color: var(--mute); font-size: var(--text-small); }
+.foot p { margin: 0; }
+.size { display: flex; align-items: center; gap: var(--space-12); margin-left: auto; }
+.foot .dd ul { top: auto; bottom: calc(100% + var(--space-4)); left: auto; right: 0; font-size: var(--text-control); }
 .vanguard tbody > tr > *, .goldmine tbody .name { white-space: nowrap; }
 .picks { display: grid; max-height: 320px; overflow: auto; }
 .captains .tbl tbody > tr > *, .captains .tbl thead small { white-space: nowrap; }

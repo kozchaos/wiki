@@ -9,6 +9,7 @@
     const s = o.state;
     const q = (s.q || "").trim().toLowerCase();
     const tests = (o.filters || []).map(function (f) { return chosen(f, s).test; }).concat(o.only ? o.only.test : []).filter(Boolean);
+    if (o.number && s.number) tests.push(function (r) { return o.number.value(r) === Number(s.number); });
     const col = o.cols.find(function (c) { return c.key === s.sort; }) || o.cols[0];
     return rows.filter(function (r) {
       return tests.every(function (test) { return test(r); }) && (!q || String(o.nameOf(r)).toLowerCase().includes(q));
@@ -28,9 +29,12 @@
     return filter.options.find(function (x) { return x.key === key; }) || filter.options[0];
   }
 
-  // o.cols: { key, label, value(row), cell(row, value), title(row, value), sub(rows), num, asc, name, width, info },
+  // o.cols: { key, label, value(row), cell(row, value), title(row, value), sub(rows), num, asc, name, width, info,
+  //    mark (small text after the label), divide (a line at its left, where a new group starts) },
   //    info { label, body [elements] } puts an "i" beside the heading that opens a short explanation
-  // o: rows, state { q, on { filter: option }, sort, dir }, nameOf(row), search,
+  // o: rows, state { q, on { filter: option }, number, size, sort, dir }, nameOf(row), search,
+  //    groups [{ label, span }] (titles over groups of columns), number { id, label, value(row) } (a box that keeps one exact number),
+  //    sizes [10, 25] (how many rows to open with, and the other choices; everyone is always one), notes [text] (under the table, for marks used in it),
   //    filters [{ key, label, options [{ key, label, test }] }], the first option being everyone; only { label, test, clear },
   //    updated [[label, capturedAt]], tools (before the filters), aside (a quiet control beside the date), columns { panel, open, toggled(open) } (a "+ Columns" button at the right end of the header), heading (a title on the same line), pinned() rows of cells shown first, tie(a, b)
   function create(o) {
@@ -40,12 +44,15 @@
     const filters = make("div", { class: "filters", role: "group", "aria-label": t("table.filters") });
     const add = o.columns ? make("button", { type: "button", class: "add", id: "add-columns", "aria-expanded": "false", "aria-label": t("members.columns"), onclick: function () { open(o.columns.panel.hidden); } }, ["+", make("span", {}, [t("members.columns")])]) : null;
     const head = make("tr");
+    const over = o.groups ? make("tr", { class: "groups" }, o.groups.map(function (g, i) { return make("th", { scope: "colgroup", colspan: g.span, class: i ? "divide" : null }, [g.label]); })) : null;
+    const size = make("div", { class: "size" });
+    const foot = o.notes || o.sizes ? make("div", { class: "foot" }, [make("div", {}, (o.notes || []).map(function (n) { return make("p", {}, [n]); })), o.sizes ? size : null]) : null;
     const body = make("tbody");
-    const wrap = make("div", { class: "tbl" }, [make("table", {}, [make("thead", {}, [head]), body])]);
+    const wrap = make("div", { class: "tbl" }, [make("table", {}, [make("thead", {}, [over, head]), body])]);
     const bar = make("div", { class: "bar" });
     const infos = {};
     o.cols.forEach(function (c) { if (c.info) infos[c.key] = info(c.info); });
-    const node = make("div", { class: "block" }, [bar, wrap, o.columns ? o.columns.panel : null].concat(Object.keys(infos).map(function (k) { return infos[k].panel; })));
+    const node = make("div", { class: "block" }, [bar, wrap, foot, o.columns ? o.columns.panel : null].concat(Object.keys(infos).map(function (k) { return infos[k].panel; })));
 
     function info(x) {
       const title = make("strong", {}, [x.label]);
@@ -73,28 +80,39 @@
       if (yes) panel.style.top = add.getBoundingClientRect().bottom - node.getBoundingClientRect().top + 6 + "px";
     }
 
-    function cls(c) { return c.name ? "name" : c.num ? "num" : null; }
+    function cls(c) { return [c.name ? "name" : c.num ? "num" : "", c.divide ? "divide" : ""].join(" ").trim() || null; }
+
+    // "Showing 10 of 101" beside the choice, so a short table is never taken for the whole list.
+    function sizing(shown, all) {
+      size.replaceChildren(make("span", {}, [t("table.showing", { n: shown, all: all })]), root.KozUI.dropdown({
+        id: "rows", label: t("table.rows"), value: s.size || String(o.sizes[0]),
+        options: o.sizes.map(function (n) { return { key: String(n), label: String(n) }; }).concat({ key: "all", label: t("members.all") }),
+        pick: function (key) { s.size = key; draw("#rows"); }
+      }));
+    }
 
     function draw(focus) {
       const cols = o.cols;
       if (!cols.some(function (c) { return c.key === s.sort; })) { s.sort = cols[0].key; s.dir = cols[0].asc ? 1 : -1; }
-      const shown = pick(o.rows, o);
+      const found = pick(o.rows, o);
+      const shown = o.sizes && s.size !== "all" ? found.slice(0, Number(s.size || o.sizes[0])) : found;
+      if (o.sizes) sizing(shown.length, found.length);
       filters.replaceChildren.apply(filters, (o.filters || []).map(function (f) {
         return root.KozUI.dropdown({
           id: "filter-" + f.key, label: f.label, filter: true, value: chosen(f, s).key,
           options: f.options.map(function (x) { return { key: x.key, label: x.label, count: x.test ? o.rows.filter(x.test).length : o.rows.length }; }),
           pick: function (key) { s.on = Object.assign({}, s.on); s.on[f.key] = key; draw("#filter-" + f.key); }
         });
-      }).concat(o.only ? [make("button", { type: "button", class: "only", title: t("table.clear"), onclick: o.only.clear }, [o.only.label, make("small", {}, [String(shown.length)]), "×"])] : []));
+      }).concat(o.only ? [make("button", { type: "button", class: "only", title: t("table.clear"), onclick: o.only.clear }, [o.only.label, make("small", {}, [String(found.length)]), "×"])] : []));
       head.replaceChildren.apply(head, cols.map(function (c) {
         const on = s.sort === c.key;
-        const sub = c.sub && c.sub(shown);
+        const sub = c.sub && c.sub(found);
         return make("th", { scope: "col", class: ((cls(c) || "") + (c.info ? " has-info" : "")).trim() || null, style: c.width ? "width:" + c.width : null, "aria-sort": on ? (s.dir < 0 ? "descending" : "ascending") : "none" }, [
           make("button", { type: "button", "data-sort": c.key, onclick: function () {
             if (on) s.dir *= -1;
             else { s.sort = c.key; s.dir = c.asc ? 1 : -1; }
             draw('[data-sort="' + c.key + '"]');
-          } }, [make("span", {}, [c.label, on ? make("i", { class: "arrow", "aria-hidden": "true" }, [s.dir < 0 ? "▼" : "▲"]) : null]), sub ? make("small", {}, [sub]) : null]),
+          } }, [make("span", {}, [c.label, c.mark ? make("small", {}, [" " + c.mark]) : null, on ? make("i", { class: "arrow", "aria-hidden": "true" }, [s.dir < 0 ? "▼" : "▲"]) : null]), sub ? make("small", {}, [sub]) : null]),
           infos[c.key] ? infos[c.key].button : null
         ]);
       }).concat(add ? [make("th", { class: "adder" }, [add])] : []));
@@ -124,6 +142,16 @@
       const input = make("input", { id: o.search, type: "search", autocomplete: "off", placeholder: t("members.search"), "aria-label": t("members.search"), oninput: function (e) { s.q = e.target.value; draw(); } });
       input.value = s.q || "";
       bar.append(input);
+    }
+    if (o.number) {
+      const box = make("input", { id: o.number.id, type: "number", min: "0", step: "1", inputmode: "numeric", placeholder: t("members.all"), oninput: function () {
+        s.number = box.value;
+        label.classList.toggle("on", box.value !== "");
+        draw();
+      } });
+      const label = make("label", { class: "number" + (s.number ? " on" : "") }, [o.number.label + ":", box]);
+      box.value = s.number || "";
+      bar.append(label);
     }
     if (o.tools) bar.append(o.tools);
     if ((o.filters && o.filters.length) || o.only) bar.append(filters);
