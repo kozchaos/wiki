@@ -226,9 +226,9 @@ const members = load("members.js", sandbox);
   assert(deploy.includes("node tests/regression.cjs"), "workflow runs regression tests");
   assert(deploy.includes("cp -r staff _site/staff"), "published site includes the council");
   const template = fs.readFileSync(path.join(root, "template.html"), "utf8");
-  // The wiki reaches the council only through Officer sign in in the banner, and the Officers link a signed-in officer sees.
+  // The wiki reaches the council only through R4/5 Sign In on the banner's language line.
   const councilLinks = [...template.matchAll(/<a[^>]*href="[^"]*staff\/[^"]*"[^>]*>/g)].map(function (m) { return m[0]; });
-  assert(councilLinks.every(function (a) { return /id="acct"|class=\\?"off\b/.test(a); }), "wiki links to the council only through officer sign in");
+  assert(councilLinks.every(function (a) { return /id="acct"/.test(a); }), "wiki links to the council only through R4/5 Sign In");
   const page = fs.readFileSync(path.join(staff, "index.html"), "utf8");
   [...page.matchAll(/<script src="([^"]+)"/g)].forEach(function (m) { assert(fs.existsSync(path.join(staff, m[1])), "council page loads " + m[1]); });
   const setter = fs.readFileSync(path.join(root, "tools", "set-passphrase.html"), "utf8");

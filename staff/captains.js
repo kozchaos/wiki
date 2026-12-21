@@ -103,7 +103,7 @@
     });
     const day = function (date) { return date ? root.KozData.formatDay(date, lang) : "–"; };
     const when = function (at) { return at ? root.KozData.formatStamp(at, lang, true) : "–"; };
-    const rank = function (get) { return { key: "rank", label: t("col.rank"), width: "12%", value: get, cell: function (r, v) { return v ? root.KozUI.badge(v) : "–"; } }; };
+    const rank = function (get) { return { key: "rank", label: t("col.rank"), value: get, cell: function (r, v) { return v ? root.KozUI.badge(v) : "–"; } }; };
     const since = root.KozData.formatStamp(list[list.length - 1].at, lang, true, true);
     const updated = [["", captures[0].capturedAt]];
     const both = plan ? [[t("captains.logDate"), captures[0].capturedAt], [t("captains.planDate"), plan.capturedAt]] : updated;
@@ -120,12 +120,12 @@
         only: only ? { label: only.label, test: function (p) { return only.names.includes(p.name); }, clear: function () { location.hash = "#/captains"; } } : null,
         filters: [{ key: "turn", label: t("captains.count"), options: [{ key: "", label: t("members.all") }, { key: "had", label: t("captains.had"), test: had }, { key: "none", label: t("captains.none"), test: function (p) { return !had(p); } }] }],
         cols: [
-          { key: "name", label: t("allies.name"), name: true, asc: true, width: plan ? "24%" : "28%", value: function (p) { return p.name.toLowerCase(); }, cell: function (p) { return p.name; } },
+          { key: "name", label: t("allies.name"), name: true, asc: true, value: function (p) { return p.name.toLowerCase(); }, cell: function (p) { return p.name; } },
           rank(function (p) { return p.rank; }),
-          { key: "count", label: t("captains.count"), width: "14%", sub: function () { return t("captains.since", { from: since }); }, value: function (p) { return p.count; } },
-          { key: "last", label: t("captains.last"), width: "18%", value: function (p) { return p.last; }, cell: function (p, v) { return when(v); } },
-          { key: "by", label: t("captains.by"), width: "16%", asc: true, value: function (p) { return p.by; } }
-        ].concat(plan ? [{ key: "next", label: t("captains.next"), width: "16%", asc: true, value: function (p) { return p.next; }, cell: function (p, v) { return day(v); } }] : [])
+          { key: "count", label: t("captains.count"), sub: function () { return t("captains.since", { from: since }); }, value: function (p) { return p.count; } },
+          { key: "last", label: t("captains.last"), value: function (p) { return p.last; }, cell: function (p, v) { return when(v); } },
+          { key: "by", label: t("captains.by"), asc: true, value: function (p) { return p.by; } }
+        ].concat(plan ? [{ key: "next", label: t("captains.next"), asc: true, value: function (p) { return p.next; }, cell: function (p, v) { return day(v); } }] : [])
       });
     }
     function dateTable() {
@@ -133,10 +133,10 @@
         rows: list, state: dates, search: "captain-q", nameOf: function (a) { return a.captain; }, updated: updated,
         tie: function (a, b) { return b.at.localeCompare(a.at); },
         cols: [
-          { key: "at", label: t("captains.date"), name: true, width: "28%", value: function (a) { return a.at; }, cell: function (a) { return when(a.at); } },
-          { key: "captain", label: t("captains.captain"), width: "30%", asc: true, value: function (a) { return a.captain.toLowerCase(); }, cell: function (a) { return a.captain; } },
+          { key: "at", label: t("captains.date"), name: true, value: function (a) { return a.at; }, cell: function (a) { return when(a.at); } },
+          { key: "captain", label: t("captains.captain"), asc: true, value: function (a) { return a.captain.toLowerCase(); }, cell: function (a) { return a.captain; } },
           rank(function (a) { return rankOf[a.captain]; }),
-          { key: "by", label: t("captains.by"), width: "30%", asc: true, value: function (a) { return a.by; } }
+          { key: "by", label: t("captains.by"), asc: true, value: function (a) { return a.by; } }
         ]
       });
     }
@@ -152,12 +152,12 @@
         updated: duel ? both.concat([[t("captains.duelDate"), duel.capturedAt]]) : both,
         tie: function (a, b) { return a.date.localeCompare(b.date); },
         cols: [
-          { key: "date", label: t("captains.date"), name: true, asc: true, width: "22%", value: function (p) { return p.date; }, cell: function (p) { return day(p.date); } },
-          { key: "captain", label: t("captains.captain"), width: "32%", asc: true, info: { label: t("captains.how"), body: rules() }, value: function (p) { return p.name ? p.name.toLowerCase() : null; },
+          { key: "date", label: t("captains.date"), name: true, asc: true, value: function (p) { return p.date; }, cell: function (p) { return day(p.date); } },
+          { key: "captain", label: t("captains.captain"), asc: true, info: { label: t("captains.how"), body: rules() }, value: function (p) { return p.name ? p.name.toLowerCase() : null; },
             cell: function (p) { return p.name ? make("span", {}, [p.name, p.leads ? make("small", {}, [" " + t("captains.leads")]) : null]) : t("captains.open"); } },
           rank(function (p) { return of(p).rank; }),
-          { key: "count", label: t("captains.count"), width: "16%", sub: function () { return t("captains.since", { from: since }); }, value: function (p) { return of(p).count; } },
-          { key: "last", label: t("captains.last"), width: "18%", value: function (p) { return of(p).last; }, cell: function (p, v) { return when(v); } }
+          { key: "count", label: t("captains.count"), sub: function () { return t("captains.since", { from: since }); }, value: function (p) { return of(p).count; } },
+          { key: "last", label: t("captains.last"), value: function (p) { return of(p).last; }, cell: function (p, v) { return when(v); } }
         ]
       });
     }
@@ -167,9 +167,9 @@
     if (!plan && show === "upcoming") show = "member";
     let table = null;
     let views = make("span");
-    title.append(views);
+    page.append(make("div", { class: "views" }, [views]));
     function draw(focus) {
-      const now = root.KozUI.tabs(t("captains.view"), Object.keys(VIEWS).filter(function (k) { return plan || k !== "upcoming"; }).map(function (k) {
+      const now = root.KozUI.switcher(t("captains.view"), Object.keys(VIEWS).filter(function (k) { return plan || k !== "upcoming"; }).map(function (k) {
         return { key: k, label: t(VIEWS[k][0]), on: show === k, click: function () { show = k; draw('[data-key="' + k + '"]'); } };
       }));
       views.replaceWith(now);

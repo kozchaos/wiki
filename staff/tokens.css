@@ -6,16 +6,19 @@
 
   /* Grounds */
   --bg: light-dark(#faf8f4, #151314); /* Page background, open lists and pop-up boxes. */
-  --panel: light-dark(#f1ede5, #221e20); /* Tables, cards and the sidebar. */
-  --stripe: light-dark(#f7f4ee, #2b2629); /* Every second table row. */
-  --head: light-dark(#e6dfd2, #3a3236); /* Table header, and the list item under the pointer. */
-  --tint: light-dark(#e9e0f7, #2c2140); /* A chosen filter, a pinned row, the row under the pointer, a rank badge. */
+  --panel: light-dark(#f1ede5, #221e20); /* Cards and the sidebar. */
+  --table: light-dark(#ffffff, #211b2c); /* Table rows. */
+  --stripe: light-dark(#f4effc, #2b2339); /* Every second table row. */
+  --head: light-dark(#dccff3, #42345c); /* Table header. */
+  --rule: light-dark(#d6cae9, #4c3f62); /* Lines inside and around a table. */
+  --soft: light-dark(#eee7fa, #2a2239); /* Callouts, and the menu item, tab or list item under the pointer. */
+  --tint: light-dark(#e4d9f7, #392a56); /* What is chosen: the menu item, tab or filter. Also a pinned row, the row under the pointer and a rank badge. */
   --control: light-dark(#ffffff, #332d30); /* Fill of table controls at rest. */
 
   /* Text and lines */
   --ink: light-dark(#2b2725, #cdc4b9); /* Body text on any ground. */
   --mute: light-dark(#68615a, #a39b92); /* Dates, notes, labels and missing values. */
-  --line: light-dark(#ddd5c7, #4a4245); /* Quiet dividers: rows, cards, the line under a title. */
+  --line: light-dark(#ddd5c7, #4a4245); /* Quiet dividers outside tables: cards, the sidebar. */
   --edge: light-dark(#8e8372, #82777b); /* Borders of controls, inputs and pop-up boxes. */
 
   /* Purple: the council's own color */
@@ -52,6 +55,7 @@
   /* Space */
   --space-4: 4px; /* Between a label and its field, and between tabs. */
   --space-8: 8px; /* Between controls, above and below a table cell, and between lines in a card. */
+  --space-10: 10px; /* Sides of a table cell. */
   --space-12: 12px; /* Inside a control, and under the line of controls. */
   --space-16: 16px; /* Sides of a table cell, inside pop-up boxes, and under a page title. */
   --space-24: 24px; /* Between cards, and at the sides of a card. */
@@ -64,7 +68,7 @@
   --height-menu: 44px; /* A sidebar item. */
   --width-side: 256px; /* The sidebar, the same in every area. */
   --width-page: 1200px; /* The widest the page content gets. */
-  --width-text: 640px; /* The widest a paragraph gets (about 75 characters). */
+  --width-text: 1080px; /* The widest a guide page gets: its tabs, text, callouts and images share one edge. */
 
   /* Corners */
   --radius-small: 6px; /* List items and highlighted values. */

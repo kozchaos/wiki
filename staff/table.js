@@ -29,7 +29,7 @@
     return filter.options.find(function (x) { return x.key === key; }) || filter.options[0];
   }
 
-  // o.cols: { key, label, value(row), cell(row, value), title(row, value), sub(rows), num, asc, name, width, info,
+  // o.cols: { key, label, value(row), cell(row, value), title(row, value), sub(rows), num, asc, name, info,
   //    mark (small text after the label), divide (a line at its left, where a new group starts) },
   //    info { label, body [elements] } puts an "i" beside the heading that opens a short explanation
   // o: rows, state { q, on { filter: option }, number, size, sort, dir }, nameOf(row), search,
@@ -112,77 +112,91 @@
             if (on) s.dir *= -1;
             else { s.sort = c.key; s.dir = c.asc ? 1 : -1; }
             draw('[data-sort="' + c.key + '"]');
-          } }, [make("span", {}, [c.label, make("i", { class: "arrow" + (on ? "" : " off"), "aria-hidden": "true" }, [on && s.dir > 0 ? "▲" : "▼"])]), c.mark ? make("small", {}, [c.mark]) : null, sub ? make("small", {}, [sub]) : null]),
+          } }, [make("span", {}, [c.label, c.mark ? make("small", {}, [" " + c.mark]) : null, make("i", { class: "arrow" + (on ? "" : " off"), "aria-hidden": "true" }, [on && s.dir > 0 ? "▲" : "▼"])]), sub ? make("small", {}, [sub]) : null]),
           infos[c.key] ? infos[c.key].button : null
         ]);
       }).concat(add ? [make("th", { class: "adder" }, [add])] : []));
-      const blank = function () { return add ? [make("td", { class: "adder" })] : []; };
-      const pinned = (o.pinned ? o.pinned() : []).map(function (cells) {
-        return make("tr", { class: "pinned" }, cells.map(function (v, i) { return make(i ? "td" : "th", { scope: i ? null : "row", class: cls(cols[i]) }, [v]); }).concat(blank()));
-      });
-      const rows = shown.map(function (r) {
-        return make("tr", {}, cols.map(function (c) {
-          const v = c.value(r);
-          const inner = c.cell ? c.cell(r, v) : v == null ? "–" : String(v);
-          return make(c.name ? "th" : "td", { scope: c.name ? "row" : null, class: ((cls(c) || "") + (v == null ? " none" : "")).trim() || null, title: c.title ? c.title(r, v) : null }, [inner]);
-        }).concat(blank()));
-      });
+      const pinned = pins(cols);
+      const rows = shown.map(function (r) { return line(r, cols); });
       body.replaceChildren.apply(body, pinned.concat(rows.length ? rows : [make("tr", {}, [make("td", { class: "none", colspan: cols.length + (add ? 1 : 0) }, [t("table.empty")])])]));
       fit(cols);
-      last = cols;
       if (focus && node.querySelector(focus)) node.querySelector(focus).focus();
     }
 
-    // Version C columns. Every column takes an equal share of the page (a few kinds of content take more, set by
-    // share on the column). A column never gets narrower than its heading on one line with room for the sort arrow,
-    // or 120 px: if a heading needs more than its share, that column takes what it needs and the others share the
-    // rest equally. When even that doesn't fit, the columns go back to equal widths (each as wide as the widest
-    // heading needs; wider columns keep their own minimum), the table grows wider than the page and scrolls sideways with the name pinned.
+    function blank() { return add ? [make("td", { class: "adder" })] : []; }
+    function pins(cols) {
+      return (o.pinned ? o.pinned() : []).map(function (cells) {
+        return make("tr", { class: "pinned" }, cells.map(function (v, i) { return make(i ? "td" : "th", { scope: i ? null : "row", class: cls(cols[i]) }, [v]); }).concat(blank()));
+      });
+    }
+    function line(r, cols) {
+      return make("tr", {}, cols.map(function (c) {
+        const v = c.value(r);
+        const inner = c.cell ? c.cell(r, v) : v == null ? "–" : String(v);
+        return make(c.name ? "th" : "td", { scope: c.name ? "row" : null, class: ((cls(c) || "") + (v == null ? " none" : "")).trim() || null, title: c.title ? c.title(r, v) : null }, [inner]);
+      }).concat(blank()));
+    }
+
+    // How wide each column has to be to keep its heading (with the sort arrow) and every value on one line. Read from
+    // a hidden copy holding every row, not only the ones shown, so searching, sorting or paging never moves a column.
+    let known = { key: "", need: [] };
+    function needs(cols) {
+      const key = cols.map(function (c) { return c.key; }).join() + "|" + getComputedStyle(wrap).fontSize;
+      if (known.key === key) return known.need;
+      const top = head.cloneNode(true);
+      const copy = make("div", { class: "tbl probe", "aria-hidden": "true" }, [make("table", {}, [make("thead", {}, [top]), make("tbody", {}, pins(cols).concat(o.rows.map(function (r) { return line(r, cols); })))])]);
+      node.append(copy);
+      const need = Array.from(top.children).map(function (th) { return Math.ceil(th.getBoundingClientRect().width); });
+      copy.remove();
+      known = { key: key, need: need };
+      return need;
+    }
+
+    // Column widths. Every column is as wide as the widest one needs, and the table is only as wide as its columns.
+    // When that is wider than the page, the widest columns keep what they need and the others stay equal, as wide as
+    // the room allows. If nothing fits, the table scrolls sideways with the name pinned, each column at the middle
+    // one's width unless it needs more. "+ Columns" takes only its own label, and only
+    // its "+" when the label would push the table past the page.
     let last = null;
     function fit(cols) {
+      last = cols;
+      if (!node.isConnected) return;
+      const need = needs(cols);
+      const room = node.parentNode.clientWidth - 2;
+      let own = add ? need[need.length - 1] : 0;
+      const list = need.slice(0, cols.length);
+      const down = list.slice().sort(function (a, b) { return b - a; });
+      const sum = function (floor) { return own + list.reduce(function (a, n) { return a + Math.max(n, floor); }, 0); };
+      const short = !!add && sum(down[down.length - 1]) > room;
+      if (short) own = 34;
+      let floor = down[0];
+      while (sum(floor) > room && floor > down[down.length - 1]) floor -= 1;
+      const scrolls = sum(floor) > room;
+      if (scrolls) floor = down[Math.floor(down.length / 2)];
+      const widths = list.map(function (n) { return Math.max(n, floor); }).concat(add ? own : []);
+      const total = widths.reduce(function (a, b) { return a + b; }, 0);
       const table = wrap.firstElementChild;
-      const ths = Array.prototype.slice.call(head.children);
-      const share = ths.map(function (th, i) {
-        const c = cols[i];
-        if (!c) return 1;
-        if (c.share) return c.share;
-        return c.name && cols.length > 8 ? 1.6 : 1;
-      });
-      const need = ths.map(function (th) {
-        const label = th.querySelector("button > span") || th.querySelector("button") || th;
-        const probe = label.cloneNode(true);
-        probe.className = "probe";
-        document.body.append(probe);
-        const w = Math.ceil(probe.getBoundingClientRect().width) + 32 + (th.querySelector(".info") ? 32 : 0);
-        probe.remove();
-        return Math.max(96, w);
-      });
-      share.forEach(function (x, i) { if (x > 1) need[i] = Math.max(need[i], Math.round(100 * x)); }); // wide content keeps its room
-      const room = wrap.parentNode.clientWidth;
-      const cap = cols.length <= 4 ? 170 : Infinity; // short tables don't stretch their columns past 170 px a share
-      let widths = share.map(function () { return 0; });
-      let fixed = share.map(function () { return false; });
-      for (let pass = 0; pass < share.length; pass++) {
-        const free = share.reduce(function (a, x, i) { return fixed[i] ? a : a + x; }, 0);
-        const left = room - widths.reduce(function (a, w, i) { return fixed[i] ? a + w : a; }, 0);
-        const unit = Math.min(cap, left / free);
-        let grew = false;
-        share.forEach(function (x, i) { if (!fixed[i]) { widths[i] = unit * x; if (widths[i] < need[i]) { widths[i] = need[i]; fixed[i] = true; grew = true; } } });
-        if (!grew) break;
-      }
-      let total = widths.reduce(function (a, b) { return a + b; }, 0);
-      wrap.classList.remove("scrolls");
-      if (total > room + 1) {
-        const unit = Math.max.apply(null, need.filter(function (n, i) { return share[i] === 1; }).concat(96));
-        widths = share.map(function (x, i) { return x === 1 ? unit : Math.max(need[i], unit); });
-        total = widths.reduce(function (a, b) { return a + b; }, 0);
-        wrap.classList.add("scrolls");
-      }
-      let group = table.querySelector("colgroup");
+      const group = table.querySelector("colgroup");
       if (group) group.remove();
-      table.prepend(make("colgroup", {}, widths.map(function (w) { return make("col", { style: "width:" + Math.round(w) + "px" }); })));
-      table.style.width = Math.round(total) + "px";
-      wrap.style.maxWidth = Math.round(total) + 2 + "px";
+      table.prepend(make("colgroup", {}, widths.map(function (w) { return make("col", { style: "width:" + w + "px" }); })));
+      table.style.width = total + "px";
+      wrap.classList.toggle("short", short);
+      wrap.classList.toggle("scrolls", scrolls);
+      wrap.style.maxWidth = total + 2 + "px";
+      // The controls and the date line up with the table's edges, unless the table is too narrow to hold them.
+      node.style.maxWidth = Math.max(total + 2, 620) + "px";
+      stick();
+    }
+
+    // A table that scrolls sideways can't use a sticky header, so its header follows the page by hand.
+    function stick() {
+      const top = head.parentNode;
+      const past = wrap.classList.contains("scrolls") ? Math.min(-wrap.getBoundingClientRect().top, wrap.offsetHeight - top.offsetHeight * 2) : 0;
+      Array.from(top.querySelectorAll("th")).forEach(function (th) { th.style.transform = past > 0 ? "translateY(" + Math.round(past) + "px)" : ""; });
+    }
+    function follow() {
+      if (node.isConnected) stick();
+      else root.removeEventListener("scroll", follow);
     }
 
     if (o.heading) bar.append(o.heading);
@@ -206,7 +220,22 @@
     const end = make("div", { class: "end" }, [o.aside || null, root.KozUI.updated(o.updated)]);
     bar.append(end);
     draw();
-    new ResizeObserver(function () { if (last && wrap.isConnected) fit(last); }).observe(node);
+    // Fits once the table is on the page, again when the page changes size, and again when the fonts arrive.
+    let page = null;
+    const sizes = new ResizeObserver(function () {
+      if (!node.isConnected) return;
+      if (page !== node.parentNode) { page = node.parentNode; sizes.observe(page); root.addEventListener("scroll", follow, { passive: true }); }
+      fit(last);
+    });
+    sizes.observe(node);
+    if (document.fonts) {
+      const lettered = function () {
+        if (!node.isConnected) return document.fonts.removeEventListener("loadingdone", lettered);
+        known.key = "";
+        fit(last);
+      };
+      document.fonts.addEventListener("loadingdone", lettered);
+    }
     node.redraw = draw;
     // Closes any open box, for a click anywhere else.
     node.close = function () {

@@ -45,7 +45,7 @@
   }
 
   function banner(right) {
-    return KozUI.banner({ logo: "../assets/koz-chaos-logo.png", right: right, pick: function (code) { KozI18n.setLang(code); render(); } });
+    return KozUI.banner({ logo: "../assets/koz-chaos-logo.png", wiki: "../", right: right, pick: function (code) { KozI18n.setLang(code); render(); } });
   }
 
   function readSession() {
@@ -99,7 +99,7 @@
   function shell() {
     const now = route();
     const section = SECTIONS.find(function (x) { return x.pages.includes(now.name); });
-    const nav = KozUI.menu(SECTIONS.map(function (x) { return { href: "#/" + x.pages[0], label: t(x.label), on: x === section }; }), "../");
+    const nav = KozUI.menu(SECTIONS.map(function (x) { return { href: "#/" + x.pages[0], label: t(x.label), on: x === section }; }));
     const main = PAGES[now.name].view(now.arg);
     // Every page opens with its section's tabs (one tab while a section has one page). The page title stays for
     // screen readers only: the sidebar and the chosen tab already say where you are.

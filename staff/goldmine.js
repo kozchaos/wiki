@@ -33,10 +33,10 @@
         rows: list, state: sort, nameOf: function (b) { return b.opponent.name; }, updated: [["", captures[0].capturedAt]],
         tie: function (a, b) { return b.at.localeCompare(a.at); },
         cols: [
-          { key: "at", label: t("mine.battle"), name: true, share: 1.52, value: function (b) { return b.at; }, cell: function (b) { return when(b.at); } },
+          { key: "at", label: t("mine.battle"), name: true, value: function (b) { return b.at; }, cell: function (b) { return when(b.at); } },
           { key: "group", label: t("mine.group"), asc: true, value: function (b) { return b.group; } },
-          { key: "opponent", label: t("mine.opponent"), asc: true, share: 3.25, value: function (b) { return b.opponent.tag; },
-            cell: function (b) { return make("span", {}, ["[" + b.opponent.tag + "] " + b.opponent.name, make("small", {}, [" " + t("mine.from", { kingdom: b.opponent.kingdom, group: b.opponent.group })])]); } },
+          { key: "opponent", label: t("mine.opponent"), asc: true, value: function (b) { return b.opponent.tag; },
+            cell: function (b) { return make("span", {}, ["[" + b.opponent.tag + "] " + b.opponent.name, make("small", { class: "under" }, [t("mine.from", { kingdom: b.opponent.kingdom, group: b.opponent.group })])]); } },
           { key: "win", label: t("mine.result"), value: function (b) { return b.win ? 1 : 0; }, cell: function (b) { return root.KozUI.result(b.win); } },
           { key: "gold", label: t("mine.ourGold"), num: true, value: function (b) { return b.gold; }, cell: gold(true) },
           { key: "theirGold", label: t("mine.theirGold"), num: true, value: function (b) { return b.opponent.gold; }, cell: gold(false) },
