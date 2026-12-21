@@ -1,0 +1,100 @@
+# The council
+
+A site for the R4s and R5, in `staff/`. It started as a copy of the council in `wagnermsc2014-ux/wiki` (commit 3ef6f87). That site is separate and keeps its own login.
+
+## Branch
+
+Council work goes on the `council` branch, cut from `dev`. It does not merge into `dev` until these are ready, because `dev` is what ships next:
+
+1. Member table
+2. Alliance Duel
+3. Ship Captain Rotation
+4. Updates to the existing pages (remove empty sections, take out infractions)
+
+The content rules in `CONTRIBUTING.md` (no names, rankings or member data) are for the wiki pages in `pages/`. They don't apply to `staff/`.
+
+## Passphrase
+
+One shared passphrase opens the council. It keeps casual visitors out and is not security: the repo is public, so anyone can read the data files.
+
+To set it:
+
+1. Open `tools/set-passphrase.html` in a browser. It works from the file, with nothing installed.
+2. Type the new passphrase twice and copy the result.
+3. Paste it over everything in `staff/gate.json` and commit that file.
+
+Only a salt and hash are saved. Changing it signs everyone out. Change it when an officer leaves.
+
+## Pages
+
+`staff/app.js` holds the passphrase screen, the menu and the list of pages. Each page has its own file: `dashboard.js`, `members.js`, `duel.js`, `goldmine.js`, `vanguard.js`, `captains.js`. They are built from `ui.js` (banner, menu, tabs, filters, badges, cards, dates) and `table.js`, the one table they all use. `data.js` loads the data files. Texts are in `i18n.js`, in English, Spanish and Portuguese. There is nothing to build or install.
+
+The menu shows sections, set in `SECTIONS` in `app.js`. Every page starts with its section's pages as tabs, so a new event adds a tab and the menu stays short.
+
+The banner copies the size and layout of the wiki's banner in `template.html`; change them together.
+
+The low activity counts on the dashboard link to lists such as `#/members/offline-2` and `#/duel/no-points-tue`. The rules are `LOW` in `members.js` and `noPoints` in `duel.js`.
+
+Infractions, member profiles and CSV imports were taken out for now. They stored data only in each officer's browser. The last version with them is commit `8c36723`.
+
+## Design
+
+- `staff/tokens.css` holds every color, text size, space, corner and shadow, each with a note on what it is for. `app.css` uses only those names. To change a value, change it there.
+- `docs/design/README.md` has the rules: the three levels of controls, layout, color, type, wording, and what was tried and dropped.
+- `docs/design/components/` has a guide and a live example for each component.
+- The tests fail if `app.css` sets its own color, text size or corner, if a value has no note, or if a page makes its own badge, card or tabs.
+
+The "KOZ Council" design system in Daniel's Claude account is built from these files, so Claude Design can use the same colors, type and components. The repo is the master. Don't edit the design system by hand. After a design change here is approved:
+
+1. Run `node tools/build-design-system.cjs <folder> /_blob/<id of the crest in the design system>`.
+2. Publish the files it writes to the design system. Its `project/design-system.json` is kept there, and only `lastChange` is updated.
+
+## Data files
+
+Each data set has a folder in `staff/data/`, with one file per capture and an `index.json` that lists them:
+
+```
+staff/data/members/index.json
+staff/data/members/2026-12-13.json
+```
+
+- A new capture is a new file. Never overwrite an old one: comparisons read the earlier files.
+- Every file needs `capturedAt`. Use a full time with its offset, such as `2026-12-15T22:01:00-07:00`. Use a plain date only when the time wasn't recorded.
+- The newest capture is shown, with its date on the page. Every table and card must show when its data was updated (`KozUI.updated`), in the same place on every page.
+- `null` means not captured. It is not the same as zero.
+- `lastLogin` keeps the game's own text (`Online`, `11m ago`, `5h ago`, `2d ago`). It is relative to `capturedAt`.
+
+The tests check all of this.
+
+### Alliance Duel
+
+`staff/data/duel/` has one file per capture, named `<Monday of the week>_<capture time>.json`.
+
+- The game resets at 5 PM Mountain Time (midnight UTC). A Duel day closes then, and the next one opens.
+- `days` marks Monday to Saturday as `final`, `open` or `none`. Only final days count toward averages, and toward tiers unless the reader says otherwise.
+- In a player's `days`, `null` means not in the alliance that day. `0` means in the alliance with no points.
+- `total` must equal the sum of the days. Read the weekly ranking last and use it to check every player.
+- Only the current week shows in the game.
+
+### Other sets
+
+- `rankings`: power, kills and weekly donations from the in-game Rankings page. The member table takes power from here and everything else from `members`, so each field has one source. Donations are a running total that resets Sundays at 5 PM MT; `donationsFinal` is true only when the week had closed.
+- `goldmine`: battle results. `at` is the server time the game shows, which is when the battle ends. All captures are merged, because the game may keep only the latest battles.
+- `goldmine-groups`: who was picked for each group before a battle.
+- `captains`: Cargo Ship captain appointments from the Alliance Log. All captures are merged.
+- `captain-schedule`: the leaders' planned captains, one `{ date, name }` per turn, dates in Mountain Time. It is a plan and not from the game. `capturedAt` is when that version of the schedule was saved. The newest file is shown; a changed schedule is a new file.
+- `vanguard`: one file per Vanguard Marshal run, named `<run date>_<capture time>.json`, with `run` as the Mountain Time date. Read it from the Alliance Rewards mail, which lists everyone ranked; the event's Rewards page stops at 20. The game rounds damage (2.76G is 2,760,000,000). `totalDamage` is the total the Rewards page shows, or `null` when it wasn't captured. `difficulty` and `startedAt` come from the Alliance Log. `mvpAttacks` is the first-place member's attack count, the only one shown.
+- A Duel week can have no opponent points (the week of Dec 7 came from a KOZ-only report). The page says so.
+
+### Calculated fields
+
+Keep anything worked out from the data, such as the activity tier, out of the data files. Work it out in the page, show the rule next to the result, and let the reader change it where that helps. The starting tier rule in `staff/duel.js` came from REAP and is not agreed for KOZ.
+
+## Run it
+
+```
+node tests/regression.cjs
+python3 -m http.server
+```
+
+Then open `http://localhost:8000/staff/`.
