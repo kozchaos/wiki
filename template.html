@@ -80,11 +80,11 @@ main h1{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(5
 .secbtn .cv svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2.2;transition:transform .15s}
 .secbtn[aria-expanded=true] .cv svg{transform:rotate(180deg)}
 .secbtn:hover{border-color:var(--primary);background:var(--tab-hover)}
-.ptabs{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:3px solid var(--accent)}
+.ptabs{display:flex;overflow-x:auto;scrollbar-width:none;border-bottom:3px solid var(--head)}
 .ptabs::-webkit-scrollbar{display:none}
-.ptabs a{flex:none;display:inline-flex;align-items:center;min-height:var(--height-touch);padding:0 12px;border-radius:var(--radius-control) var(--radius-control) 0 0;color:var(--mute);font:600 var(--text-body)/1.2 var(--font-text);text-decoration:none;white-space:nowrap}
+.ptabs a{flex:none;display:inline-flex;align-items:center;min-height:var(--height-touch);padding:0 12px;border-radius:var(--radius-control) var(--radius-control) 0 0;color:var(--mute);font:400 var(--text-body)/1.2 var(--font-text);text-decoration:none;white-space:nowrap}
 .ptabs a:hover{background:var(--soft);color:var(--accent)}
-.ptabs a.on{background:var(--tint);color:var(--accent)}
+.ptabs a.on{background:var(--tint);color:var(--accent);font-weight:700}
 .ptabs a:focus-visible{outline-offset:-3px}
 @media(min-width:861px){.ptabs{flex-wrap:wrap}.secwrap{margin:0}}
 /* content */

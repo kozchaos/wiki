@@ -2,17 +2,20 @@
 
 ## Unreleased
 
-- Council for R4s and the R5, copied from wagnermsc2014-ux/wiki. Not linked from the wiki.
+- One design for the wiki and the council: the same banner, sidebar, page tabs, colors and tables, from one set of design values.
+- Wiki: the sidebar menu has larger type and no icons, page tabs share one line, callouts are light purple, text is as wide as the images, and tables are only as wide as their content.
+- Wiki: "R4/5 Sign In" on the language line opens the council, and "Wiki" there leads back.
+- Council for R4s and the R5, copied from wagnermsc2014-ux/wiki.
 - Council: one shared passphrase replaces the officer logins.
 - Council: new member table with search, rank filter and sorting, including kills and weekly donations. Tables show when their data was last updated.
 - Council: Alliance Duel page with both alliances, points by day, and an activity tier whose rule can be changed on the page.
 - Council: past Duel weeks can be picked on the Duel page, starting with the week of Dec 7.
-- Council: Gold Mine page with battle results and who was picked, and Captain's Log page from the Alliance Log, by member (with everyone who hasn't had a turn) or by date.
+- Council: Gold Mine page with battle results and who was picked, and Captain's Log page from the Alliance Log.
 - Council: the dashboard now shows the newest captures. The old roster numbers no longer show.
 - Council: new look. The wiki's banner layout, tables in panels that read better in dark mode, one line of controls above each table, and sorting on all of them.
 - Council: the dashboard shows low activity (no Duel points, days offline, no donations) and the top 10. The Duel tier is off by default, under + Columns in the table header.
-- Council: the main menu, page tabs and table controls each have their own look. Filters are dropdowns, and every page starts at the same height. Pages use more of a wide screen, and the sorted column is marked in purple.
-- Council: Captain's Log shows the leaders' schedule, as an Upcoming view and a Next turn column. Upcoming has every day of this week and next, who leads the Duel for the weekend turns, and an info icon with how each day's captain is chosen.
+- Council: the main menu, page tabs and table controls each have their own look. Filters are dropdowns, and every page starts at the same height. The sorted column is marked in purple.
+- Council: Captain's Log opens on the schedule, one row per day, with upcoming days first and past days under All. It shows who leads the Duel for the weekend turns, and an info icon explains how each day's captain is chosen. By member counts turns, with everyone who hasn't had one.
 - Council: dates show as a date and time only, without "today" or "days ago", and Last login says as of when.
 - Council: a Captains section on the dashboard with the next seven days and a Captain turns card, with who is eligible, who has had no turn and who isn't on the schedule.
 - Council: design values in one file, shared pieces in one file, and written design rules with examples. Dates, control borders and the focus ring are easier to see in light mode.

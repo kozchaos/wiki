@@ -29,7 +29,7 @@ Only a salt and hash are saved. Changing it signs everyone out. Change it when a
 
 `staff/app.js` holds the passphrase screen, the menu and the list of pages. Each page has its own file: `dashboard.js`, `members.js`, `duel.js`, `goldmine.js`, `vanguard.js`, `captains.js`. They are built from `ui.js` (banner, menu, tabs, filters, badges, cards, dates) and `table.js`, the one table they all use. `data.js` loads the data files. Texts are in `i18n.js`, in English, Spanish and Portuguese. There is nothing to build or install.
 
-The menu shows sections, set in `SECTIONS` in `app.js`. A section with more than one page shows them as tabs beside its title, so a new event adds a tab and the menu stays short.
+The menu shows sections, set in `SECTIONS` in `app.js`. Every page starts with its section's pages as tabs, so a new event adds a tab and the menu stays short.
 
 The banner copies the size and layout of the wiki's banner in `template.html`; change them together.
 
