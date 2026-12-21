@@ -137,10 +137,7 @@
       return [make("dl", {}, RULES.map(function (r) { return make("div", {}, [make("dt", {}, [t(r[0])]), make("dd", {}, [t(r[1])])]); })), make("p", {}, [t("captains.howFrom")])];
     }
     function dayTable() {
-      const now = new Date();
-      const rows = timeline(plan, list, duel, rankOf, now);
-      const from = addDays(monday(root.KozData.mountainDay(now)), -7);
-      const to = addDays(from, 20);
+      const rows = timeline(plan, list, duel, rankOf, new Date());
       const time = function (at) { return new Date(at).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" }); };
       return root.KozTable.create({
         rows: rows, state: days, search: "captain-q", nameOf: function (p) { return p.name || ""; },
@@ -148,18 +145,16 @@
         updated: duel && rows.some(function (p) { return p.duel; }) ? both.concat([[t("captains.duelDate"), duel.capturedAt]]) : both,
         tie: function (a, b) { return a.date.localeCompare(b.date) || String(a.at).localeCompare(String(b.at)); },
         filters: [{ key: "days", label: t("captains.show"), options: [
-          { key: "", label: t("captains.near"), test: function (p) { return p.date >= from && p.date <= to; } },
-          { key: "past", label: t("captains.past"), test: function (p) { return !!p.past; } },
-          { key: "ahead", label: t("captains.upcoming"), test: function (p) { return !p.past; } },
+          { key: "", label: t("captains.upcoming"), test: function (p) { return !p.past; } },
           { key: "all", label: t("members.all") }
         ] }],
-        split: function (p) { return !!p.past; }, notes: plan ? [t("captains.planNote")] : null,
         cols: [
           { key: "date", label: t("captains.date"), name: true, asc: true, value: function (p) { return p.date; }, cell: function (p) { return day(p.date); } },
           { key: "captain", label: t("captains.captain"), asc: true, info: { label: t("captains.how"), body: rules() }, value: function (p) { return p.name ? p.name.toLowerCase() : null; },
             cell: function (p) { return p.name ? make("span", {}, [p.name, p.leads ? make("small", { class: "under" }, [t("captains.leads")]) : null]) : t(p.past ? "captains.unread" : "captains.open"); } },
           rank(function (p) { return rankOf[p.name]; }),
-          { key: "by", label: t("captains.by"), asc: true, value: function (p) { return p.by; }, cell: function (p, v) { return v ? make("span", {}, [v, make("small", {}, [" " + time(p.at)])]) : "–"; } }
+          // Nobody has been appointed yet on a day still to come.
+          { key: "by", label: t("captains.by"), asc: true, only: function (s) { return !!(s.on && s.on.days); }, value: function (p) { return p.by; }, cell: function (p, v) { return v ? make("span", {}, [v, make("small", {}, [" " + time(p.at)])]) : "–"; } }
         ]
       });
     }

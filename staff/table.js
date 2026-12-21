@@ -30,14 +30,14 @@
   }
 
   // o.cols: { key, label, value(row), cell(row, value), title(row, value), sub(rows), num, asc, name, info,
-  //    mark (small text after the label), divide (a line at its left, where a new group starts) },
+  //    mark (small text after the label), divide (a line at its left, where a new group starts),
+  //    only(state) (leaves the column out while it has nothing to show) },
   //    info { label, body [elements] } puts an "i" beside the heading that opens a short explanation
   // o: rows, state { q, on { filter: option }, number, size, sort, dir }, nameOf(row), search,
   //    groups [{ label, span }] (titles over groups of columns), number { id, label, value(row) } (a box that keeps one exact number),
   //    sizes [10, 25] (how many rows to open with, and the other choices; everyone is always one), notes [text] (under the table, for marks used in it),
   //    filters [{ key, label, options [{ key, label, test }] }], the first option being everyone; only { label, test, clear },
-  //    updated [[label, capturedAt]], tools (before the filters), aside (a quiet control beside the date), columns { panel, open, toggled(open) } (a "+ Columns" button at the right end of the header), heading (a title on the same line), pinned() rows of cells shown first, tie(a, b),
-  //    split(row) (while sorted by the first column, a line shows where this value changes)
+  //    updated [[label, capturedAt]], tools (before the filters), aside (a quiet control beside the date), columns { panel, open, toggled(open) } (a "+ Columns" button at the right end of the header), heading (a title on the same line), pinned() rows of cells shown first, tie(a, b)
   function create(o) {
     const t = root.KozI18n.t;
     const make = root.KozUI.make;
@@ -93,7 +93,7 @@
     }
 
     function draw(focus) {
-      const cols = o.cols;
+      const cols = o.cols.filter(function (c) { return !c.only || c.only(s); });
       if (!cols.some(function (c) { return c.key === s.sort; })) { s.sort = cols[0].key; s.dir = cols[0].asc ? 1 : -1; }
       const found = pick(o.rows, o);
       const shown = o.sizes && s.size !== "all" ? found.slice(0, Number(s.size || o.sizes[0])) : found;
@@ -118,11 +118,7 @@
         ]);
       }).concat(add ? [make("th", { class: "adder" }, [add])] : []));
       const pinned = pins(cols);
-      const rows = shown.map(function (r, i) {
-        const tr = line(r, cols);
-        if (o.split && s.sort === cols[0].key && i && o.split(r) !== o.split(shown[i - 1])) tr.classList.add("split");
-        return tr;
-      });
+      const rows = shown.map(function (r) { return line(r, cols); });
       body.replaceChildren.apply(body, pinned.concat(rows.length ? rows : [make("tr", {}, [make("td", { class: "none", colspan: cols.length + (add ? 1 : 0) }, [t("table.empty")])])]));
       fit(cols);
       if (focus && node.querySelector(focus)) node.querySelector(focus).focus();
