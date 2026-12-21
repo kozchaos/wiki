@@ -1,7 +1,7 @@
 {
   "week": "2026-12-14",
   "capturedAt": "2026-12-16T20:05:00-07:00",
-  "source": "Wednesday's final points from the in-game Alliance Duel daily rankings, read through iPhone Mirroring at 20:04 to 20:05, 195 players. Monday and Tuesday are from the Dec 15 capture. Thursday had opened but was not read. Mulldog and SBRAD were no longer listed, so their Wednesday is empty.",
+  "source": "Wednesday's final points from the in-game Alliance Duel daily rankings, read through iPhone Mirroring at 20:04 to 20:05, 195 players. Monday and Tuesday are from the Dec 15 capture. Thursday had opened but was not read. Mulldog and SBRAD were no longer listed, so their Wednesday is empty. Oh Hi was listed as Stipid Udiot, his name at the time.",
   "days": [
     "final",
     "final",
@@ -41,7 +41,7 @@
     {"name": "Mtn Ekul", "alliance": "KOZ", "days": [8817588, 7532190, 9018093, null, null, null], "total": 25367871},
     {"name": "Strkr", "alliance": "KOZ", "days": [10564348, 6743761, 6964127, null, null, null], "total": 24272236},
     {"name": "Sens3azy", "alliance": "DSi", "days": [8704376, 7893885, 7277420, null, null, null], "total": 23875681},
-    {"name": "Stipid Udiot", "alliance": "KOZ", "days": [9828204, 6341360, 6717726, null, null, null], "total": 22887290},
+    {"name": "Oh Hi", "alliance": "KOZ", "days": [9828204, 6341360, 6717726, null, null, null], "total": 22887290},
     {"name": "leon1217", "alliance": "KOZ", "days": [8340539, 5550170, 8529731, null, null, null], "total": 22420440},
     {"name": "xaxabel", "alliance": "KOZ", "days": [7488775, 6158666, 8229242, null, null, null], "total": 21876683},
     {"name": "Dim222", "alliance": "DSi", "days": [8812173, 6489650, 6056733, null, null, null], "total": 21358556},

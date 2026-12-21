@@ -1,6 +1,6 @@
 {
   "capturedAt": "2026-12-13",
-  "source": "Roster in wagnermsc2014-ux/wiki, staff/auth.js. Time of day and last logins were not recorded.",
+  "source": "Roster in wagnermsc2014-ux/wiki, staff/auth.js. Time of day and last logins were not recorded. Oh Hi was listed as Stipid Udiot, his name at the time.",
   "members": [
     {"name":"ThreeTrees","rank":"R5","power":65100000,"castle":26,"lastLogin":null,"kills":526400,"hearts":1797},
     {"name":"Night Lord","rank":"R4","power":29900000,"castle":23,"lastLogin":null,"kills":522800,"hearts":1133},
@@ -44,7 +44,7 @@
     {"name":"NewG","rank":"R2","power":21000000,"castle":21,"lastLogin":null,"kills":null,"hearts":null},
     {"name":"Executor 01","rank":"R2","power":21100000,"castle":16,"lastLogin":null,"kills":null,"hearts":null},
     {"name":"Gabriel Paulo","rank":"R3","power":29300000,"castle":20,"lastLogin":null,"kills":null,"hearts":null},
-    {"name":"Stipid Udiot","rank":"R2","power":27500000,"castle":22,"lastLogin":null,"kills":null,"hearts":null},
+    {"name":"Oh Hi","rank":"R2","power":27500000,"castle":22,"lastLogin":null,"kills":null,"hearts":null},
     {"name":"Jerry love","rank":"R2","power":19100000,"castle":21,"lastLogin":null,"kills":null,"hearts":null},
     {"name":"The Big Dill","rank":"R2","power":12200000,"castle":17,"lastLogin":null,"kills":null,"hearts":null},
     {"name":"Mtkillll","rank":"R2","power":19000000,"castle":21,"lastLogin":null,"kills":null,"hearts":null},
