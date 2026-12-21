@@ -1,0 +1,30 @@
+<!-- @dsCard group="Tables and values" height=420 -->
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><style>body { padding: 16px; }</style></head>
+<body>
+<script>
+const { ui, table } = KozCouncil;
+const people = [["Ashgrove", "R5", 79.7e6, 26, 1], ["Bram Holt", "R4", 68.2e6, 27, 3], ["Calloway", "R4", 58e6, 24, 0], ["Dunmere", "R3", 54.7e6, 23, 26], ["Ember Vale", "R3", 41.3e6, 22, 5], ["Fenwick", "R2", 33.9e6, 21, 51]]
+  .map(([name, rank, power, castle, hours]) => ({ name, rank, power, castle, hours }));
+const short = n => (n / 1e6).toFixed(1) + "M";
+const ago = h => h >= 24 ? Math.floor(h / 24) + "d ago" : h ? h + "h ago" : "Online";
+const cols = [
+  { key: "name", label: "Name", name: true, asc: true, value: m => m.name },
+  { key: "rank", label: "Rank", value: m => m.rank, cell: m => ui.badge(m.rank) },
+  { key: "power", label: "Power", num: true, value: m => m.power, cell: m => short(m.power), sub: r => short(r.reduce((s, m) => s + m.power, 0)) + " total" },
+  { key: "castle", label: "Castle", num: true, value: m => m.castle },
+  { key: "login", label: "Last login", num: true, asc: true, value: m => m.hours, cell: m => ui.make("span", { class: m.hours >= 24 ? "away" : null }, [ago(m.hours)]) }
+];
+const captured = new Date(Date.now() - 864e5).toISOString().slice(0, 19) + "Z";
+
+const panel = ui.make("div", { class: "pop", hidden: "" }, [
+  ui.make("label", { class: "check" }, [ui.make("input", { type: "checkbox", checked: "" }), "Activity tier"]),
+  ui.make("p", {}, ["Points needed each day, in millions."]),
+  ui.make("label", {}, ["Top", ui.make("input", { type: "number", value: "2" })]),
+  ui.make("button", { type: "button", class: "ghost" }, ["Back to the standard rule"])
+]);
+document.body.append(table.create({ rows: people, cols: cols.slice(0, 4), state: { sort: "power", dir: -1 }, nameOf: m => m.name, updated: [["", captured]], columns: { panel, open: true, toggled() {} } }));
+</script>
+</body>
+</html>

@@ -1,0 +1,190 @@
+// The council's frame: passphrase, banner, menu and which page shows. Each page has its own file.
+(function () {
+  const make = KozUI.make;
+  const SESSION = "koz-council-session";
+  const ui = { route: "", notice: null };
+  // The session remembers which passphrase opened it, so changing it signs everyone out.
+  let gate = null;
+  let signedIn = false;
+
+  // The newest captures from staff/data, loaded once at the start.
+  const shared = { members: null, rankings: null, duel: null, duelNow: null, duelWeeks: [], goldmine: [], vanguard: [], groups: null, captains: [], plan: null };
+
+  const PAGES = {
+    dashboard: { label: "dash.title", view: function () { return KozDashboard.view(Object.assign({}, shared, { duel: shared.duelNow })); } },
+    members: { label: "members.title", view: function (arg) { return KozMembers.view(shared.members, shared.rankings, arg); } },
+    duel: { label: "duel.title", view: function (arg) { return KozDuel.view(shared.duel, shared.duelWeeks, openWeek, arg); } },
+    "gold-mine": { label: "mine.title", view: function () { return KozGoldMine.view(shared.goldmine, shared.groups); } },
+    vanguard: { label: "vanguard.title", view: function () { return KozVanguard.view(shared.vanguard, shared.members); } },
+    captains: { label: "captains.title", view: function (arg) { return KozCaptains.view(shared.captains, shared.members, shared.plan, shared.duelNow, arg); } }
+  };
+  // The menu. A section with more than one page shows them as tabs beside the title, so a
+  // new event adds a tab and not a menu item.
+  const SECTIONS = [
+    { label: "dash.title", pages: ["dashboard"] },
+    { label: "members.title", pages: ["members"] },
+    { label: "nav.events", pages: ["duel", "gold-mine", "vanguard"] },
+    { label: "captains.title", pages: ["captains"] }
+  ];
+
+  function t(key, vars) { return KozI18n.t(key, vars); }
+
+  // "#/members/offline-2" is the members page showing one list.
+  function route() {
+    const parts = location.hash.replace(/^#\/?/, "").split("/");
+    return PAGES[parts[0]] ? { name: parts[0], arg: parts[1] || "" } : { name: "dashboard", arg: "" };
+  }
+
+  function field(label, control) {
+    return make("label", { class: "field" }, [make("span", {}, [label]), control]);
+  }
+
+  function notice() {
+    if (!ui.notice) return null;
+    return make("div", { class: "alert " + (ui.notice.type === "err" ? "err" : "ok"), role: ui.notice.type === "err" ? "alert" : "status" }, [ui.notice.text]);
+  }
+
+  function banner(right) {
+    return KozUI.banner({ logo: "../assets/koz-chaos-logo.png", wiki: "../", right: right, pick: function (code) { KozI18n.setLang(code); render(); } });
+  }
+
+  function readSession() {
+    try {
+      return !!gate && sessionStorage.getItem(SESSION) === gate.hash;
+    } catch (e) { return false; }
+  }
+
+  function openSession() {
+    signedIn = true;
+    try { sessionStorage.setItem(SESSION, gate.hash); } catch (e) { /* private mode: signed in until reload */ }
+  }
+
+  function logout() {
+    signedIn = false;
+    try { sessionStorage.removeItem(SESSION); } catch (e) { /* private mode */ }
+    ui.notice = null;
+    render();
+  }
+
+  function viewLogin() {
+    return make("div", { class: "gate" }, [
+      banner(),
+      make("main", {}, [
+        make("form", { class: "card", autocomplete: "off", onsubmit: onLogin }, [
+          notice(),
+          make("h1", {}, [t("login.title")]),
+          make("p", { class: "lead" }, [t(gate ? "login.lead" : "login.noGate")]),
+          field(t("login.passphrase"), make("input", { id: "council-passphrase", name: "council-passphrase", type: "password", autocomplete: "current-password", required: "" })),
+          make("button", { class: "primary", type: "submit" }, [t("login.submit")]),
+          make("a", { href: "../" }, [t("nav.back")])
+        ])
+      ])
+    ]);
+  }
+
+  async function onLogin(e) {
+    e.preventDefault();
+    const value = String(new FormData(e.target).get("council-passphrase") || "");
+    e.target.querySelector("button").disabled = true;
+    if (!(await KozAuth.passphraseMatches(gate, value))) {
+      ui.notice = { type: "err", text: t("login.bad") };
+      render();
+      return;
+    }
+    openSession();
+    ui.notice = null;
+    render();
+  }
+
+  function shell() {
+    const now = route();
+    const section = SECTIONS.find(function (x) { return x.pages.includes(now.name); });
+    const nav = KozUI.menu(SECTIONS.map(function (x) { return { href: "#/" + x.pages[0], label: t(x.label), on: x === section }; }));
+    const main = PAGES[now.name].view(now.arg);
+    // Every page opens with its section's tabs (one tab while a section has one page). The page title stays for
+    // screen readers only: the sidebar and the chosen tab already say where you are.
+    const title = main.querySelector(".title");
+    if (title) {
+      title.firstElementChild.textContent = t(section.label);
+      title.firstElementChild.classList.add("sr");
+      title.prepend(KozUI.tabs(t(section.label), section.pages.map(function (name) { return { label: t(PAGES[name].label), href: "#/" + name, on: name === now.name }; })));
+    }
+    const toggle = make("button", { type: "button", class: "secbtn", "aria-expanded": "false", "aria-controls": "side", onclick: function () {
+      const open = this.getAttribute("aria-expanded") !== "true";
+      this.setAttribute("aria-expanded", String(open));
+      nav.classList.toggle("open", open);
+    } }, [t(section.label), make("span", { class: "cv" }, [t("nav.sections") + " ▾"])]);
+    const frag = document.createDocumentFragment();
+    frag.append(banner(make("button", { type: "button", class: "out", onclick: logout }, [t("nav.signOut")])),
+      make("div", { class: "shell" }, [toggle, nav, make("main", { class: "page" }, [notice(), main])]));
+    return frag;
+  }
+
+  function render() {
+    if (ui.route !== location.hash) {
+      if (ui.route) ui.notice = null;
+      ui.route = location.hash;
+    }
+    document.documentElement.lang = KozI18n.lang();
+    const focusId = document.activeElement && document.activeElement.id;
+    let node;
+    try {
+      node = signedIn ? shell() : viewLogin();
+    } catch (err) {
+      console.error(err);
+      node = KozUI.missing(t("screen.fail"));
+    }
+    document.getElementById("app").replaceChildren(node);
+    const next = focusId && document.getElementById(focusId);
+    if (next) next.focus();
+  }
+
+  async function openWeek(week) {
+    const entry = shared.duelWeeks.find(function (w) { return w.week === week; });
+    const capture = entry && await fetchJson("data/duel/" + entry.file);
+    if (!capture) { ui.notice = { type: "err", text: t("duel.missing") }; }
+    else { ui.notice = null; shared.duel = capture; }
+    render();
+  }
+
+  async function fetchJson(url) {
+    try {
+      const res = await fetch(url, { cache: "no-store" });
+      return res.ok ? await res.json() : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  async function start() {
+    const loaded = await Promise.all([fetchJson("gate.json"), KozData.latest("members", fetchJson), KozData.latest("rankings", fetchJson), fetchJson("data/duel/index.json"),
+      KozData.all("goldmine", fetchJson), KozData.latest("goldmine-groups", fetchJson), KozData.all("captains", fetchJson), KozData.latest("captain-schedule", fetchJson), KozData.all("vanguard", fetchJson)]);
+    gate = loaded[0];
+    shared.members = loaded[1];
+    shared.rankings = loaded[2];
+    // One entry per week: the newest capture of it.
+    KozData.newestFirst(loaded[3] && loaded[3].captures).forEach(function (c) {
+      if (!shared.duelWeeks.some(function (w) { return w.week === c.week; })) shared.duelWeeks.push(c);
+    });
+    shared.duelWeeks.sort(function (a, b) { return b.week.localeCompare(a.week); });
+    if (shared.duelWeeks.length) shared.duel = shared.duelNow = await fetchJson("data/duel/" + shared.duelWeeks[0].file);
+    shared.goldmine = loaded[4];
+    shared.groups = loaded[5];
+    shared.captains = loaded[6];
+    shared.plan = loaded[7];
+    shared.vanguard = loaded[8];
+    signedIn = readSession();
+    render();
+  }
+
+  // An open list or box closes when you click anywhere else.
+  document.addEventListener("pointerdown", function (e) {
+    document.querySelectorAll(".dd").forEach(function (d) { if (!d.contains(e.target)) d.close(); });
+    document.querySelectorAll(".block").forEach(function (b) {
+      if (!e.target.closest(".pop, .add, .info")) b.close();
+    });
+  });
+  // Another page starts at its top, not where the last one was scrolled to.
+  window.addEventListener("hashchange", function () { render(); window.scrollTo(0, 0); });
+  start();
+})();
