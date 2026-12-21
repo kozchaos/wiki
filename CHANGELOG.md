@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v3.0.0 (2026-12-21)
+
 - One design for the wiki and the council: the same banner, sidebar, page tabs, colors and tables, from one set of design values.
 - Wiki: the sidebar menu has larger type and no icons, page tabs share one line, callouts are light purple, text is as wide as the images, and tables are only as wide as their content.
 - Wiki: "R4/5 Sign In" on the language line opens the council, and "Wiki" there leads back.
