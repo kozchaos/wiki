@@ -1,14 +1,13 @@
-// Ship Captains. By member and By date come from the in-game Alliance Log: who has been captain. Upcoming and
-// Next turn come from the leaders' own schedule, shown as it is. The days it leaves out are added, with the Duel leaders on weekends.
+// Ship Captains. Schedule has one row per day: past days from the in-game Alliance Log, days to come from the leaders'
+// own schedule, shown as it is. The days it leaves out are added, with the Duel leaders on weekends. By member counts turns.
 (function (root, factory) {
   const api = factory(root);
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.KozCaptains = api;
 })(typeof self !== "undefined" ? self : this, function (root) {
   const members = { q: "", on: {}, sort: "last", dir: -1 };
-  const dates = { q: "", sort: "at", dir: -1 };
-  const plans = { q: "", sort: "date", dir: 1 };
-  let show = "member";
+  const days = { q: "", on: {}, sort: "date", dir: 1 };
+  let show = "schedule";
 
   // The log may drop old entries, so every capture is read and repeats are dropped.
   function history(captures) {
@@ -63,7 +62,7 @@
     const ranks = { 6: ["R3"], 0: ["R4", "R5"] }[weekday(date)];
     if (!ranks || !duel || duel.week !== monday(date)) return null;
     const best = duel.players.filter(function (p) { return p.alliance === "KOZ" && p.total > 0 && ranks.includes(rankOf[p.name]); }).sort(function (a, b) { return b.total - a.total; })[0];
-    return best ? { name: best.name, leads: duel.days.some(function (d) { return d !== "final"; }) } : null;
+    return best ? { name: best.name, duel: true, leads: duel.days.some(function (d) { return d !== "final"; }) } : null;
   }
 
   // The planned turns, plus every other day of this week and next.
@@ -78,7 +77,15 @@
     return rows.sort(function (a, b) { return a.date.localeCompare(b.date); });
   }
 
-  // low: a list the dashboard links to, as #/captains/no-turn or #/captains/not-scheduled. "upcoming" opens that view.
+  // Every day in one list: the log's, then the days since it was last read, then the days to come.
+  function timeline(plan, list, duel, rankOf, now) {
+    const today = root.KozData.mountainDay(now);
+    const past = list.map(function (a) { return { date: root.KozData.mountainDay(new Date(a.at)), name: a.captain, by: a.by, at: a.at, past: true }; });
+    if (past.length) for (let date = addDays(past[0].date, 1); date < today; date = addDays(date, 1)) past.push({ date: date, name: null, past: true });
+    return past.concat(calendar(plan, list, duel, rankOf, now)).sort(function (a, b) { return a.date.localeCompare(b.date); });
+  }
+
+  // low: a list the dashboard links to, as #/captains/no-turn or #/captains/not-scheduled. "schedule" and "members" open that view.
   function view(captures, capture, plan, duel, low) {
     const t = root.KozI18n.t;
     const lang = root.KozI18n.lang();
@@ -102,7 +109,6 @@
       person[p.name] = p;
     });
     const day = function (date) { return date ? root.KozData.formatDay(date, lang) : "–"; };
-    const when = function (at) { return at ? root.KozData.formatStamp(at, lang, true) : "–"; };
     const rank = function (get) { return { key: "rank", label: t("col.rank"), value: get, cell: function (r, v) { return v ? root.KozUI.badge(v) : "–"; } }; };
     const since = root.KozData.formatStamp(list[list.length - 1].at, lang, true, true);
     const updated = [["", captures[0].capturedAt]];
@@ -111,7 +117,7 @@
 
     const lists = gaps(list, capture, plan);
     const only = { "no-turn": { label: t("captains.noTurn", { from: since }), names: lists.noTurn }, "not-scheduled": { label: t("captains.unscheduled"), names: lists.unscheduled } }[low];
-    if (only) { show = "member"; members.q = ""; members.on = {}; }
+    if (only) { show = "members"; members.q = ""; members.on = {}; }
 
     function memberTable() {
       return root.KozTable.create({
@@ -123,53 +129,48 @@
           { key: "name", label: t("allies.name"), name: true, asc: true, value: function (p) { return p.name.toLowerCase(); }, cell: function (p) { return p.name; } },
           rank(function (p) { return p.rank; }),
           { key: "count", label: t("captains.count"), sub: function () { return t("captains.since", { from: since }); }, value: function (p) { return p.count; } },
-          { key: "last", label: t("captains.last"), value: function (p) { return p.last; }, cell: function (p, v) { return when(v); } },
-          { key: "by", label: t("captains.by"), asc: true, value: function (p) { return p.by; } }
+          { key: "last", label: t("captains.last"), value: function (p) { return p.last; }, cell: function (p, v) { return v ? day(root.KozData.mountainDay(new Date(v))) : "–"; } }
         ].concat(plan ? [{ key: "next", label: t("captains.next"), asc: true, value: function (p) { return p.next; }, cell: function (p, v) { return day(v); } }] : [])
       });
     }
-    function dateTable() {
-      return root.KozTable.create({
-        rows: list, state: dates, search: "captain-q", nameOf: function (a) { return a.captain; }, updated: updated,
-        tie: function (a, b) { return b.at.localeCompare(a.at); },
-        cols: [
-          { key: "at", label: t("captains.date"), name: true, value: function (a) { return a.at; }, cell: function (a) { return when(a.at); } },
-          { key: "captain", label: t("captains.captain"), asc: true, value: function (a) { return a.captain.toLowerCase(); }, cell: function (a) { return a.captain; } },
-          rank(function (a) { return rankOf[a.captain]; }),
-          { key: "by", label: t("captains.by"), asc: true, value: function (a) { return a.by; } }
-        ]
-      });
-    }
-
     function rules() {
       return [make("dl", {}, RULES.map(function (r) { return make("div", {}, [make("dt", {}, [t(r[0])]), make("dd", {}, [t(r[1])])]); })), make("p", {}, [t("captains.howFrom")])];
     }
-    function planTable() {
-      const of = function (p) { return person[p.name] || { rank: null, count: null, last: null }; };
+    function dayTable() {
+      const now = new Date();
+      const rows = timeline(plan, list, duel, rankOf, now);
+      const from = addDays(monday(root.KozData.mountainDay(now)), -7);
+      const to = addDays(from, 20);
+      const time = function (at) { return new Date(at).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" }); };
       return root.KozTable.create({
-        heading: make("h2", {}, [t("captains.plan"), make("small", {}, [t("captains.planNote")])]),
-        rows: calendar(plan, list, duel, rankOf, new Date()), state: plans, search: "captain-q", nameOf: function (p) { return p.name || ""; },
-        updated: duel ? both.concat([[t("captains.duelDate"), duel.capturedAt]]) : both,
-        tie: function (a, b) { return a.date.localeCompare(b.date); },
+        rows: rows, state: days, search: "captain-q", nameOf: function (p) { return p.name || ""; },
+        // The Duel only counts while it names a weekend's captain.
+        updated: duel && rows.some(function (p) { return p.duel; }) ? both.concat([[t("captains.duelDate"), duel.capturedAt]]) : both,
+        tie: function (a, b) { return a.date.localeCompare(b.date) || String(a.at).localeCompare(String(b.at)); },
+        filters: [{ key: "days", label: t("captains.show"), options: [
+          { key: "", label: t("captains.near"), test: function (p) { return p.date >= from && p.date <= to; } },
+          { key: "past", label: t("captains.past"), test: function (p) { return !!p.past; } },
+          { key: "ahead", label: t("captains.upcoming"), test: function (p) { return !p.past; } },
+          { key: "all", label: t("members.all") }
+        ] }],
+        split: function (p) { return !!p.past; }, notes: plan ? [t("captains.planNote")] : null,
         cols: [
           { key: "date", label: t("captains.date"), name: true, asc: true, value: function (p) { return p.date; }, cell: function (p) { return day(p.date); } },
           { key: "captain", label: t("captains.captain"), asc: true, info: { label: t("captains.how"), body: rules() }, value: function (p) { return p.name ? p.name.toLowerCase() : null; },
-            cell: function (p) { return p.name ? make("span", {}, [p.name, p.leads ? make("small", {}, [" " + t("captains.leads")]) : null]) : t("captains.open"); } },
-          rank(function (p) { return of(p).rank; }),
-          { key: "count", label: t("captains.count"), sub: function () { return t("captains.since", { from: since }); }, value: function (p) { return of(p).count; } },
-          { key: "last", label: t("captains.last"), value: function (p) { return of(p).last; }, cell: function (p, v) { return when(v); } }
+            cell: function (p) { return p.name ? make("span", {}, [p.name, p.leads ? make("small", { class: "under" }, [t("captains.leads")]) : null]) : t(p.past ? "captains.unread" : "captains.open"); } },
+          rank(function (p) { return rankOf[p.name]; }),
+          { key: "by", label: t("captains.by"), asc: true, value: function (p) { return p.by; }, cell: function (p, v) { return v ? make("span", {}, [v, make("small", {}, [" " + time(p.at)])]) : "–"; } }
         ]
       });
     }
 
-    const VIEWS = { member: ["captains.member", memberTable], date: ["captains.bydate", dateTable], upcoming: ["captains.upcoming", planTable] };
-    if (low === "upcoming") show = "upcoming";
-    if (!plan && show === "upcoming") show = "member";
+    const VIEWS = { schedule: ["captains.schedule", dayTable], members: ["captains.member", memberTable] };
+    if (VIEWS[low]) show = low;
     let table = null;
     let views = make("span");
     page.append(make("div", { class: "views" }, [views]));
     function draw(focus) {
-      const now = root.KozUI.switcher(t("captains.view"), Object.keys(VIEWS).filter(function (k) { return plan || k !== "upcoming"; }).map(function (k) {
+      const now = root.KozUI.switcher(t("captains.view"), Object.keys(VIEWS).map(function (k) {
         return { key: k, label: t(VIEWS[k][0]), on: show === k, click: function () { show = k; draw('[data-key="' + k + '"]'); } };
       }));
       views.replaceWith(now);
@@ -184,5 +185,5 @@
     return page;
   }
 
-  return { view: view, history: history, roster: roster, turns: turns, upcoming: upcoming, calendar: calendar, gaps: gaps };
+  return { view: view, history: history, roster: roster, turns: turns, upcoming: upcoming, calendar: calendar, timeline: timeline, gaps: gaps };
 });

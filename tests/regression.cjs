@@ -167,6 +167,8 @@ const members = load("members.js", sandbox);
   assert(soFar.map(function (r) { return r.date.slice(8) + (r.name || "?") + (r.leads ? "*" : ""); }).join() === "16A,17?,18?,19B*,20C*,21A,22?,23?,24?,25?,26?,27?", "Upcoming has every day of this week and next, with the Duel leaders");
   assert(cal(["final", "final"], "2026-12-20T02:00:00Z")[0].name === "B" && !cal(["final", "final"], "2026-12-20T02:00:00Z")[0].leads, "a finished Duel week names its winner");
   assert(cal(["final"], "2026-12-21T03:00:00Z")[0].date === "2026-12-20" && cal(["final"], "2026-12-21T03:00:00Z").length === 8, "Sunday still belongs to the week before");
+  const joined = captains.timeline(plan, [{ at: "2026-12-16T00:11:24Z", captain: "A", by: "X" }], null, ranks, new Date("2026-12-18T20:00:00Z")).map(function (r) { return r.date.slice(8) + (r.past ? "p" : "") + (r.name || "?"); });
+  assert(joined.slice(0, 5).join() === "15pA,16p?,17p?,18?,19?" && joined.includes("21A"), "the schedule joins the log, the days since it was read, and the days to come");
   assert(captains.upcoming(null, [], new Date()).length === 0, "no schedule, no upcoming turns");
   const duel = load("duel.js", sandbox);
   const R = duel.RULE;

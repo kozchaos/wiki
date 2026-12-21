@@ -36,7 +36,8 @@
   //    groups [{ label, span }] (titles over groups of columns), number { id, label, value(row) } (a box that keeps one exact number),
   //    sizes [10, 25] (how many rows to open with, and the other choices; everyone is always one), notes [text] (under the table, for marks used in it),
   //    filters [{ key, label, options [{ key, label, test }] }], the first option being everyone; only { label, test, clear },
-  //    updated [[label, capturedAt]], tools (before the filters), aside (a quiet control beside the date), columns { panel, open, toggled(open) } (a "+ Columns" button at the right end of the header), heading (a title on the same line), pinned() rows of cells shown first, tie(a, b)
+  //    updated [[label, capturedAt]], tools (before the filters), aside (a quiet control beside the date), columns { panel, open, toggled(open) } (a "+ Columns" button at the right end of the header), heading (a title on the same line), pinned() rows of cells shown first, tie(a, b),
+  //    split(row) (while sorted by the first column, a line shows where this value changes)
   function create(o) {
     const t = root.KozI18n.t;
     const make = root.KozUI.make;
@@ -117,7 +118,11 @@
         ]);
       }).concat(add ? [make("th", { class: "adder" }, [add])] : []));
       const pinned = pins(cols);
-      const rows = shown.map(function (r) { return line(r, cols); });
+      const rows = shown.map(function (r, i) {
+        const tr = line(r, cols);
+        if (o.split && s.sort === cols[0].key && i && o.split(r) !== o.split(shown[i - 1])) tr.classList.add("split");
+        return tr;
+      });
       body.replaceChildren.apply(body, pinned.concat(rows.length ? rows : [make("tr", {}, [make("td", { class: "none", colspan: cols.length + (add ? 1 : 0) }, [t("table.empty")])])]));
       fit(cols);
       if (focus && node.querySelector(focus)) node.querySelector(focus).focus();
@@ -139,7 +144,7 @@
 
     // How wide each column has to be to keep its heading (with the sort arrow) and every value on one line. Read from
     // a hidden copy holding every row, not only the ones shown, so searching, sorting or paging never moves a column.
-    let known = { key: "", need: [] };
+    let known = { key: "", need: [], line: 0 };
     function needs(cols) {
       const key = cols.map(function (c) { return c.key; }).join() + "|" + getComputedStyle(wrap).fontSize;
       if (known.key === key) return known.need;
@@ -148,11 +153,16 @@
       node.append(copy);
       const need = Array.from(top.children).map(function (th) { return Math.ceil(th.getBoundingClientRect().width); });
       copy.remove();
-      known = { key: key, need: need };
+      // The search box, filters and date above the table, on one line.
+      bar.classList.add("measure");
+      const across = Math.ceil(bar.getBoundingClientRect().width);
+      bar.classList.remove("measure");
+      known = { key: key, need: need, line: across };
       return need;
     }
 
-    // Column widths. Every column is as wide as the widest one needs, and the table is only as wide as its columns.
+    // Column widths. The name column takes what its longest name needs. Every other column is as wide as the widest of
+    // them needs, and the table is only as wide as its columns, or as the line of controls above it if that is longer.
     // When that is wider than the page, the widest columns keep what they need and the others stay equal, as wide as
     // the room allows. If nothing fits, the table scrolls sideways with the name pinned, each column at the middle
     // one's width unless it needs more. "+ Columns" takes only its own label, and only
@@ -165,7 +175,7 @@
       const room = node.parentNode.clientWidth - 2;
       let own = add ? need[need.length - 1] : 0;
       const list = need.slice(0, cols.length);
-      const down = list.slice().sort(function (a, b) { return b - a; });
+      const down = list.slice(cols[0].name && list.length > 1 ? 1 : 0).sort(function (a, b) { return b - a; });
       const sum = function (floor) { return own + list.reduce(function (a, n) { return a + Math.max(n, floor); }, 0); };
       const short = !!add && sum(down[down.length - 1]) > room;
       if (short) own = 34;
@@ -173,6 +183,7 @@
       while (sum(floor) > room && floor > down[down.length - 1]) floor -= 1;
       const scrolls = sum(floor) > room;
       if (scrolls) floor = down[Math.floor(down.length / 2)];
+      else while (sum(floor + 1) <= Math.min(known.line, room)) floor += 1;
       const widths = list.map(function (n) { return Math.max(n, floor); }).concat(add ? own : []);
       const total = widths.reduce(function (a, b) { return a + b; }, 0);
       const table = wrap.firstElementChild;
@@ -183,8 +194,8 @@
       wrap.classList.toggle("short", short);
       wrap.classList.toggle("scrolls", scrolls);
       wrap.style.maxWidth = total + 2 + "px";
-      // The controls and the date line up with the table's edges, unless the table is too narrow to hold them.
-      node.style.maxWidth = Math.max(total + 2, 620) + "px";
+      // The controls and the date line up with the table's edges.
+      node.style.maxWidth = total + 2 + "px";
       stick();
     }
 

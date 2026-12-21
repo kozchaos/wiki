@@ -26,7 +26,8 @@ The KOZ Council is a leadership site for the R4s and R5 of [KOZ] Chaos in Top Lo
 
 - A page is always the same four things from the top: title with any tabs, table controls, table, then further sections.
 - Pages run up to 1720px wide with `gutter` at the sides. The banner and menu use the same gutter, so edges line up.
-- Dates sit at the right end of the controls line. In a card, they sit at the bottom.
+- Dates sit at the right end of the controls line and never past the table's edge. In a card, they sit at the bottom.
+- The name column is as wide as its longest name. The others are equal, as wide as the widest of them needs. A table is never stretched to fill the page.
 - A past-week picker is a quiet Filter beside the date, because past weeks are rarely opened.
 - The name column comes first and stays in view when a table scrolls sideways.
 - Desktop is the main use. On a phone, cards stack, tables scroll inside their own box and text drops one step.
@@ -34,7 +35,7 @@ The KOZ Council is a leadership site for the R4s and R5 of [KOZ] Chaos in Top Lo
 ## Color
 
 - Text is `ink` on any ground. Dates, notes and labels are `mute`.
-- Pages sit on `bg`, tables and cards on `panel`, alternate rows on `stripe`, and table headers on `head`.
+- Pages sit on `bg`. Tables and dashboard cards share one look: rows on `table`, alternate rows on `stripe`, lines in `rule`, and a header on `head` with a 2px `accent` line under it, so it stays a header whatever row comes first.
 - `brand` is the same in light and dark. Use it for the banner and the main button, with `on-brand` text. For purple text and lines on a page, use `accent`, which changes with the theme.
 - `tint` marks a chosen control, a pinned row and the row under the pointer.
 - `gold-bg` with `gold-ink` marks a value worth a look. Use it sparingly, or it stops working.
@@ -51,7 +52,7 @@ The KOZ Council is a leadership site for the R4s and R5 of [KOZ] Chaos in Top Lo
 
 - Space comes in 4, 8, 12, 16, 24 and 40.
 - Corners: 6 for small things inside a control, 8 for controls, 12 for panels, and a pill for badges only.
-- Only open lists and pop-up boxes have a shadow. Cards and tables have a `line` border instead.
+- Only open lists and pop-up boxes have a shadow. Cards and tables have a `rule` border instead.
 
 ## Focus and touch
 

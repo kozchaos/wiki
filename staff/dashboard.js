@@ -50,10 +50,10 @@
       const rankOf = {};
       d.members.members.forEach(function (m) { rankOf[m.name] = m.rank; });
       // Both cards show one date, the newest read of the log. The pages they open date every source.
-      crew.push(card("captains/upcoming", t("captains.nextCard"), at, UI.facts(C.calendar(d.plan, log, d.duel, rankOf, new Date()).slice(0, 7).map(function (r) {
+      crew.push(card("captains/schedule", t("captains.nextCard"), at, UI.facts(C.calendar(d.plan, log, d.duel, rankOf, new Date()).slice(0, 7).map(function (r) {
         return [root.KozData.formatDay(r.date, lang), r.name ? make("span", {}, [r.name, r.leads ? make("small", {}, [" " + t("captains.leads")]) : null]) : make("span", { class: "open" }, [t("captains.open")])];
       }))));
-      crew.push(card("captains", t("captains.turnsCard"), at, [
+      crew.push(card("captains/members", t("captains.turnsCard"), at, [
         UI.facts([[t("captains.eligible"), String(gaps.eligible.length)]]),
         UI.watch("#/captains/no-turn", t("captains.noTurn", { from: root.KozData.formatStamp(log[log.length - 1].at, lang, true, true) }), gaps.noTurn, 5),
         UI.watch("#/captains/not-scheduled", t("captains.unscheduled"), gaps.unscheduled, 5)
