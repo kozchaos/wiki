@@ -107,12 +107,12 @@
       head.replaceChildren.apply(head, cols.map(function (c) {
         const on = s.sort === c.key;
         const sub = c.sub && c.sub(found);
-        return make("th", { scope: "col", class: ((cls(c) || "") + (c.info ? " has-info" : "")).trim() || null, style: c.width ? "width:" + c.width : null, "aria-sort": on ? (s.dir < 0 ? "descending" : "ascending") : "none" }, [
+        return make("th", { scope: "col", class: ((cls(c) || "") + (c.info ? " has-info" : "")).trim() || null, "aria-sort": on ? (s.dir < 0 ? "descending" : "ascending") : "none" }, [
           make("button", { type: "button", "data-sort": c.key, onclick: function () {
             if (on) s.dir *= -1;
             else { s.sort = c.key; s.dir = c.asc ? 1 : -1; }
             draw('[data-sort="' + c.key + '"]');
-          } }, [make("span", {}, [c.label, c.mark ? make("small", {}, [" " + c.mark]) : null, on ? make("i", { class: "arrow", "aria-hidden": "true" }, [s.dir < 0 ? "▼" : "▲"]) : null]), sub ? make("small", {}, [sub]) : null]),
+          } }, [make("span", {}, [c.label, make("i", { class: "arrow" + (on ? "" : " off"), "aria-hidden": "true" }, [on && s.dir > 0 ? "▲" : "▼"])]), c.mark ? make("small", {}, [c.mark]) : null, sub ? make("small", {}, [sub]) : null]),
           infos[c.key] ? infos[c.key].button : null
         ]);
       }).concat(add ? [make("th", { class: "adder" }, [add])] : []));
@@ -128,13 +128,61 @@
         }).concat(blank()));
       });
       body.replaceChildren.apply(body, pinned.concat(rows.length ? rows : [make("tr", {}, [make("td", { class: "none", colspan: cols.length + (add ? 1 : 0) }, [t("table.empty")])])]));
-      fit();
+      fit(cols);
+      last = cols;
       if (focus && node.querySelector(focus)) node.querySelector(focus).focus();
     }
 
-    function fit() {
+    // Version C columns. Every column takes an equal share of the page (a few kinds of content take more, set by
+    // share on the column). A column never gets narrower than its heading on one line with room for the sort arrow,
+    // or 120 px: if a heading needs more than its share, that column takes what it needs and the others share the
+    // rest equally. When even that doesn't fit, the columns go back to equal widths (each as wide as the widest
+    // heading needs; wider columns keep their own minimum), the table grows wider than the page and scrolls sideways with the name pinned.
+    let last = null;
+    function fit(cols) {
+      const table = wrap.firstElementChild;
+      const ths = Array.prototype.slice.call(head.children);
+      const share = ths.map(function (th, i) {
+        const c = cols[i];
+        if (!c) return 1;
+        if (c.share) return c.share;
+        return c.name && cols.length > 8 ? 1.6 : 1;
+      });
+      const need = ths.map(function (th) {
+        const label = th.querySelector("button > span") || th.querySelector("button") || th;
+        const probe = label.cloneNode(true);
+        probe.className = "probe";
+        document.body.append(probe);
+        const w = Math.ceil(probe.getBoundingClientRect().width) + 32 + (th.querySelector(".info") ? 32 : 0);
+        probe.remove();
+        return Math.max(96, w);
+      });
+      share.forEach(function (x, i) { if (x > 1) need[i] = Math.max(need[i], Math.round(100 * x)); }); // wide content keeps its room
+      const room = wrap.parentNode.clientWidth;
+      const cap = cols.length <= 4 ? 170 : Infinity; // short tables don't stretch their columns past 170 px a share
+      let widths = share.map(function () { return 0; });
+      let fixed = share.map(function () { return false; });
+      for (let pass = 0; pass < share.length; pass++) {
+        const free = share.reduce(function (a, x, i) { return fixed[i] ? a : a + x; }, 0);
+        const left = room - widths.reduce(function (a, w, i) { return fixed[i] ? a + w : a; }, 0);
+        const unit = Math.min(cap, left / free);
+        let grew = false;
+        share.forEach(function (x, i) { if (!fixed[i]) { widths[i] = unit * x; if (widths[i] < need[i]) { widths[i] = need[i]; fixed[i] = true; grew = true; } } });
+        if (!grew) break;
+      }
+      let total = widths.reduce(function (a, b) { return a + b; }, 0);
       wrap.classList.remove("scrolls");
-      if (wrap.firstElementChild.offsetWidth > wrap.clientWidth + 1) wrap.classList.add("scrolls");
+      if (total > room + 1) {
+        const unit = Math.max.apply(null, need.filter(function (n, i) { return share[i] === 1; }).concat(96));
+        widths = share.map(function (x, i) { return x === 1 ? unit : Math.max(need[i], unit); });
+        total = widths.reduce(function (a, b) { return a + b; }, 0);
+        wrap.classList.add("scrolls");
+      }
+      let group = table.querySelector("colgroup");
+      if (group) group.remove();
+      table.prepend(make("colgroup", {}, widths.map(function (w) { return make("col", { style: "width:" + Math.round(w) + "px" }); })));
+      table.style.width = Math.round(total) + "px";
+      wrap.style.maxWidth = Math.round(total) + 2 + "px";
     }
 
     if (o.heading) bar.append(o.heading);
@@ -158,7 +206,7 @@
     const end = make("div", { class: "end" }, [o.aside || null, root.KozUI.updated(o.updated)]);
     bar.append(end);
     draw();
-    new ResizeObserver(fit).observe(node);
+    new ResizeObserver(function () { if (last && wrap.isConnected) fit(last); }).observe(node);
     node.redraw = draw;
     // Closes any open box, for a click anywhere else.
     node.close = function () {

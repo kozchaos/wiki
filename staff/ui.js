@@ -155,11 +155,12 @@
     ]);
   }
 
-  // The main menu, the first level of controls. items: { href, label, on }; wiki: the link at the far end.
+  // The main menu, the first level of controls: the sidebar. items: { href, label, on }; wiki: the guides link at the foot.
   function menu(items, wiki) {
-    return make("nav", { class: "nav", "aria-label": root.KozI18n.t("nav.aria") }, items.map(function (x) {
+    const t = root.KozI18n.t;
+    return make("nav", { class: "nav", id: "side", "aria-label": t("nav.aria") }, [make("span", { class: "grp" }, [t("nav.officers")])].concat(items.map(function (x) {
       return make("a", { href: x.href, "aria-current": x.on ? "page" : null }, [x.label]);
-    }).concat(make("a", { class: "wiki", href: wiki, title: root.KozI18n.t("nav.back") }, ["Wiki ↗"])));
+    })).concat(make("a", { class: "wiki", href: wiki, title: t("nav.back") }, ["← " + t("nav.guides")])));
   }
 
   return { make: make, updated: updated, heading: heading, tabs: tabs, switcher: switcher, dropdown: dropdown, missing: missing, badge: badge, result: result, card: card, facts: facts, places: places, watch: watch, banner: banner, menu: menu };

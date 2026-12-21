@@ -6,16 +6,16 @@
 
   /* Grounds */
   --bg: light-dark(#faf8f4, #151314); /* Page background, open lists and pop-up boxes. */
-  --panel: light-dark(#f1ede5, #1d1a1b); /* Tables and cards. */
-  --stripe: light-dark(#f7f4ee, #221e1f); /* Every second table row. */
-  --head: light-dark(#e6dfd2, #2a2526); /* Table header, and the list item under the pointer. */
+  --panel: light-dark(#f1ede5, #221e20); /* Tables, cards and the sidebar. */
+  --stripe: light-dark(#f7f4ee, #2b2629); /* Every second table row. */
+  --head: light-dark(#e6dfd2, #3a3236); /* Table header, and the list item under the pointer. */
   --tint: light-dark(#e9e0f7, #2c2140); /* A chosen filter, a pinned row, the row under the pointer, a rank badge. */
   --control: light-dark(#ffffff, #332d30); /* Fill of table controls at rest. */
 
   /* Text and lines */
   --ink: light-dark(#2b2725, #cdc4b9); /* Body text on any ground. */
   --mute: light-dark(#68615a, #a39b92); /* Dates, notes, labels and missing values. */
-  --line: light-dark(#ddd5c7, #332e2f); /* Quiet dividers: rows, cards, the line under a title. */
+  --line: light-dark(#ddd5c7, #4a4245); /* Quiet dividers: rows, cards, the line under a title. */
   --edge: light-dark(#8e8372, #82777b); /* Borders of controls, inputs and pop-up boxes. */
 
   /* Purple: the council's own color */
@@ -23,14 +23,10 @@
   --accent: light-dark(#5a2f9e, #c4a6f5); /* Links, the current tab, the sorted column, chosen controls and the focus ring on a page. */
   --on-brand: #fff7ef; /* Text on brand, banner-top, menu and menu-on. */
   --banner-top: #2a1450; /* Top of the banner, fading down to brand. */
-  --menu: #26124a; /* The main menu bar. */
-  --menu-on: #4a2a86; /* The current menu item. */
-  --menu-ink: #e9dff7; /* Menu items that are not current. */
-  --veil: #ffffff1f; /* Dividers and hover on the menu. */
   --veil-edge: #ffffff66; /* Border of a button on the banner. */
 
   /* Gold: attention, and the R5 */
-  --gold: #b98d3e; /* Bar under the current menu item, the focus ring on the banner and menu, and the outline of the R5 and Top badges. */
+  --gold: #b98d3e; /* The focus ring on the banner, and the outline of the R5 and Top badges. */
   --gold-bg: light-dark(#f0e3c6, #352a17); /* Fill behind a value that needs a look, such as a last login of a day or more. */
   --gold-ink: light-dark(#74500f, #dcb877); /* Text on gold-bg. */
 
@@ -41,13 +37,15 @@
   --error-bg: light-dark(#fdecea, #3a2224); /* Fill of an error message and the Inactive badge. */
 
   /* Type */
-  --font-title: Cinzel, Georgia, serif; /* Banner and headings only. */
+  --font-title: Cinzel, Georgia, serif; /* Banner, sidebar menu and guide headings only. */
   --font-text: "Source Sans 3", system-ui, sans-serif; /* Everything else. */
   --text-small: 14px; /* Dates, badges, sort arrows and notes under a heading. */
   --text-control: 16px; /* Table controls, inputs, name lists, and tables on a phone. */
   --text-body: 17px; /* Body text, tables and tabs. */
-  --text-menu: 18px; /* Main menu and card titles. */
-  --text-section: 22px; /* A heading inside a page. */
+  --text-menu: 19px; /* The sidebar menu, in the title font. */
+  --text-card: 18px; /* Card titles. */
+  --text-heading: 21px; /* A table or section title inside a page, in the text font. */
+  --text-section: 22px; /* A section heading in a guide page. */
   --text-title: 32px; /* The page title. 26px on a phone. */
   --text-banner: clamp(26px, 3.6vw, 40px); /* The site name in the banner. */
 
@@ -63,7 +61,10 @@
   /* Control heights */
   --height-control: 38px; /* Table controls. */
   --height-touch: 44px; /* Tabs, inputs and buttons outside a table. */
-  --height-menu: 50px; /* The main menu. A table header sticks below it. */
+  --height-menu: 44px; /* A sidebar item. */
+  --width-side: 256px; /* The sidebar, the same in every area. */
+  --width-page: 1200px; /* The widest the page content gets. */
+  --width-text: 640px; /* The widest a paragraph gets (about 75 characters). */
 
   /* Corners */
   --radius-small: 6px; /* List items and highlighted values. */

@@ -101,14 +101,22 @@
     const section = SECTIONS.find(function (x) { return x.pages.includes(now.name); });
     const nav = KozUI.menu(SECTIONS.map(function (x) { return { href: "#/" + x.pages[0], label: t(x.label), on: x === section }; }), "../");
     const main = PAGES[now.name].view(now.arg);
-    // A section with several pages keeps its own name as the title, with a tab for each page beside it.
-    if (section.pages.length > 1) {
-      const title = main.querySelector(".title");
+    // Every page opens with its section's tabs (one tab while a section has one page). The page title stays for
+    // screen readers only: the sidebar and the chosen tab already say where you are.
+    const title = main.querySelector(".title");
+    if (title) {
       title.firstElementChild.textContent = t(section.label);
-      title.append(KozUI.tabs(t(section.label), section.pages.map(function (name) { return { label: t(PAGES[name].label), href: "#/" + name, on: name === now.name }; })));
+      title.firstElementChild.classList.add("sr");
+      title.prepend(KozUI.tabs(t(section.label), section.pages.map(function (name) { return { label: t(PAGES[name].label), href: "#/" + name, on: name === now.name }; })));
     }
+    const toggle = make("button", { type: "button", class: "secbtn", "aria-expanded": "false", "aria-controls": "side", onclick: function () {
+      const open = this.getAttribute("aria-expanded") !== "true";
+      this.setAttribute("aria-expanded", String(open));
+      nav.classList.toggle("open", open);
+    } }, [t(section.label), make("span", { class: "cv" }, [t("nav.sections") + " ▾"])]);
     const frag = document.createDocumentFragment();
-    frag.append(banner(make("button", { type: "button", class: "out", onclick: logout }, [t("nav.signOut")])), nav, make("main", { class: "page" }, [notice(), main]));
+    frag.append(banner(make("button", { type: "button", class: "out", onclick: logout }, [t("nav.signOut")])),
+      make("div", { class: "shell" }, [toggle, nav, make("main", { class: "page" }, [notice(), main])]));
     return frag;
   }
 

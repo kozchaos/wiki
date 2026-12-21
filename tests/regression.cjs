@@ -214,7 +214,10 @@ const members = load("members.js", sandbox);
   const named = new Set([...tokens.matchAll(/^  (--[a-z0-9-]+):.*\/\* .+ \*\/$/gm)].map(function (m) { return m[1]; }));
   const asked = new Set([...css.matchAll(/var\((--[a-z0-9-]+)\)/g)].map(function (m) { return m[1]; }));
   asked.forEach(function (n) { assert(named.has(n), "tokens.css sets and explains " + n); });
-  named.forEach(function (n) { assert(asked.has(n), n + " is used in app.css"); });
+  // tokens.css is shared with the wiki (template.html), so a value may be used by either.
+  const wiki = fs.readFileSync(path.join(staff, "..", "template.html"), "utf8");
+  const wikiAsked = new Set([...wiki.matchAll(/var\((--[a-z0-9-]+)\)/g)].map(function (m) { return m[1]; }));
+  named.forEach(function (n) { assert(asked.has(n) || wikiAsked.has(n), n + " is used in app.css or template.html"); });
   assert(!/#[0-9a-f]{3,8}\b|rgba?\(|light-dark\(/i.test(css), "app.css takes its colors from tokens.css");
   assert(!/font-size: \d/.test(css) && !/border-radius: [1-9]/.test(css), "app.css takes text sizes and corners from tokens.css");
   pageFiles.forEach(function (src) { assert(!/class: "(badge|card|tabs|switch|dd|win|loss|title)\b/.test(src), "pages use the shared pieces in ui.js"); });
@@ -223,7 +226,9 @@ const members = load("members.js", sandbox);
   assert(deploy.includes("node tests/regression.cjs"), "workflow runs regression tests");
   assert(deploy.includes("cp -r staff _site/staff"), "published site includes the council");
   const template = fs.readFileSync(path.join(root, "template.html"), "utf8");
-  assert(!/href="[^"]*staff\//.test(template), "wiki does not link to the council");
+  // The wiki reaches the council only through Officer sign in in the banner, and the Officers link a signed-in officer sees.
+  const councilLinks = [...template.matchAll(/<a[^>]*href="[^"]*staff\/[^"]*"[^>]*>/g)].map(function (m) { return m[0]; });
+  assert(councilLinks.every(function (a) { return /id="acct"|class=\\?"off\b/.test(a); }), "wiki links to the council only through officer sign in");
   const page = fs.readFileSync(path.join(staff, "index.html"), "utf8");
   [...page.matchAll(/<script src="([^"]+)"/g)].forEach(function (m) { assert(fs.existsSync(path.join(staff, m[1])), "council page loads " + m[1]); });
   const setter = fs.readFileSync(path.join(root, "tools", "set-passphrase.html"), "utf8");
