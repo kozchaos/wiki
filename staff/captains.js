@@ -163,8 +163,7 @@
         rows: rows, state: days, search: "captain-q", nameOf: function (p) { return p.name || ""; },
         aside: make("a", { href: root.KozRotation.LINK, target: "_blank", rel: "noopener" }, [t("captains.update")]),
         notes: [rows.some(function (p) { return p.name && gone(p.name); }) ? t("members.notIn") : null, plan && plan.skipped ? t("captains.skipped", { n: plan.skipped }) : null],
-        // The Duel only counts while it names a weekend's captain.
-        updated: duel && rows.some(function (p) { return p.duel; }) ? both.concat([[t("captains.duelDate"), duel.capturedAt]]) : both,
+        updated: both,
         tie: function (a, b) { return a.date.localeCompare(b.date) || String(a.at).localeCompare(String(b.at)); },
         filters: [{ key: "days", label: t("captains.show"), options: [
           { key: "", label: t("captains.upcoming"), test: function (p) { return !p.past; } },

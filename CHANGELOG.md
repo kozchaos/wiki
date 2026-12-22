@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v3.4.1 (2026-12-22)
+
+- Council: the Captain's Log no longer shows the Duel's date above the schedule.
+
 ## v3.4.0 (2026-12-22)
 
 - Council: officers update the captain rotation in a Google Sheet, linked from the Captain's Log, and the page shows it with no release: on the next visit, or on coming back to the Captain's Log. It covers days to come and days the game's log hasn't been read for yet; the log always wins, and only the log counts toward turns.
