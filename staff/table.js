@@ -4,11 +4,22 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.KozTable = api;
 })(typeof self !== "undefined" ? self : this, function (root) {
+  // The two choices in the Filters box: past members are left out until asked for, and Joined keeps recent members.
+  function belongs(o) {
+    const on = o.state.on || {};
+    const n = Number(on.joined || 0);
+    const now = Date.now();
+    return function (r) {
+      const name = o.nameOf(r);
+      return (on.past || !o.people.past(name)) && (!n || root.KozMembership.within(o.people.joined(name), n, now));
+    };
+  }
+
   // Rows that match the search, every chosen filter and the one-off filter from a link, in order.
   function pick(rows, o) {
     const s = o.state;
     const q = (s.q || "").trim().toLowerCase();
-    const tests = (o.filters || []).map(function (f) { return chosen(f, s).test; }).concat(o.only ? o.only.test : []).filter(Boolean);
+    const tests = (o.filters || []).map(function (f) { return chosen(f, s).test; }).concat(o.only ? o.only.test : [], o.people ? belongs(o) : []).filter(Boolean);
     if (o.number && s.number) tests.push(function (r) { return o.number.value(r) === Number(s.number); });
     const col = o.cols.find(function (c) { return c.key === s.sort; }) || o.cols[0];
     return rows.filter(function (r) {
@@ -35,7 +46,8 @@
   //    info { label, body [elements] } puts an "i" beside the heading that opens a short explanation
   // o: rows, state { q, on { filter: option }, number, size, sort, dir }, nameOf(row), search,
   //    groups [{ label, span }] (titles over groups of columns), number { id, label, value(row) } (a box that keeps one exact number),
-  //    sizes [10, 25] (how many rows to open with, and the other choices; everyone is always one), notes [text] (under the table, for marks used in it),
+  //    people (KozMembership.build: adds the Filters box, with Joined and Past members, for tables with a row per member),
+  //    sizes [10, 25] (how many rows to open with, and the other choices; everyone is always one), notes [text or function(state) returning text or null] (under the table, for marks used in it),
   //    filters [{ key, label, options [{ key, label, test }] }], the first option being everyone; only { label, test, clear },
   //    updated [[label, capturedAt]], tools (before the filters), aside (a quiet control beside the date), columns { panel, open, toggled(open) } (a "+ Columns" button at the right end of the header), heading (a title on the same line), pinned() rows of cells shown first, tie(a, b)
   function create(o) {
@@ -47,13 +59,58 @@
     const head = make("tr");
     const over = o.groups ? make("tr", { class: "groups" }, o.groups.map(function (g, i) { return make("th", { scope: "colgroup", colspan: g.span, class: i ? "divide" : null }, [g.label]); })) : null;
     const size = make("div", { class: "size" });
-    const foot = o.notes || o.sizes ? make("div", { class: "foot" }, [make("div", {}, (o.notes || []).map(function (n) { return make("p", {}, [n]); })), o.sizes ? size : null]) : null;
+    const notes = make("div");
+    const foot = o.notes || o.sizes ? make("div", { class: "foot" }, [notes, o.sizes ? size : null]) : null;
     const body = make("tbody");
     const wrap = make("div", { class: "tbl" }, [make("table", {}, [make("thead", {}, [over, head]), body])]);
     const bar = make("div", { class: "bar" });
     const infos = {};
     o.cols.forEach(function (c) { if (c.info) infos[c.key] = info(c.info); });
-    const node = make("div", { class: "block" }, [bar, wrap, foot, o.columns ? o.columns.panel : null].concat(Object.keys(infos).map(function (k) { return infos[k].panel; })));
+    const more = o.people ? moreFilters() : null;
+    const node = make("div", { class: "block" }, [bar, wrap, foot, more ? more.panel : null, o.columns ? o.columns.panel : null].concat(Object.keys(infos).map(function (k) { return infos[k].panel; })));
+
+    // The Filters box: choices few people need often, so one quiet button holds them. It stays open while choosing,
+    // and the button says how many are in use.
+    function moreFilters() {
+      const count = make("b");
+      const button = make("button", { type: "button", id: "more-filters", "aria-expanded": "false", onclick: function () { show(panel.hidden); } }, [t("table.filters"), count]);
+      const holder = make("div", { class: "dd more" }, [button]);
+      holder.close = function () { /* the table closes the box itself */ };
+      const set = function (key, value) {
+        s.on = Object.assign({}, s.on);
+        s.on[key] = value;
+        draw();
+      };
+      const radios = [""].concat(root.KozMembership.RECENT.map(String)).map(function (n) {
+        const box = make("input", { type: "radio", name: "joined", id: "joined-" + (n || "all"), onchange: function () { set("joined", n); } });
+        return { n: n, box: box, label: make("label", { class: "check" }, [box, n ? t("members.lastDays", { n: n }) : t("members.all")]) };
+      });
+      const past = make("input", { type: "checkbox", id: "show-past", onchange: function () { set("past", past.checked ? "1" : ""); } });
+      const gone = new Set(o.rows.map(o.nameOf).filter(o.people.past)).size;
+      const panel = make("div", { class: "pop filterbox", role: "group", "aria-label": t("table.filters"), hidden: "", onkeydown: function (e) { if (e.key === "Escape") { show(false); button.focus(); } } }, [
+        make("fieldset", {}, [make("legend", {}, [t("members.joined")])].concat(radios.map(function (r) { return r.label; }))),
+        gone ? make("label", { class: "check" }, [past, t("members.past"), make("small", {}, [String(gone)])]) : null
+      ]);
+      function show(yes) {
+        panel.hidden = !yes;
+        button.setAttribute("aria-expanded", String(yes));
+        if (!yes) return;
+        if (o.columns) open(false);
+        const at = button.getBoundingClientRect();
+        const box = node.getBoundingClientRect();
+        panel.style.top = at.bottom - box.top + 4 + "px";
+        panel.style.left = Math.max(0, Math.min(at.left - box.left, node.parentNode.clientWidth - panel.offsetWidth)) + "px";
+      }
+      function mark() {
+        const on = s.on || {};
+        const n = (on.joined ? 1 : 0) + (on.past ? 1 : 0);
+        count.textContent = n ? String(n) : "";
+        holder.classList.toggle("on", n > 0);
+        radios.forEach(function (r) { r.box.checked = r.n === (on.joined || ""); });
+        past.checked = !!on.past;
+      }
+      return { panel: panel, holder: holder, show: show, mark: mark };
+    }
 
     function info(x) {
       const title = make("strong", {}, [x.label]);
@@ -75,6 +132,7 @@
     // The panel hangs from the button, wherever the header is on screen.
     function open(yes) {
       const panel = o.columns.panel;
+      if (yes && more) more.show(false);
       panel.hidden = !yes;
       add.setAttribute("aria-expanded", String(yes));
       o.columns.toggled(yes);
@@ -96,12 +154,15 @@
       const cols = o.cols.filter(function (c) { return !c.only || c.only(s); });
       if (!cols.some(function (c) { return c.key === s.sort; })) { s.sort = cols[0].key; s.dir = cols[0].asc ? 1 : -1; }
       const found = pick(o.rows, o);
+      const base = o.people ? o.rows.filter(belongs(o)) : o.rows;
+      if (more) more.mark();
+      notes.replaceChildren.apply(notes, (o.notes || []).map(function (n) { return typeof n === "function" ? n(s) : n; }).filter(Boolean).map(function (n) { return make("p", {}, [n]); }));
       const shown = o.sizes && s.size !== "all" ? found.slice(0, Number(s.size || o.sizes[0])) : found;
       if (o.sizes) sizing(shown.length, found.length);
       filters.replaceChildren.apply(filters, (o.filters || []).map(function (f) {
         return root.KozUI.dropdown({
           id: "filter-" + f.key, label: f.label, filter: true, value: chosen(f, s).key,
-          options: f.options.map(function (x) { return { key: x.key, label: x.label, count: x.test ? o.rows.filter(x.test).length : o.rows.length }; }),
+          options: f.options.map(function (x) { return { key: x.key, label: x.label, count: x.test ? base.filter(x.test).length : base.length }; }),
           pick: function (key) { s.on = Object.assign({}, s.on); s.on[f.key] = key; draw("#filter-" + f.key); }
         });
       }).concat(o.only ? [make("button", { type: "button", class: "only", title: t("table.clear"), onclick: o.only.clear }, [o.only.label, make("small", {}, [String(found.length)]), "×"])] : []));
@@ -224,6 +285,7 @@
     }
     if (o.tools) bar.append(o.tools);
     if ((o.filters && o.filters.length) || o.only) bar.append(filters);
+    if (more) bar.append(more.holder);
     const end = make("div", { class: "end" }, [o.aside || null, root.KozUI.updated(o.updated)]);
     bar.append(end);
     draw();
@@ -247,6 +309,7 @@
     // Closes any open box, for a click anywhere else.
     node.close = function () {
       if (o.columns && !o.columns.panel.hidden) open(false);
+      if (more) more.show(false);
       Object.keys(infos).forEach(function (k) { infos[k].show(false); });
     };
     if (o.columns) {

@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+- Council: the Members table has a Joined column. Dates are the game's server days and sort through the new year.
+- Council: a Filters box on every table with a row per member, with Joined (last 15, 30, 60 or 90 days) and Past members, who are left out until asked for.
+- Council: in Vanguard Marshal's records, 0 is a member with no score and a dash is someone who wasn't in the alliance then.
+
 ## v3.1.1 (2026-12-21)
 
 - Council: the Duel week of Dec 14 now has KOZ's Thursday and Friday, from a member's report. Days on file for only one alliance show a dash for the other.

@@ -12,7 +12,7 @@ a { color: var(--accent); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 button, input { font: inherit; color: inherit; }
 button, summary { cursor: pointer; }
-input:not([type=checkbox]) { min-height: var(--height-touch); padding: var(--space-8) var(--space-12); font-size: var(--text-control); background: var(--bg); border: 1px solid var(--edge); border-radius: var(--radius-control); }
+input:not([type=checkbox], [type=radio]) { min-height: var(--height-touch); padding: var(--space-8) var(--space-12); font-size: var(--text-control); background: var(--bg); border: 1px solid var(--edge); border-radius: var(--radius-control); }
 
 /* Table controls, the third level: small, quiet, and all one height */
 .switch > *, .dd > button, .only, .ghost, .number { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--height-control); padding: 0 var(--space-12); background: var(--control); border: 1px solid var(--edge); border-radius: var(--radius-control); font-size: var(--text-control); white-space: nowrap; }
@@ -42,7 +42,7 @@ input:not([type=checkbox]) { min-height: var(--height-touch); padding: var(--spa
 .dd li:hover, .dd li:focus { background: var(--soft); outline: none; }
 .dd li[aria-selected=true] { background: var(--tint); color: var(--accent); font-weight: 600; }
 .dd li small { color: var(--mute); }
-input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--brand); }
+input[type=checkbox], input[type=radio] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--brand); }
 small { font-size: var(--text-small); font-weight: 400; }
 .err { color: var(--error); font-weight: 700; }
 .alert { padding: var(--space-12) var(--space-16); border-radius: var(--radius-panel); margin: 0 0 var(--space-16); background: var(--error-bg); color: var(--error); }
@@ -107,6 +107,12 @@ small { font-size: var(--text-small); font-weight: 400; }
 .pop p { margin: 0; color: var(--mute); font-size: var(--text-small); line-height: 1.4; }
 .pop label { display: grid; gap: var(--space-4); font-size: var(--text-control); }
 .pop .check { display: flex; align-items: center; gap: var(--space-12); min-height: 32px; }
+/* The Filters box, under its button */
+.filterbox { right: auto; width: 230px; }
+.filterbox fieldset { margin: 0; padding: 0 0 var(--space-8); border: 0; border-bottom: 1px solid var(--line); }
+.filterbox legend { padding: 0 0 var(--space-4); font-size: var(--text-control); font-weight: 700; }
+.filterbox small { margin-left: auto; color: var(--mute); }
+.dd.more > button b:empty { display: none; }
 
 /* The table: purple shades of its own, apart from the page, cards and sidebar */
 .tbl { border: 1px solid var(--rule); border-radius: var(--radius-panel); background: var(--table); overflow: clip; }

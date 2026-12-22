@@ -86,7 +86,8 @@
   }
 
   // low: a list the dashboard links to, as #/captains/no-turn or #/captains/not-scheduled. "schedule" and "members" open that view.
-  function view(captures, capture, plan, duel, low) {
+  // membership: who has left (KozMembership.build).
+  function view(captures, capture, plan, duel, low, membership) {
     const t = root.KozI18n.t;
     const lang = root.KozI18n.lang();
     const make = root.KozUI.make;
@@ -121,12 +122,13 @@
 
     function memberTable() {
       return root.KozTable.create({
+        people: membership, notes: membership ? [function (s) { return s.on && s.on.past ? t("vanguard.left") : null; }] : null,
         rows: people, state: members, search: "captain-q", nameOf: function (p) { return p.name; }, updated: both,
         tie: function (a, b) { return String(b.rank || "").localeCompare(String(a.rank || "")) || a.name.localeCompare(b.name); },
         only: only ? { label: only.label, test: function (p) { return only.names.includes(p.name); }, clear: function () { location.hash = "#/captains"; } } : null,
         filters: [{ key: "turn", label: t("captains.count"), options: [{ key: "", label: t("members.all") }, { key: "had", label: t("captains.had"), test: had }, { key: "none", label: t("captains.none"), test: function (p) { return !had(p); } }] }],
         cols: [
-          { key: "name", label: t("allies.name"), name: true, asc: true, value: function (p) { return p.name.toLowerCase(); }, cell: function (p) { return p.name; } },
+          { key: "name", label: t("allies.name"), name: true, asc: true, value: function (p) { return p.name.toLowerCase(); }, cell: function (p) { return p.name + (membership && membership.past(p.name) ? "*" : ""); } },
           rank(function (p) { return p.rank; }),
           { key: "count", label: t("captains.count"), sub: function () { return t("captains.since", { from: since }); }, value: function (p) { return p.count; } },
           { key: "last", label: t("captains.last"), value: function (p) { return p.last; }, cell: function (p, v) { return v ? day(root.KozData.mountainDay(new Date(v))) : "–"; } }
