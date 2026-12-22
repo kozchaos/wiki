@@ -35,6 +35,21 @@
     return Object.keys(rows).map(function (k) { return rows[k]; });
   }
 
+  // What a member did in an event: the damage, 0 when they were a member and had no score, or null when they weren't one.
+  // Someone with an unknown join date counts as a member from the first event they were in.
+  function score(m, e, list, people) {
+    if (m.damage[e.run] != null) return m.damage[e.run];
+    if (!people) return null;
+    const was = people.at(m.name, root.KozMembership.serverDay(e.startedAt));
+    const scored = function (test) { return list.some(function (x) { return m.damage[x.run] != null && test(x.run); }); };
+    // Someone who left on an unknown date only counts up to the last event they were in.
+    const until = !people.past(m.name) || people.left(m.name) || scored(function (run) { return run > e.run; });
+    return was || (was === null && until && scored(function (run) { return run < e.run; })) ? 0 : null;
+  }
+
+  // Whether an empty cell means "not in the alliance then". When the file can't tell, the cell stays a dash.
+  function away(m, e, people) { return !!people && people.at(m.name, root.KozMembership.serverDay(e.startedAt)) === false; }
+
   // As the game writes it: 2.76G is 2,760,000,000.
   function short(n) {
     if (n >= 1e9) return (n / 1e9).toFixed(2) + "G";
@@ -48,7 +63,7 @@
     try { return Object.assign({ count: true, rank: false }, JSON.parse(localStorage.getItem(SHOW) || "{}")); } catch (e) { return { count: true, rank: false }; }
   }
 
-  function view(captures, members) {
+  function view(captures, members, membership) {
     const t = root.KozI18n.t;
     const lang = root.KozI18n.lang();
     const make = root.KozUI.make;
@@ -91,6 +106,7 @@
     const section = make("section", {}, [make("h2", {}, [t("vanguard.records")])]);
     page.append(section);
     const people = roster(list, members);
+    const gone = function (m) { return membership ? membership.past(m.name) : !m.rank; };
     const on = optional();
     let table = null;
 
@@ -132,19 +148,20 @@
 
     function build(focus) {
       const shown = chosen();
-      const cols = [{ key: "name", label: t("allies.name"), name: true, asc: true, value: function (m) { return m.name.toLowerCase(); }, cell: function (m) { return m.name + (m.rank ? "" : "*"); } }].concat(
+      const cols = [{ key: "name", label: t("allies.name"), name: true, asc: true, value: function (m) { return m.name.toLowerCase(); }, cell: function (m) { return m.name + (gone(m) ? "*" : ""); } }].concat(
         on.rank ? { key: "rank", label: t("col.rank"), value: function (m) { return m.rank; }, cell: function (m) { return m.rank ? root.KozUI.badge(m.rank) : ""; } } : [],
         on.count ? { key: "count", label: t("vanguard.count"), num: true, value: function (m) { return m.count; } } : [],
         shown.map(function (e) {
           return { key: e.run, label: root.KozData.formatStamp(e.run, lang, true), mark: t("vanguard.lvl", { n: e.difficulty }), num: true,
-            value: function (m) { return m.damage[e.run]; }, cell: function (m, v) { return v == null ? "–" : short(v); } };
+            value: function (m) { return score(m, e, list, membership); }, cell: function (m, v) { return v == null ? (away(m, e, membership) ? "*" : "–") : v === 0 ? make("span", { class: "none" }, ["0"]) : short(v); } };
         }));
       if (!cols.some(function (c) { return c.key === state.sort; })) { state.sort = shown[0].run; state.dir = -1; }
       const next = root.KozTable.create({
         rows: people, state: state, search: "vanguard-q", nameOf: function (m) { return m.name; }, updated: [["", read]], cols: cols, sizes: [10, 25, 50],
         tie: function (a, b) { return b.count - a.count || a.name.localeCompare(b.name); },
         number: on.count ? { id: "event-count", label: t("vanguard.count"), value: function (m) { return m.count; } } : null,
-        notes: [t("vanguard.dash")].concat(people.some(function (m) { return !m.rank; }) ? t("vanguard.left") : []),
+        people: membership,
+        notes: membership ? [t("members.notIn")] : [],
         columns: { panel: options(shown), open: state.options, toggled: function (yes) { state.options = yes; } }
       });
       if (table) table.replaceWith(next);
@@ -157,5 +174,5 @@
     return page;
   }
 
-  return { view: view, events: events, recent: recent, roster: roster, total: total, short: short };
+  return { view: view, events: events, recent: recent, roster: roster, score: score, total: total, short: short };
 });

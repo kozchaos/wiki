@@ -12,7 +12,7 @@ a { color: var(--accent); }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 button, input { font: inherit; color: inherit; }
 button, summary { cursor: pointer; }
-input:not([type=checkbox]) { min-height: var(--height-touch); padding: var(--space-8) var(--space-12); font-size: var(--text-control); background: var(--bg); border: 1px solid var(--edge); border-radius: var(--radius-control); }
+input:not([type=checkbox], [type=radio]) { min-height: var(--height-touch); padding: var(--space-8) var(--space-12); font-size: var(--text-control); background: var(--bg); border: 1px solid var(--edge); border-radius: var(--radius-control); }
 
 /* Table controls, the third level: small, quiet, and all one height */
 .switch > *, .dd > button, .only, .ghost, .number { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--height-control); padding: 0 var(--space-12); background: var(--control); border: 1px solid var(--edge); border-radius: var(--radius-control); font-size: var(--text-control); white-space: nowrap; }
@@ -35,14 +35,14 @@ input:not([type=checkbox]) { min-height: var(--height-touch); padding: var(--spa
 .dd > button b { color: var(--ink); font-weight: 600; }
 .dd.on > button b { color: inherit; }
 .dd > button::after { content: ""; width: 7px; height: 7px; margin: -4px 1px 0 var(--space-4); border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.dd ul { position: absolute; left: 0; top: calc(100% + var(--space-4)); z-index: 5; min-width: 100%; max-height: 320px; margin: 0; padding: var(--space-4); overflow: auto; list-style: none; background: var(--bg); border: 1px solid var(--edge); border-radius: var(--radius-panel); box-shadow: var(--shadow-float); }
+.dd ul { position: absolute; left: 0; top: calc(100% + var(--space-4)); z-index: 7; min-width: 100%; max-height: 320px; margin: 0; padding: var(--space-4); overflow: auto; list-style: none; background: var(--bg); border: 1px solid var(--edge); border-radius: var(--radius-panel); box-shadow: var(--shadow-float); }
 .dd ul.end { left: auto; right: 0; }
 .dd ul[hidden] { display: none; }
 .dd li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-24); min-height: var(--height-control); padding: 0 var(--space-12); border-radius: var(--radius-small); white-space: nowrap; cursor: pointer; }
 .dd li:hover, .dd li:focus { background: var(--soft); outline: none; }
 .dd li[aria-selected=true] { background: var(--tint); color: var(--accent); font-weight: 600; }
 .dd li small { color: var(--mute); }
-input[type=checkbox] { width: 20px; height: 20px; accent-color: var(--brand); }
+input[type=checkbox], input[type=radio] { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--brand); }
 small { font-size: var(--text-small); font-weight: 400; }
 .err { color: var(--error); font-weight: 700; }
 .alert { padding: var(--space-12) var(--space-16); border-radius: var(--radius-panel); margin: 0 0 var(--space-16); background: var(--error-bg); color: var(--error); }
@@ -102,11 +102,18 @@ small { font-size: var(--text-small); font-weight: 400; }
 .updated { margin: 0; color: var(--mute); font-size: var(--text-small); line-height: 1.35; text-align: right; }
 .updated span { display: block; }
 .block { position: relative; }
-.pop { position: absolute; right: 0; z-index: 4; display: grid; gap: var(--space-12); width: 300px; padding: var(--space-16); background: var(--bg); border: 1px solid var(--edge); border-radius: var(--radius-panel); box-shadow: var(--shadow-float); }
+.pop { position: absolute; right: 0; z-index: 7; display: grid; gap: var(--space-12); width: 300px; padding: var(--space-16); overflow-y: auto; background: var(--bg); border: 1px solid var(--edge); border-radius: var(--radius-panel); box-shadow: var(--shadow-float); }
 .pop[hidden] { display: none; }
 .pop p { margin: 0; color: var(--mute); font-size: var(--text-small); line-height: 1.4; }
 .pop label { display: grid; gap: var(--space-4); font-size: var(--text-control); }
 .pop .check { display: flex; align-items: center; gap: var(--space-12); min-height: 32px; }
+/* The Filters box, under its button */
+.filterbox { right: auto; width: 230px; }
+.filterbox fieldset { margin: 0; padding: 0 0 var(--space-8); border: 0; border-bottom: 1px solid var(--line); }
+.filterbox legend { padding: 0 0 var(--space-4); font-size: var(--text-control); font-weight: 700; }
+.filterbox .none { color: var(--mute); cursor: default; }
+.filterbox small { margin-left: auto; color: var(--mute); }
+.dd.more > button b:empty { display: none; }
 
 /* The table: purple shades of its own, apart from the page, cards and sidebar */
 .tbl { border: 1px solid var(--rule); border-radius: var(--radius-panel); background: var(--table); overflow: clip; }
@@ -162,7 +169,7 @@ small { font-size: var(--text-small); font-weight: 400; }
 .foot { display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between; gap: var(--space-8) var(--space-24); margin-top: var(--space-12); color: var(--mute); font-size: var(--text-small); }
 .foot p { margin: 0; }
 .size { display: flex; align-items: center; gap: var(--space-12); margin-left: auto; }
-.foot .dd ul { top: auto; bottom: calc(100% + var(--space-4)); left: auto; right: 0; font-size: var(--text-control); }
+.foot .dd ul { left: auto; right: 0; font-size: var(--text-control); }
 .picks { display: grid; max-height: 320px; overflow: auto; }
 .badge { display: inline-flex; align-items: center; min-height: 26px; padding: 0 var(--space-8); border-radius: var(--radius-pill); background: var(--tint); color: var(--accent); font-size: var(--text-small); font-weight: 700; white-space: nowrap; }
 .tbl tbody tr:hover .badge:not(.r5, .tier-top, .tier-inactive) { background: var(--table); }

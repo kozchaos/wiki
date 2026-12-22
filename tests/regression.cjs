@@ -209,6 +209,29 @@ const members = load("members.js", sandbox);
   assert(by("", "", "rank", -1)[0] === "ThreeTrees" && by("", "", "power", -1)[0] === "KKenny", "member sorting");
   assert(by("", "", "power", -1).slice(-2).sort().join() === "Lord Peterson,Mannyflowers" && by("", "", "power", 1).slice(-2).sort().join() === "Lord Peterson,Mannyflowers", "missing values stay last both ways");
   assert(by("dan", "R4", "name", 1).join() === "Danimals", "member search and rank filter");
+  // Join dates and past members.
+  const ship = load("membership.js", sandbox);
+  sandbox.KozMembership = ship;
+  read("membership").forEach(function (c) {
+    const newest = JSON.parse(fs.readFileSync(path.join(sets, "members", "2026-12-21T1637.json"), "utf8")).members.map(function (m) { return m.name; });
+    const day = function (d) { return d === null || (data.parseStamp(d) || {}).dayOnly; };
+    c.members.forEach(function (m) { assert(m.joined && day(m.joined) && m.joined <= ship.serverDay(c.capturedAt), "join date of " + m.name); });
+    c.past.forEach(function (m) { assert(day(m.joined) && day(m.left) && (!m.joined || !m.left || m.joined <= m.left) && !c.members.some(function (x) { return x.name === m.name; }), "past member " + m.name); });
+    if (c.capturedAt === "2026-12-21T18:55:00-07:00") assert(newest.every(function (n) { return c.members.some(function (m) { return m.name === n; }); }) && newest.length === c.members.length, "every member on the Dec 21 list has a join date");
+  });
+  const crowd = ship.build({ members: [["Dec", "2026-12-30"], ["Jan", "2027-01-02"], ["Nov", "2026-11-08"], ["Back", "2026-12-15"]].map(function (m) { return { name: m[0], joined: m[1] }; }), past: [{ name: "Gone", joined: null, left: "2026-12-19" }], earlier: [{ name: "Back", left: "2026-12-11" }] }, { members: [{ name: "New" }] });
+  const belong = function (on, dir) {
+    return table.pick(["Nov", "Jan", "Dec", "Gone", "New", "Back"].map(function (n) { return { name: n }; }), { state: { on: on, sort: "joined", dir: dir }, people: crowd, nameOf: function (m) { return m.name; }, cols: [{ key: "joined", value: function (m) { return crowd.joined(m.name); } }] }).map(function (m) { return m.name; }).join();
+  };
+  assert(belong({}, -1) === "Jan,Dec,Back,Nov,New" && belong({}, 1) === "Nov,Back,Dec,Jan,New", "join dates sort straight through a new year, and past members stay out");
+  assert(belong({ past: "1" }, 1).includes("Gone"), "past members show when asked for");
+  assert(ship.within("2026-12-20", 15, Date.parse("2027-01-04T12:00:00Z")) && !ship.within("2026-12-19", 15, Date.parse("2027-01-04T12:00:00Z")) && !ship.within(null, 90, Date.now()), "the last 15 days cross the year, and an unknown date is never recent");
+  assert(ship.serverDay("2026-12-21T17:00:00-07:00") === "2026-12-22" && ship.serverDay("2026-12-21T16:59:00-07:00") === "2026-12-21", "a server day starts at 5 PM Mountain Time");
+  assert(crowd.at("Dec", "2026-12-30") === false && crowd.at("Dec", "2026-12-31") === true && crowd.at("Back", "2026-12-13") === false && crowd.at("Back", "2026-12-09") === null && crowd.at("Gone", "2026-12-20") === false && crowd.past("Gone") && !crowd.past("New"), "who was a member on a day");
+  const raids = ["2026-12-20", "2026-12-08"].map(function (d) { return { run: d, startedAt: d + "T17:30:00-07:00" }; });
+  const did = function (name, damage) { return raids.map(function (e) { return marshal.score({ name: name, damage: damage }, e, raids, crowd); }).join(); };
+  assert(did("Nov", { "2026-12-20": 7 }) === "7,0" && did("Back", {}) === "0," && did("Gone", { "2026-12-08": 4 }) === ",4", "0 is a member without a score, nothing is someone who wasn't a member");
+  ["duel.js", "vanguard.js", "members.js", "captains.js", "goldmine.js"].forEach(function (f) { const src = fs.readFileSync(path.join(staff, f), "utf8"); assert(!/[✘✗✕]/.test(src) && /members\.(notIn|pastNote)/.test(src), f + " marks people not in the alliance with an asterisk and explains it"); });
   const pageFiles = ["members.js", "duel.js", "goldmine.js", "vanguard.js", "worldboss.js", "captains.js"].map(function (f) { return fs.readFileSync(path.join(staff, f), "utf8"); });
   pageFiles.forEach(function (src) { assert((src.match(/KozTable\.create\(/g) || []).length === (src.match(/updated: /g) || []).length, "every table says when it was updated"); });
   assert(fs.readFileSync(path.join(staff, "table.js"), "utf8").includes("KozUI.updated(o.updated)"), "the shared table shows the date");
