@@ -137,6 +137,19 @@
     return node;
   }
 
+  // Short instructions beside a table, or folded up above it when the page is too narrow (.beside in app.css), so they
+  // never push the table down. o: { title, link { href, label }, items [text], state }. The link opens in a new tab.
+  // state is the page's own object, so the panel stays the way the reader left it when the page is drawn again.
+  const ROOMY = "(min-width: 1101px)";
+  function guide(o) {
+    const open = o.state.open == null ? root.matchMedia(ROOMY).matches : o.state.open;
+    return make("details", { class: "guide", open: open ? "" : null }, [
+      make("summary", { onclick: function () { o.state.open = !this.parentNode.open; } }, [o.title]),
+      make("a", { href: o.link.href, target: "_blank", rel: "noopener" }, [o.link.label]),
+      make("ul", {}, o.items.map(function (x) { return make("li", {}, [x]); }))
+    ]);
+  }
+
   // What stands in for a page or table whose data is missing.
   function missing(text) { return make("p", { class: "err", role: "alert" }, [text]); }
 
@@ -200,5 +213,5 @@
     })));
   }
 
-  return { make: make, updated: updated, heading: heading, tabs: tabs, switcher: switcher, dropdown: dropdown, float: float, hold: hold, missing: missing, badge: badge, result: result, card: card, facts: facts, places: places, watch: watch, banner: banner, menu: menu };
+  return { make: make, updated: updated, heading: heading, tabs: tabs, switcher: switcher, dropdown: dropdown, float: float, hold: hold, guide: guide, missing: missing, badge: badge, result: result, card: card, facts: facts, places: places, watch: watch, banner: banner, menu: menu };
 });

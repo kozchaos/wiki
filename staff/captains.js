@@ -7,6 +7,7 @@
 })(typeof self !== "undefined" ? self : this, function (root) {
   const members = { q: "", on: {}, sort: "last", dir: -1 };
   const days = { q: "", on: {}, sort: "date", dir: 1 };
+  const helping = {};
   let show = "schedule";
 
   // The log may drop old entries, so every capture is read and repeats are dropped.
@@ -161,7 +162,6 @@
       const time = function (at) { return new Date(at).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" }); };
       return root.KozTable.create({
         rows: rows, state: days, search: "captain-q", nameOf: function (p) { return p.name || ""; },
-        aside: make("a", { href: root.KozRotation.LINK, target: "_blank", rel: "noopener" }, [t("captains.update")]),
         notes: [rows.some(function (p) { return p.name && gone(p.name); }) ? t("members.notIn") : null, plan && plan.skipped ? t("captains.skipped", { n: plan.skipped }) : null],
         updated: both,
         tie: function (a, b) { return a.date.localeCompare(b.date) || String(a.at).localeCompare(String(b.at)); },
@@ -183,6 +183,11 @@
     const VIEWS = { schedule: ["captains.schedule", dayTable], members: ["captains.member", memberTable] };
     if (VIEWS[low]) show = low;
     let table = null;
+    const help = root.KozUI.guide({
+      title: t("captains.helpTitle"), state: helping, link: { href: root.KozRotation.LINK, label: t("captains.update") },
+      items: [t("captains.helpAccess"), t("captains.helpPick"), t("captains.helpNew"), t("captains.helpClear"), t("captains.helpShown")]
+    });
+    const beside = make("div", { class: "beside" }, [help]);
     let views = make("span");
     if (plan && !plan.live) page.append(root.KozUI.missing(t("captains.sheetDown", { date: root.KozData.formatStamp(plan.capturedAt, lang, true, true) })));
     page.append(make("div", { class: "views" }, [views]));
@@ -193,8 +198,9 @@
       views.replaceWith(now);
       views = now;
       const next = VIEWS[show][1]();
+      help.hidden = show !== "schedule";
       if (table) table.replaceWith(next);
-      else page.append(next);
+      else { beside.append(next); page.append(beside); }
       table = next;
       if (focus) page.querySelector(focus).focus();
     }
