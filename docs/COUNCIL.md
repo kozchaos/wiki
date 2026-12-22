@@ -96,6 +96,7 @@ Officers keep the planned captains in a Google Sheet, so a change needs no relea
 - The page needs the headings Date and Captain, and dates in that format. Otherwise it shows the newest `captain-schedule` file and says so. A row whose date is missing, wrong or listed twice is skipped, and the page says how many were.
 - Any name is accepted. One that isn't on the newest member list gets a note.
 - The game's log wins: the sheet is ignored for a day the log has. For days since the log was last read, the sheet's captain shows as not in the log yet, and doesn't count as a turn.
+- The panel beside the schedule links to the sheet and explains how to update it. Change its texts (`captains.help...` in `staff/i18n.js`) when the way it works changes.
 - The Members tab feeds the dropdown. Update it with each member capture.
 
 ### Calculated fields
