@@ -30,7 +30,7 @@ const px = function (n) { return get("text-" + n).value; };
 
 const tokens = {
   name: "KOZ Council", version: 1,
-  meta: { source: "github", repo: "kozchaos/wiki", ref: "council", paths: { tokens: ["staff/tokens.css"], docs: ["docs/design"], fonts: ["docs/design/fonts"], assets: ["assets/koz-chaos-logo.png"] } },
+  meta: { source: "github", repo: "kozchaos/wiki", ref: "main", paths: { tokens: ["staff/tokens.css"], docs: ["docs/design"], fonts: ["docs/design/fonts"], assets: ["assets/koz-chaos-logo.png"] } },
   color: { themes: [{ id: "light", name: "Light" }, { id: "dark", name: "Dark" }], tokens: color },
   type: {
     fonts: [{ family: "Cinzel", file: "fonts/Cinzel-700.woff2", weight: "700", style: "normal" }].concat(["400", "600", "700"].map(function (w) { return { family: "Source Sans 3", file: "fonts/SourceSans3-" + w + ".woff2", weight: w, style: "normal" }; })),
@@ -38,21 +38,22 @@ const tokens = {
     groups: [
       { name: "Headings", family: "title", styles: [
         style("banner", "40px", 700, 1.05, "The site name in the banner. It shrinks with the window, down to 26px.", "The [KOZ] Chaos Council"),
-        style("title", px("title"), 700, 1.2, "The page title. 26px on a phone.", "Captain's Log"),
-        style("section", px("section"), 700, 1.2, "A heading inside a page.", "Low activity"),
-        style("card", px("menu"), 700, 1.2, "A card title.", "Alliance Duel")] },
+        style("title", px("title"), 700, 1.2, "A guide page's title, and the sign-in box. 26px on a phone.", "Sign in"),
+        style("section", px("section"), 700, 1.2, "A heading inside a guide page.", "Who is KOZ"),
+        style("menu", px("menu"), 700, 1.2, "The sidebar menu.", "Captain's Log")] },
       { name: "Text", family: "text", styles: [
-        style("menu", px("menu"), 600, 1.5, "Main menu.", "Dashboard"),
-        style("body", px("body"), 400, 1.5, "Body text and table cells.", "Group B, Dec 11"),
-        style("name", px("body"), 600, 1.5, "The name column and tabs.", "Alliance Duel"),
-        style("heading", px("body"), 700, 1.2, "Table headers and values in a card.", "Daily average"),
+        style("heading", px("heading"), 700, 1.2, "A table or section title on a council page.", "Event records"),
+        style("card", px("card"), 700, 1.2, "A card title.", "Alliance Duel"),
+        style("body", px("body"), 400, 1.5, "Body text, table cells and tabs.", "Group B, Dec 11"),
+        style("name", px("body"), 600, 1.5, "The name column.", "Calloway"),
+        style("header", px("body"), 700, 1.2, "Table headers, the current tab and values in a card.", "Daily average"),
         style("control", px("control"), 400, 1.5, "Table controls, inputs and name lists.", "Rank: All"),
         style("badge", px("small"), 700, 1.5, "Ranks and tiers.", "R4"),
         style("small", px("small"), 400, 1.35, "Dates and notes.", "Updated Dec 15, 11:16 PM")] }
     ]
   },
   spacing: family("space-"), radius: family("radius-"), shadow: family("shadow-"),
-  textSizes: sizes, heights: family("height-"), layout: family("gutter")
+  textSizes: sizes, heights: family("height-"), layout: { tokens: family("gutter").tokens.concat(family("width-").tokens) }
 };
 const placed = [color, tokens.spacing.tokens, tokens.radius.tokens, tokens.shadow.tokens, sizes.tokens, tokens.heights.tokens, tokens.layout.tokens, family("font-").tokens].reduce(function (n, l) { return n + l.length; }, 0);
 const lines = (base.match(/^  --/gm) || []).length;
@@ -70,8 +71,11 @@ write("tokens.css", "/* KOZ Council — generated from tokens.json */\n:root, [d
 const phone = /@media[^]*$/.exec(read("staff/tokens.css"))[0];
 write("components/bundle.css", "/* From staff/app.css in kozchaos/wiki. Change it there. */\n:root { color-scheme: light; }\n[data-theme=\"dark\"] { color-scheme: dark; }\n" + phone + read("staff/app.css"));
 
-const script = "/* From staff/ in kozchaos/wiki: data.js, i18n.js, ui.js and table.js. Change them there. */\n" +
-  ["data.js", "i18n.js", "ui.js", "table.js"].map(function (f) { return read("staff/" + f); }).join("\n") + "\nwindow.KozCouncil = { ui: KozUI, table: KozTable, data: KozData, i18n: KozI18n };\n";
+const script = "/* From staff/ in kozchaos/wiki: data.js, membership.js, i18n.js, ui.js and table.js. Change them there. */\n" +
+  // A table fits itself inside a ResizeObserver, and the browser reports that as a notice. The site can ignore it, but
+  // the design system's page takes any notice for a failed example, so there the fitting waits for the next frame.
+  "window.ResizeObserver = class extends window.ResizeObserver { constructor(done) { super((...x) => requestAnimationFrame(() => done(...x))); } };\n" +
+  ["data.js", "membership.js", "i18n.js", "ui.js", "table.js"].map(function (f) { return read("staff/" + f); }).join("\n") + "\nwindow.KozCouncil = { ui: KozUI, table: KozTable, data: KozData, membership: KozMembership, i18n: KozI18n };\n";
 if (/<\/script|<!--/.test(script)) { console.error("The bundle holds text that would break a page."); process.exit(1); }
 write("components/bundle.js", script);
 

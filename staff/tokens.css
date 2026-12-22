@@ -24,7 +24,7 @@
   /* Purple: the council's own color */
   --brand: #3b1f6b; /* Main button, checkboxes and the foot of the banner. Same in light and dark. */
   --accent: light-dark(#5a2f9e, #c4a6f5); /* Links, the current tab, the sorted column, chosen controls and the focus ring on a page. */
-  --on-brand: #fff7ef; /* Text on brand, banner-top, menu and menu-on. */
+  --on-brand: #fff7ef; /* Text on brand and banner-top. */
   --banner-top: #2a1450; /* Top of the banner, fading down to brand. */
   --veil-edge: #ffffff66; /* Border of a button on the banner. */
 

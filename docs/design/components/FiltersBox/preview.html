@@ -1,0 +1,29 @@
+<!-- @dsCard group="Tables and values" height=476 -->
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><style>body { padding: 16px; min-height: 444px; box-sizing: border-box; }</style></head>
+<body>
+<script>
+const { ui, table, membership, data } = KozCouncil;
+const day = n => membership.serverDay(Date.now() - n * 864e5);
+const captured = new Date(Date.now() - 864e5).toISOString().slice(0, 19) + "Z";
+const crew = [["Ashgrove", "R5", 79.7e6, 80], ["Bram Holt", "R4", 68.2e6, 74], ["Calloway", "R4", 58e6, 41], ["Dunmere", "R3", 54.7e6, 26], ["Ember Vale", "R3", 41.3e6, 12], ["Fenwick", "R2", 33.9e6, 3]];
+const people = membership.build({ capturedAt: captured, members: crew.map(([name, , , n]) => ({ name, joined: day(n) })), past: [{ name: "Garrow", joined: day(60), left: day(9) }] });
+const rows = crew.concat([["Garrow", "R1", 21.4e6]]).map(([name, rank, power]) => ({ name, rank, power }));
+const date = (m, v) => v ? data.formatStamp(v, "en") : "\u2013";
+
+document.body.append(table.create({
+  rows, people, state: { q: "", on: { past: "1" }, sort: "power", dir: -1 }, search: "q", nameOf: m => m.name, updated: [["", captured]],
+  notes: [s => s.on.past ? "* Not in the alliance" : null],
+  cols: [
+    { key: "name", label: "Name", name: true, asc: true, value: m => m.name, cell: m => m.name + (people.past(m.name) ? "*" : "") },
+    { key: "rank", label: "Rank", value: m => m.rank, cell: m => ui.badge(m.rank) },
+    { key: "power", label: "Power", num: true, value: m => m.power, cell: m => (m.power / 1e6).toFixed(1) + "M" },
+    { key: "joined", label: "Joined", num: true, value: m => people.joined(m.name), cell: date },
+    { key: "left", label: "Left", num: true, only: s => !!s.on.past, value: m => people.left(m.name), cell: date }
+  ]
+}));
+setTimeout(() => document.getElementById("more-filters").click(), 100);
+</script>
+</body>
+</html>

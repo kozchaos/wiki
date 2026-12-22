@@ -1,5 +1,7 @@
-Level 2: the pages or views of one section, as underlined text beside the page title.
+Level 2: the pages of one section, the first row of every page.
 
-- Call `ui.heading(title, ui.tabs(label, items))`. Items are `{ label, href, on }` for pages, or `{ key, label, on, click }` for views of the same page.
-- Use tabs when people choose between whole pages or tables. If the same table stays and only its rows change, use a Filter or a Switch.
-- Always on the title line, on the left, so there is room for more.
+- Call `ui.tabs(label, items)`. Items are `{ label, href, on }`. The council's frame, in `staff/app.js`, adds them to every page by itself.
+- Every page has them, even when its section has only one page. A new event is a new tab.
+- They sit on a 3px `head` line across the page. The current tab is bold, in `accent` on a `tint` fill.
+- When the same table stays and only its rows or view change, use a Filter or a Switch.
+- On a phone the row scrolls sideways, with the current tab in view.

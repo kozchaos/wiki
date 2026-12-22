@@ -261,6 +261,18 @@ const members = load("members.js", sandbox);
   assert(!/font-size: \d/.test(css) && !/border-radius: [1-9]/.test(css), "app.css takes text sizes and corners from tokens.css");
   pageFiles.forEach(function (src) { assert(!/class: "(badge|card|tabs|switch|dd|win|loss|title)\b/.test(src), "pages use the shared pieces in ui.js"); });
 
+  // The design system builds from this repo, and its examples only use values and pieces that exist.
+  const guides = path.join(root, "docs", "design", "components");
+  fs.readdirSync(guides).forEach(function (name) {
+    const example = fs.readFileSync(path.join(guides, name, "preview.html"), "utf8");
+    [...example.matchAll(/var\((--[a-z0-9-]+)\)/g)].forEach(function (m) { assert(named.has(m[1]), name + "'s example uses " + m[1] + ", which tokens.css doesn't set"); });
+    assert(name === "Cover" || fs.existsSync(path.join(guides, name, "README.md")), name + " has a guide");
+  });
+  const built = fs.mkdtempSync(path.join(require("os").tmpdir(), "koz-design-"));
+  const build = require("child_process").spawnSync(process.execPath, [path.join(root, "tools", "build-design-system.cjs"), built], { encoding: "utf8" });
+  assert(build.status === 0, "the design system builds: " + build.stderr);
+  fs.rmSync(built, { recursive: true, force: true });
+
   const deploy = fs.readFileSync(path.join(root, ".github", "workflows", "deploy.yml"), "utf8");
   assert(deploy.includes("node tests/regression.cjs"), "workflow runs regression tests");
   assert(deploy.includes("cp -r staff _site/staff"), "published site includes the council");
