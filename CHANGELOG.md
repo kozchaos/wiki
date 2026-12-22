@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Design system: a guide page for the Filters box, and the menu, tabs, table and type guides brought up to the current design. The tests now build it.
+
 ## v3.2.0 (2026-12-21)
 
 - Council: the Members table has a Joined column. Dates are the game's server days and sort through the new year.
