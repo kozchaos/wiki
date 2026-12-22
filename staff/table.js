@@ -85,11 +85,12 @@
         const box = make("input", { type: "radio", name: "joined", id: "joined-" + (n || "all"), onchange: function () { set("joined", n); } });
         return { n: n, box: box, label: make("label", { class: "check" }, [box, n ? t("members.lastDays", { n: n }) : t("members.all")]) };
       });
-      const past = make("input", { type: "checkbox", id: "show-past", onchange: function () { set("past", past.checked ? "1" : ""); } });
+      // Always listed, so the box looks the same on every table. With nobody to show it is greyed out, at 0.
       const gone = new Set(o.rows.map(o.nameOf).filter(o.people.past)).size;
+      const past = make("input", { type: "checkbox", id: "show-past", disabled: gone ? null : "", onchange: function () { set("past", past.checked ? "1" : ""); } });
       const panel = make("div", { class: "pop filterbox", role: "group", "aria-label": t("table.filters"), hidden: "", onkeydown: function (e) { if (e.key === "Escape") { show(false); button.focus(); } } }, [
         make("fieldset", {}, [make("legend", {}, [t("members.joined")])].concat(radios.map(function (r) { return r.label; }))),
-        gone ? make("label", { class: "check" }, [past, t("members.past"), make("small", {}, [String(gone)])]) : null
+        make("label", { class: "check" + (gone ? "" : " none") }, [past, t("members.past"), make("small", {}, [String(gone)])])
       ]);
       function show(yes) {
         panel.hidden = !yes;
@@ -103,11 +104,11 @@
       }
       function mark() {
         const on = s.on || {};
-        const n = (on.joined ? 1 : 0) + (on.past ? 1 : 0);
+        const n = (on.joined ? 1 : 0) + (on.past && gone ? 1 : 0);
         count.textContent = n ? String(n) : "";
         holder.classList.toggle("on", n > 0);
         radios.forEach(function (r) { r.box.checked = r.n === (on.joined || ""); });
-        past.checked = !!on.past;
+        past.checked = !!on.past && gone > 0;
       }
       root.KozUI.hold(panel);
       return { panel: panel, holder: holder, show: show, mark: mark };

@@ -111,6 +111,7 @@ small { font-size: var(--text-small); font-weight: 400; }
 .filterbox { right: auto; width: 230px; }
 .filterbox fieldset { margin: 0; padding: 0 0 var(--space-8); border: 0; border-bottom: 1px solid var(--line); }
 .filterbox legend { padding: 0 0 var(--space-4); font-size: var(--text-control); font-weight: 700; }
+.filterbox .none { color: var(--mute); cursor: default; }
 .filterbox small { margin-left: auto; color: var(--mute); }
 .dd.more > button b:empty { display: none; }
 
