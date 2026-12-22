@@ -118,7 +118,7 @@ small { font-size: var(--text-small); font-weight: 400; }
 /* The table: purple shades of its own, apart from the page, cards and sidebar */
 .tbl { border: 1px solid var(--rule); border-radius: var(--radius-panel); background: var(--table); overflow: clip; }
 .tbl table { table-layout: fixed; border-collapse: separate; border-spacing: 0; }
-.tbl th, .tbl td { padding: var(--space-8) var(--space-10); text-align: left; vertical-align: middle; font-weight: 400; white-space: nowrap; }
+.tbl th, .tbl td { padding: var(--space-row) var(--space-10); text-align: left; vertical-align: middle; font-weight: 400; white-space: nowrap; }
 .tbl tbody tr > * { background: var(--table); border-top: 1px solid var(--rule); }
 .tbl tbody tr:nth-child(even) > * { background: var(--stripe); }
 .tbl tbody tr:first-child > * { border-top: 0; }
@@ -188,7 +188,7 @@ small { font-size: var(--text-small); font-weight: 400; }
 .card h3 a:hover { text-decoration: underline; }
 .card .updated { margin: auto 0 0; padding: var(--space-8) var(--space-16); border-top: 1px solid var(--rule); text-align: left; }
 .card dl, .card ol { margin: 0; padding: 0; list-style: none; }
-.card dl div, .card li { display: flex; justify-content: space-between; gap: var(--space-12); padding: var(--space-8) var(--space-16); border-top: 1px solid var(--rule); }
+.card dl div, .card li { display: flex; justify-content: space-between; gap: var(--space-12); padding: var(--space-row) var(--space-16); border-top: 1px solid var(--rule); }
 .card dl div:first-child, .card li:first-child, .card h3 + .watch { border-top: 0; }
 .card dl div:nth-child(even), .card li:nth-child(even), .card .watch:nth-child(odd) { background: var(--stripe); }
 .card dt { color: var(--mute); }
@@ -200,7 +200,7 @@ small { font-size: var(--text-small); font-weight: 400; }
 .card li::before { content: counter(place); width: 20px; color: var(--mute); font-variant-numeric: tabular-nums; }
 .card li b, .card dd { font-variant-numeric: tabular-nums; }
 section.card > :nth-last-child(2) { margin-bottom: -1px; border-bottom: 1px solid var(--rule); }
-.watch { padding: var(--space-8) var(--space-16); border-top: 1px solid var(--rule); }
+.watch { padding: var(--space-row) var(--space-16); border-top: 1px solid var(--rule); }
 .watch > a, .watch > div { display: flex; justify-content: space-between; gap: var(--space-12); }
 .watch > a { font-weight: 600; }
 .watch b { font-variant-numeric: tabular-nums; }
@@ -242,5 +242,21 @@ section.card > :nth-last-child(2) { margin-bottom: -1px; border-bottom: 1px soli
   .tbl th, .tbl td { padding: var(--space-8) var(--space-8); }
   .tbl thead th { padding: 0; }
   .tbl thead button { padding: var(--space-8); font-size: var(--text-small); }
+}
+/* Computers: the fixed sizes that go with the smaller text in tokens.css */
+@media (min-width: 861px) {
+  .banner { min-height: 128px; padding-left: 150px; }
+  .banner .logo { left: 20px; top: 8px; height: 112px; }
+  .tr svg { width: 14px; height: 14px; }
+  input[type=checkbox], input[type=radio], .info i { width: 17px; height: 17px; }
+  .bar { min-height: 34px; }
+  .bar input[type=search] { flex-basis: 140px; max-width: 190px; }
+  .bar.measure input[type=search] { width: 140px; }
+  .pop { width: 260px; }
+  .filterbox { width: 200px; }
+  .tip { width: min(330px, 100%); }
+  .pop .check { min-height: 28px; }
+  .tbl thead button { min-height: 40px; }
+  .badge { min-height: 21px; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
