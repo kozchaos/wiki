@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Council: the Duel week of Dec 14 now has KOZ's Thursday and Friday, from a member's report. Days on file for only one alliance show a dash for the other.
+
 ## v3.1.0 (2026-12-21)
 
 - Council: World Boss tab on Events, starting with Tusk Berserker on Dec 21: both kingdoms' damage and the top 100 players.
