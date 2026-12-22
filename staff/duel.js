@@ -39,6 +39,11 @@
     return capture.players.reduce(function (s, p) { return s + (p.alliance === tag && p.days[i] != null ? p.days[i] : 0); }, 0);
   }
 
+  // Whether a day's points are on file for an alliance. A report can cover one alliance and not the other.
+  function covered(capture, tag, i) {
+    return capture.days[i] !== "none" && capture.players.some(function (p) { return p.alliance === tag && p.days[i] != null; });
+  }
+
   function validRule(r) {
     const num = function (v) { return typeof v === "number" && Number.isFinite(v) && v > 0; };
     return !!r && num(r.top) && num(r.active) && num(r.engaged) && r.top > r.active && r.active > r.engaged &&
@@ -106,8 +111,8 @@
         DAYS.map(function (d, i) {
           return { key: d, label: t("duel." + d), num: true, sub: function () { return capture.days[i] === "open" ? t("duel.open") : ""; },
             value: function (p) { return p.days[i]; },
-            cell: function (p, v) { return v == null ? (capture.days[i] === "none" ? "–" : "✘") : points(v); },
-            title: function (p, v) { return v != null ? num(v) : capture.days[i] === "none" ? null : t("duel.notIn"); } };
+            cell: function (p, v) { return v == null ? (covered(capture, p.alliance, i) ? "✘" : "–") : points(v); },
+            title: function (p, v) { return v != null ? num(v) : covered(capture, p.alliance, i) ? t("duel.notIn") : null; } };
         }),
         { key: "total", label: t("duel.total"), num: true, value: function (p) { return p.total; }, cell: function (p, v) { return make("b", {}, [points(v)]); }, title: function (p, v) { return num(v); } },
         { key: "avg", label: t("duel.avg"), num: true, value: function (p) { return average(p, capture); }, cell: function (p, v) { return v == null ? "–" : points(v); } },
@@ -119,13 +124,15 @@
     function pinned() {
       const totals = capture.alliances.map(function (a) {
         if (!has(a)) return null;
-        const d = DAYS.map(function (x, i) { return capture.days[i] === "none" ? null : dayTotal(capture, a.tag, i); });
+        const d = DAYS.map(function (x, i) { return covered(capture, a.tag, i) ? dayTotal(capture, a.tag, i) : null; });
         return d.concat(d.reduce(function (s, v) { return s + (v || 0); }, 0));
       });
+      // Week totals only compare when both alliances have the same days on file.
+      const even = totals.length === 2 && totals.every(Boolean) && DAYS.every(function (x, i) { return (totals[0][i] == null) === (totals[1][i] == null); });
       return capture.alliances.map(function (a, row) {
         const other = totals[1 - row];
         const cells = (totals[row] || [null, null, null, null, null, null, null]).map(function (v, i) {
-          return v == null ? "–" : make("span", { class: other && v > other[i] ? "ahead" : null, title: num(v) }, [points(v)]);
+          return v == null ? "–" : make("span", { class: other && other[i] != null && (i < DAYS.length || even) && v > other[i] ? "ahead" : null, title: num(v) }, [points(v)]);
         });
         return [make("span", {}, [full(a), totals[row] ? null : make("small", {}, [" " + t("duel.noOpponent")])])].concat(cells, [""], tiersOn ? [""] : []);
       });
@@ -203,5 +210,5 @@
     return page;
   }
 
-  return { view: view, full: full, seenDays: seenDays, noPoints: noPoints, tierOf: tierOf, average: average, dayTotal: dayTotal, validRule: validRule, points: points, RULE: RULE, DAYS: DAYS };
+  return { view: view, full: full, seenDays: seenDays, noPoints: noPoints, tierOf: tierOf, average: average, covered: covered, dayTotal: dayTotal, validRule: validRule, points: points, RULE: RULE, DAYS: DAYS };
 });

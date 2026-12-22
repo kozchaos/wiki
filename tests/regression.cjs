@@ -215,6 +215,8 @@ const members = load("members.js", sandbox);
   const off = function (text) { return members.daysOff({ lastLogin: text }); };
   assert(off("Online") === 0 && off("23h ago") === 0 && off("1d ago") === 1 && off("3d ago") === 3 && off(null) === null, "days offline");
   assert(members.LOW["offline-3"]({ lastLogin: "5d ago" }) && !members.LOW["offline-2"]({ lastLogin: "5d ago" }) && !members.LOW["no-donations"]({ donations: null }), "low activity lists");
+  const half = { days: ["final", "final", "none", "none", "none", "none"], players: [{ alliance: "KOZ", days: [1, 2] }, { alliance: "X", days: [3, null] }] };
+  assert(duel.covered(half, "KOZ", 1) && duel.covered(half, "X", 0) && !duel.covered(half, "X", 1) && !duel.covered(half, "KOZ", 2), "a Duel day can be on file for one alliance only");
   const part = { days: ["final", "final", "open", "none", "none", "none"] };
   assert(duel.seenDays(part).join() === "mon,tue,wed", "low activity covers closed days and the open one");
   assert(duel.noPoints({ days: [null, 0, 9, null, null, null] }, "tue") && !duel.noPoints({ days: [null, 0, 9, null, null, null] }, "mon"), "no points counts only days the player was in");
