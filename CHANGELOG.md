@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+- Council: World Boss tab on Events, starting with Tusk Berserker on Dec 21: both kingdoms' damage and the top 100 players.
+- Council: new data through Dec 21. Members, power, kills, donations, captains, Vanguard Marshal (Dec 18 and 20), Gold Mine (Dec 17 and 18) and the Duel's Monday against [NITE] Nighthorde.
+- Council: on phones, the chosen page tab is always in view.
+- Council: Oh Hi and sugey nohav keep their history from before they changed names.
+
 ## v3.0.0 (2026-12-21)
 
 - One design for the wiki and the council: the same banner, sidebar, page tabs, colors and tables, from one set of design values.
