@@ -35,7 +35,7 @@ input:not([type=checkbox], [type=radio]) { min-height: var(--height-touch); padd
 .dd > button b { color: var(--ink); font-weight: 600; }
 .dd.on > button b { color: inherit; }
 .dd > button::after { content: ""; width: 7px; height: 7px; margin: -4px 1px 0 var(--space-4); border: solid currentColor; border-width: 0 2px 2px 0; transform: rotate(45deg); }
-.dd ul { position: absolute; left: 0; top: calc(100% + var(--space-4)); z-index: 7; min-width: 100%; max-height: 320px; margin: 0; padding: var(--space-4); overflow: auto; overscroll-behavior: contain; list-style: none; background: var(--bg); border: 1px solid var(--edge); border-radius: var(--radius-panel); box-shadow: var(--shadow-float); }
+.dd ul { position: absolute; left: 0; top: calc(100% + var(--space-4)); z-index: 7; min-width: 100%; max-height: 320px; margin: 0; padding: var(--space-4); overflow: auto; list-style: none; background: var(--bg); border: 1px solid var(--edge); border-radius: var(--radius-panel); box-shadow: var(--shadow-float); }
 .dd ul.end { left: auto; right: 0; }
 .dd ul[hidden] { display: none; }
 .dd li { display: flex; align-items: center; justify-content: space-between; gap: var(--space-24); min-height: var(--height-control); padding: 0 var(--space-12); border-radius: var(--radius-small); white-space: nowrap; cursor: pointer; }
@@ -102,7 +102,7 @@ small { font-size: var(--text-small); font-weight: 400; }
 .updated { margin: 0; color: var(--mute); font-size: var(--text-small); line-height: 1.35; text-align: right; }
 .updated span { display: block; }
 .block { position: relative; }
-.pop { position: absolute; right: 0; z-index: 7; display: grid; gap: var(--space-12); width: 300px; padding: var(--space-16); overflow-y: auto; overscroll-behavior: contain; background: var(--bg); border: 1px solid var(--edge); border-radius: var(--radius-panel); box-shadow: var(--shadow-float); }
+.pop { position: absolute; right: 0; z-index: 7; display: grid; gap: var(--space-12); width: 300px; padding: var(--space-16); overflow-y: auto; background: var(--bg); border: 1px solid var(--edge); border-radius: var(--radius-panel); box-shadow: var(--shadow-float); }
 .pop[hidden] { display: none; }
 .pop p { margin: 0; color: var(--mute); font-size: var(--text-small); line-height: 1.4; }
 .pop label { display: grid; gap: var(--space-4); font-size: var(--text-control); }
