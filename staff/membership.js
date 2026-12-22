@@ -32,7 +32,9 @@
     // the server day does, so joining that same day counts as after it.
     function at(name, day) {
       if (past(name)) {
-        if (left(name) && day > left(name)) return false;
+        // An exit from before the log starts has no date, only the day it had happened by.
+        const out = left(name) || (gone[name] && gone[name].leftBy);
+        if (out && day > out) return false;
         return joined(name) ? day > joined(name) : null;
       }
       if (!joined(name) || day > joined(name)) return joined(name) ? true : null;

@@ -4,7 +4,7 @@
 
 - Council: the Members table has a Joined column. Dates are the game's server days and sort through the new year.
 - Council: a Filters box on every table with a row per member, with Joined (last 15, 30, 60 or 90 days) and Past members, who are left out until asked for.
-- Council: in Vanguard Marshal's records, 0 is a member with no score and a dash is someone who wasn't in the alliance then.
+- Council: one mark, an asterisk, for anyone not in the alliance: beside a past member's name, and in Vanguard Marshal and Duel columns for events and days they weren't there. It replaces the X in the Duel. A member with no score in Vanguard Marshal shows 0.
 
 ## v3.1.1 (2026-12-21)
 

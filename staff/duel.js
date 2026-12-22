@@ -113,7 +113,7 @@
         DAYS.map(function (d, i) {
           return { key: d, label: t("duel." + d), num: true, sub: function () { return capture.days[i] === "open" ? t("duel.open") : ""; },
             value: function (p) { return p.days[i]; },
-            cell: function (p, v) { return v == null ? (covered(capture, p.alliance, i) ? "✘" : "–") : points(v); },
+            cell: function (p, v) { return v == null ? (covered(capture, p.alliance, i) ? "*" : "–") : points(v); },
             title: function (p, v) { return v != null ? num(v) : covered(capture, p.alliance, i) ? t("duel.notIn") : null; } };
         }),
         { key: "total", label: t("duel.total"), num: true, value: function (p) { return p.total; }, cell: function (p, v) { return make("b", {}, [points(v)]); }, title: function (p, v) { return num(v); } },
@@ -196,8 +196,10 @@
       // The other alliance's joins aren't on file, so only KOZ has the Filters box.
       const ours = state.side === "KOZ" && people;
       const some = ours && capture.players.some(gone);
+      // One mark for everyone who wasn't in the alliance: beside a name now, in a day's column then.
+      const marked = capture.players.some(function (p) { return p.alliance === state.side && p.days.some(function (v, i) { return v == null && covered(capture, p.alliance, i); }); });
       const next = root.KozTable.create({
-        people: ours || null, notes: some ? [function (s) { return s.on && s.on.past ? t("vanguard.left") : t("members.hidden"); }] : null,
+        people: ours || null, notes: some || marked ? [function (s) { return marked || (s.on && s.on.past) ? t("members.notIn") : null; }, function (s) { return some && !(s.on && s.on.past) ? t("members.hidden") : null; }] : null,
         rows: capture.players.filter(function (p) { return p.alliance === state.side; }), cols: columns(), state: state, search: "duel-q",
         nameOf: function (p) { return p.name; },
         tie: function (a, b) { return b.total - a.total || a.name.localeCompare(b.name); },

@@ -58,7 +58,7 @@
           return t(b.win ? "mine.turnoutWin" : "mine.turnoutLoss", { g: b.group, picked: groups.members.filter(function (m) { return m.group === b.group; }).length, played: b.players });
         }).join(" ")])]),
       root.KozTable.create({
-        people: people, notes: people ? [function (s) { return s.on && s.on.past ? t("vanguard.left") : t("members.hidden"); }] : null,
+        people: people, notes: people ? [function (s) { return s.on && s.on.past ? t("members.notIn") : t("members.hidden"); }] : null,
         rows: groups.members, state: picks, search: "mine-q", nameOf: function (m) { return m.name; }, updated: [["", groups.capturedAt]],
         tie: function (a, b) { return b.power - a.power; },
         // With no filter the table shows who was picked; everyone else is one choice away.

@@ -71,7 +71,8 @@ One design system for the KOZ Chaos wiki and the KOZ Council. They are one websi
 - Give dates and times, never "today" or "2 days ago". Where the game itself says "5h ago", the column says as of when.
 - Say when data is partial: "Wed (partial)", "resets Sun 5 PM MT".
 - Power is in millions with one decimal, 38.0M. Duel points have two, 12.05M. The exact number shows on hover.
-- A dash means no value was captured. It is not zero. If it means something else, such as not being a member yet, the note under the table says so.
+- A dash means no value was captured. It is not zero. If it means something else, the note under the table says so.
+- An asterisk means not in the alliance: beside a name, they have left; in an event's or day's column, they weren't in it then. The note under the table is always the same. Never use an X.
 - Table controls start at the left edge of the table. A title goes on its own line above them.
 - A count of what a member did never changes with the columns on screen.
 - WIN and LOSS are the only words in capitals.

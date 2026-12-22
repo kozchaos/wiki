@@ -47,6 +47,9 @@
     return was || (was === null && until && scored(function (run) { return run < e.run; })) ? 0 : null;
   }
 
+  // Whether an empty cell means "not in the alliance then". When the file can't tell, the cell stays a dash.
+  function away(m, e, people) { return !!people && people.at(m.name, root.KozMembership.serverDay(e.startedAt)) === false; }
+
   // As the game writes it: 2.76G is 2,760,000,000.
   function short(n) {
     if (n >= 1e9) return (n / 1e9).toFixed(2) + "G";
@@ -150,7 +153,7 @@
         on.count ? { key: "count", label: t("vanguard.count"), num: true, value: function (m) { return m.count; } } : [],
         shown.map(function (e) {
           return { key: e.run, label: root.KozData.formatStamp(e.run, lang, true), mark: t("vanguard.lvl", { n: e.difficulty }), num: true,
-            value: function (m) { return score(m, e, list, membership); }, cell: function (m, v) { return v == null ? "–" : v === 0 ? make("span", { class: "none" }, ["0"]) : short(v); } };
+            value: function (m) { return score(m, e, list, membership); }, cell: function (m, v) { return v == null ? (away(m, e, membership) ? "*" : "–") : v === 0 ? make("span", { class: "none" }, ["0"]) : short(v); } };
         }));
       if (!cols.some(function (c) { return c.key === state.sort; })) { state.sort = shown[0].run; state.dir = -1; }
       const next = root.KozTable.create({
@@ -158,7 +161,7 @@
         tie: function (a, b) { return b.count - a.count || a.name.localeCompare(b.name); },
         number: on.count ? { id: "event-count", label: t("vanguard.count"), value: function (m) { return m.count; } } : null,
         people: membership,
-        notes: membership ? [t("vanguard.zero"), t("vanguard.dash"), function (s) { return s.on && s.on.past ? t("vanguard.left") : null; }] : [],
+        notes: membership ? [t("members.notIn")] : [],
         columns: { panel: options(shown), open: state.options, toggled: function (yes) { state.options = yes; } }
       });
       if (table) table.replaceWith(next);

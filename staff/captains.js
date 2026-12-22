@@ -122,7 +122,7 @@
 
     function memberTable() {
       return root.KozTable.create({
-        people: membership, notes: membership ? [function (s) { return s.on && s.on.past ? t("vanguard.left") : null; }] : null,
+        people: membership, notes: membership ? [function (s) { return s.on && s.on.past ? t("members.notIn") : null; }] : null,
         rows: people, state: members, search: "captain-q", nameOf: function (p) { return p.name; }, updated: both,
         tie: function (a, b) { return String(b.rank || "").localeCompare(String(a.rank || "")) || a.name.localeCompare(b.name); },
         only: only ? { label: only.label, test: function (p) { return only.names.includes(p.name); }, clear: function () { location.hash = "#/captains"; } } : null,

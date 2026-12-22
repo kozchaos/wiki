@@ -231,6 +231,7 @@ const members = load("members.js", sandbox);
   const raids = ["2026-12-20", "2026-12-08"].map(function (d) { return { run: d, startedAt: d + "T17:30:00-07:00" }; });
   const did = function (name, damage) { return raids.map(function (e) { return marshal.score({ name: name, damage: damage }, e, raids, crowd); }).join(); };
   assert(did("Nov", { "2026-12-20": 7 }) === "7,0" && did("Back", {}) === "0," && did("Gone", { "2026-12-08": 4 }) === ",4", "0 is a member without a score, nothing is someone who wasn't a member");
+  ["duel.js", "vanguard.js", "members.js", "captains.js", "goldmine.js"].forEach(function (f) { const src = fs.readFileSync(path.join(staff, f), "utf8"); assert(!/[✘✗✕]/.test(src) && /members\.(notIn|pastNote)/.test(src), f + " marks people not in the alliance with an asterisk and explains it"); });
   const pageFiles = ["members.js", "duel.js", "goldmine.js", "vanguard.js", "worldboss.js", "captains.js"].map(function (f) { return fs.readFileSync(path.join(staff, f), "utf8"); });
   pageFiles.forEach(function (src) { assert((src.match(/KozTable\.create\(/g) || []).length === (src.match(/updated: /g) || []).length, "every table says when it was updated"); });
   assert(fs.readFileSync(path.join(staff, "table.js"), "utf8").includes("KozUI.updated(o.updated)"), "the shared table shows the date");
