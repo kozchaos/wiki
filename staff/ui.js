@@ -66,10 +66,13 @@
     box.style.top = (up ? at.top - gap - height : at.bottom + gap) - box.offsetParent.getBoundingClientRect().top + "px";
   }
 
-  // Keeps the wheel inside an open list or box, so the page behind it never moves.
+  // Keeps the wheel inside an open list or box, so the page behind it stays still while the box is in full view.
   function hold(box) {
     box.addEventListener("wheel", function (e) {
       if (e.ctrlKey) return;
+      // Moved partly out of the window by scrolling the page: let the page bring it back.
+      const at = box.getBoundingClientRect();
+      if (e.deltaY < 0 ? at.top < 0 : at.bottom > document.documentElement.clientHeight) return;
       for (let n = e.target; n; n = n.parentElement) {
         const free = n.scrollHeight - n.clientHeight;
         if (free > 1 && /auto|scroll/.test(getComputedStyle(n).overflowY) && (e.deltaY < 0 ? n.scrollTop > 0 : n.scrollTop < free - 1)) return;
