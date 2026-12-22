@@ -185,7 +185,7 @@
     let table = null;
     const help = root.KozUI.guide({
       title: t("captains.helpTitle"), state: helping, link: { href: root.KozRotation.LINK, label: t("captains.update") },
-      items: [t("captains.helpAccess"), t("captains.helpPick"), t("captains.helpNew"), t("captains.helpClear"), t("captains.helpShown"), t("captains.helpLog")]
+      items: [t("captains.helpAccess"), t("captains.helpPick"), t("captains.helpNew"), t("captains.helpClear"), t("captains.helpShown")]
     });
     const beside = make("div", { class: "beside" }, [help]);
     let views = make("span");

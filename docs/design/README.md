@@ -37,7 +37,7 @@ One design system for the KOZ Chaos wiki and the KOZ Council. They are one websi
 - A past-week picker is a quiet Filter beside the date, because past weeks are rarely opened.
 - The name column comes first and stays in view when a table scrolls sideways.
 - The wiki is read mostly on phones, the council mostly on desktop. On a phone the sidebar becomes a Menu button, cards stack, tables scroll inside their own box and text drops one step.
-- Instructions for a table go in `KozUI.guide`, inside `.beside` with the table: at its side on computers, folded up above it below 1100px. Keep them to a few short points. The link to act on comes first.
+- Instructions for a table go in `KozUI.guide`, inside `.beside` with the table: at its side on computers, level with the table's header, folded up above it below 1100px. Keep them to a few short points. The link to act on comes first.
 
 ## Color
 
