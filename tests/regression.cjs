@@ -153,6 +153,8 @@ const members = load("members.js", sandbox);
     const s = boss.sums(c);
     assert(s.home.kingdom === 127 && s.away.kingdom !== 127 && s.damage <= s.home.totalDamage, "world boss totals of " + c.run);
   });
+  assert(boss.week("2026-12-21") === "2026-12-21" && boss.week("2026-12-27") === "2026-12-21", "world boss weeks start on Monday");
+  assert(boss.latest([{ run: "2026-12-23" }, { run: "2026-12-21" }, { run: "2026-12-20" }]).length === 2, "world boss shows the newest week");
   const faced = marshal.roster(runs, { members: [{ name: "A", rank: "R4" }, { name: "B", rank: "R1" }] });
   assert(faced.map(function (m) { return m.name + m.count + m.rank; }).join() === "A3R4,B0R1,Gone1null", "vanguard lists members never ranked, and ranked members who left");
   const few = { state: { q: "", on: {}, number: "0", sort: "name", dir: 1 }, nameOf: function (m) { return m.name; }, cols: [{ key: "name", value: function (m) { return m.name; } }], number: { value: function (m) { return m.count; } } };

@@ -20,32 +20,44 @@
     };
   }
 
+  // The Monday that starts an event's week. All bosses in a week are fought against the same kingdom.
+  function week(run) {
+    const at = new Date(run + "T00:00:00Z");
+    at.setUTCDate(at.getUTCDate() - (at.getUTCDay() + 6) % 7);
+    return at.toISOString().slice(0, 10);
+  }
+
+  // Events of the newest week. Older weeks stay on file until the page gets a way to choose one.
+  function latest(list) { return list.filter(function (e) { return week(e.run) === week(list[0].run); }); }
+
   function view(captures) {
     const t = root.KozI18n.t;
     const lang = root.KozI18n.lang();
     const make = root.KozUI.make;
     const short = root.KozVanguard.short;
     const page = make("div", { class: "worldboss" }, [root.KozUI.heading(t("boss.title"))]);
-    const list = root.KozVanguard.events(captures);
+    const list = latest(root.KozVanguard.events(captures));
     if (!list.length) {
       page.append(root.KozUI.missing(t("boss.missing")));
       return page;
     }
     const day = function (e) { return root.KozData.formatDay(e.run, lang); };
+    const rival = sums(list[0]).away.kingdom;
     const read = list.map(function (e) { return e.capturedAt; }).sort().pop();
     // The kingdom that did more damage is marked, as on the other event pages. The game gives one decimal.
     const side = function (other) { return function (e, v) { const s = sums(e); return make("span", { class: v > s[other].totalDamage ? "ahead" : null }, [(v / 1e9).toFixed(1) + "G"]); }; };
 
     page.append(root.KozTable.create({
-      heading: make("h2", {}, [t("vanguard.summary"), make("small", {}, [t("vanguard.all", { n: list.length })])]),
+      heading: make("h2", {}, [t("boss.versus", { a: HOME, b: rival }), make("small", {}, [t("boss.week", { when: root.KozData.formatStamp(week(list[0].run), lang, true) })])]),
       rows: list, state: order, nameOf: day, updated: [["", read]],
       cols: [
         { key: "run", label: t("vanguard.event"), name: true, value: function (e) { return e.run; }, cell: day },
         { key: "boss", label: t("boss.boss"), asc: true, value: function (e) { return e.event; } },
-        { key: "against", label: t("mine.opponent"), value: function (e) { return sums(e).away.kingdom; }, cell: function (e, v) { return t("boss.kingdom", { n: v }); } },
-        { key: "home", label: t("boss.home"), num: true, value: function (e) { return sums(e).home.totalDamage; }, cell: side("away"),
-          info: { label: t("boss.home"), body: [make("p", {}, [t("boss.totals")])] } },
-        { key: "away", label: t("boss.away"), num: true, value: function (e) { return sums(e).away.totalDamage; }, cell: side("home") },
+        { key: "home", label: t("boss.kingdom", { n: HOME }), num: true, value: function (e) { return sums(e).home.totalDamage; }, cell: side("away"),
+          info: { label: t("boss.kingdom", { n: HOME }), body: [make("p", {}, [t("boss.totals")])] } },
+        { key: "away", label: t("boss.kingdom", { n: rival }), num: true, value: function (e) { return sums(e).away.totalDamage; }, cell: side("home") },
+        // The higher total always wins.
+        { key: "win", label: t("mine.result"), value: function (e) { const x = sums(e); return x.home.totalDamage > x.away.totalDamage ? 1 : 0; }, cell: function (e, v) { return root.KozUI.result(v === 1); } },
         { key: "listed", label: t("boss.listed"), num: true, value: function (e) { return sums(e).listed; } },
         { key: "damage", label: t("boss.ours"), num: true, value: function (e) { return sums(e).damage; }, cell: function (e, v) { return short(v); } }
       ]
@@ -83,5 +95,5 @@
     return page;
   }
 
-  return { view: view, sums: sums };
+  return { view: view, sums: sums, week: week, latest: latest };
 });
