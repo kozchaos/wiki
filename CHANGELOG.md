@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v3.2.0 (2026-12-21)
+
 - Council: the Members table has a Joined column. Dates are the game's server days and sort through the new year.
 - Council: a Filters box on every table with a row per member, with Joined (last 15, 30, 60 or 90 days) and Past members, who are left out until asked for.
 - Council: an open list or box always fits in the window, scrolls inside itself, and no longer scrolls the page behind it.
