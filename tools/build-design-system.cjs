@@ -27,6 +27,7 @@ const get = function (name) { return all.find(function (t) { return t.name === n
 const style = function (name, size, weight, line, usage, sample) { return { name: "type-" + name, fontSize: size, fontWeight: weight, lineHeight: line, usage: usage, sample: sample }; };
 const sizes = family("text-");
 const px = function (n) { return get("text-" + n).value; };
+const banner = /^clamp\((.+?), .+, (.+)\)$/.exec(px("banner")); // Its smallest and largest size.
 
 const tokens = {
   name: "KOZ Council", version: 1,
@@ -37,7 +38,7 @@ const tokens = {
     families: { title: get("font-title").value, text: get("font-text").value },
     groups: [
       { name: "Headings", family: "title", styles: [
-        style("banner", "40px", 700, 1.05, "The site name in the banner. It shrinks with the window, down to 26px.", "The [KOZ] Chaos Council"),
+        style("banner", banner[2], 700, 1.05, "The site name in the banner. It shrinks with the window, down to " + banner[1] + " on a computer.", "The [KOZ] Chaos Council"),
         style("title", px("title"), 700, 1.2, "A guide page's title, and the sign-in box. 26px on a phone.", "Sign in"),
         style("section", px("section"), 700, 1.2, "A heading inside a guide page.", "Who is KOZ"),
         style("menu", px("menu"), 700, 1.2, "The sidebar menu.", "Captain's Log")] },
@@ -69,7 +70,10 @@ write("tokens.css", "/* KOZ Council — generated from tokens.json */\n:root, [d
 
 // The site follows the device's light or dark setting. Here the theme is a switch on the page.
 const phone = /@media[^]*$/.exec(read("staff/tokens.css"))[0];
-write("components/bundle.css", "/* From staff/app.css in kozchaos/wiki. Change it there. */\n:root { color-scheme: light; }\n[data-theme=\"dark\"] { color-scheme: dark; }\n" + phone + read("staff/app.css"));
+// Examples sit in frames narrower than a computer's window, which would give them the tablet sizes. So here the
+// computer sizes start above a phone's width, 600px, not at 861px.
+const wide = function (css) { return css.replace(/max-width: 860px/g, "max-width: 600px").replace(/min-width: 861px/g, "min-width: 601px"); };
+write("components/bundle.css", "/* From staff/app.css in kozchaos/wiki. Change it there. */\n:root { color-scheme: light; }\n[data-theme=\"dark\"] { color-scheme: dark; }\n" + wide(phone + read("staff/app.css")));
 
 const script = "/* From staff/ in kozchaos/wiki: data.js, membership.js, i18n.js, ui.js and table.js. Change them there. */\n" +
   // A table fits itself inside a ResizeObserver, and the browser reports that as a notice. The site can ignore it, but
