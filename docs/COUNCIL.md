@@ -27,7 +27,7 @@ Only a salt and hash are saved. Changing it signs everyone out. Change it when a
 
 ## Pages
 
-`staff/app.js` holds the passphrase screen, the menu and the list of pages. Each page has its own file: `dashboard.js`, `members.js`, `duel.js`, `goldmine.js`, `vanguard.js`, `captains.js`. They are built from `ui.js` (banner, menu, tabs, filters, badges, cards, dates) and `table.js`, the one table they all use. `data.js` loads the data files. Texts are in `i18n.js`, in English, Spanish and Portuguese. There is nothing to build or install.
+`staff/app.js` holds the passphrase screen, the menu and the list of pages. Each page has its own file: `dashboard.js`, `members.js`, `duel.js`, `goldmine.js`, `vanguard.js`, `worldboss.js`, `captains.js`. They are built from `ui.js` (banner, menu, tabs, filters, badges, cards, dates) and `table.js`, the one table they all use. `data.js` loads the data files. Texts are in `i18n.js`, in English, Spanish and Portuguese. There is nothing to build or install.
 
 The menu shows sections, set in `SECTIONS` in `app.js`. Every page starts with its section's pages as tabs, so a new event adds a tab and the menu stays short.
 
@@ -84,6 +84,7 @@ The tests check all of this.
 - `captains`: Cargo Ship captain appointments from the Alliance Log. All captures are merged.
 - `captain-schedule`: the leaders' planned captains, one `{ date, name }` per turn, dates in Mountain Time. It is a plan and not from the game. `capturedAt` is when that version of the schedule was saved. The newest file is shown; a changed schedule is a new file.
 - `vanguard`: one file per Vanguard Marshal run, named `<run date>_<capture time>.json`, with `run` as the Mountain Time date. Read it from the Alliance Rewards mail, which lists everyone ranked; the event's Rewards page stops at 20. The game rounds damage (2.76G is 2,760,000,000). `totalDamage` is the total the Rewards page shows, or `null` when it wasn't captured. `difficulty` and `startedAt` come from the Alliance Log. `mvpAttacks` is the first-place member's attack count, the only one shown.
+- `world-boss`: one file per World Boss event, named `<event date>_<capture time>.json`, with `run` as the Mountain Time date and `event` as the boss's name. Read it from the event's Rankings, which list only the top 100 players of both kingdoms with exact damage. Keep everyone listed, not only KOZ. `kingdoms` holds each kingdom's total from the event page, rounded by the game.
 - A Duel week can have no opponent points (the week of Dec 7 came from a KOZ-only report). The page says so.
 
 ### Calculated fields
