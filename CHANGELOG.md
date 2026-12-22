@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Design system: examples show the computer sizes, and the banner title's size comes from the design values.
+
 ## v3.3.0 (2026-12-21)
 
 - Wiki and council: text, controls, table rows, sidebar and banner are about 15% smaller on computers. Phones and tablets are unchanged.
