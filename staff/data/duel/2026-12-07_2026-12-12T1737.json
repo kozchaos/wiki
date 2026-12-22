@@ -1,7 +1,7 @@
 {
   "week": "2026-12-07",
   "capturedAt": "2026-12-12T17:37:26-07:00",
-  "source": "KOZ_vs_API_Final.pdf (Week 3), created 37 minutes after the Saturday reset. The report rounds points to the nearest thousand and has no opponent points. Oh Hi was listed as Stipid Udiot, his name at the time.",
+  "source": "KOZ_vs_API_Final.pdf (Week 3), created 37 minutes after the Saturday reset. The report rounds points to the nearest thousand and has no opponent points. Oh Hi was listed as Stipid Udiot, his name at the time. sugey nohav was listed as nohav, the name at the time.",
   "days": [
     "final",
     "final",
@@ -85,7 +85,7 @@
     {"name":"XoloToxico","alliance":"KOZ","days":[3095000,2308000,2119000,1772000,1321000,907000],"total":11522000},
     {"name":"Dovahrgon","alliance":"KOZ","days":[2078000,1462000,1653000,3617000,1584000,1117000],"total":11511000},
     {"name":"DIoS","alliance":"KOZ","days":[1688000,2300000,1541000,1817000,2290000,1573000],"total":11209000},
-    {"name":"nohav","alliance":"KOZ","days":[1871000,1956000,1814000,1784000,873000,2724000],"total":11022000},
+    {"name":"sugey nohav","alliance":"KOZ","days":[1871000,1956000,1814000,1784000,873000,2724000],"total":11022000},
     {"name":"Jamesfli","alliance":"KOZ","days":[1043000,1245000,1874000,3157000,1705000,1780000],"total":10804000},
     {"name":"MysticSanchez","alliance":"KOZ","days":[1369000,1362000,514000,2104000,2450000,2428000],"total":10227000},
     {"name":"Roady432","alliance":"KOZ","days":[1659000,2187000,1266000,1065000,2045000,1811000],"total":10033000},

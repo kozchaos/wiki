@@ -1,7 +1,7 @@
 {
   "week": "2026-12-14",
   "capturedAt": "2026-12-15T23:16:00-07:00",
-  "source": "In-game Alliance Duel rankings, daily and weekly, read through iPhone Mirroring between 23:08 and 23:16. Every total equals the sum of its days. Oh Hi was listed as Stipid Udiot, his name at the time.",
+  "source": "In-game Alliance Duel rankings, daily and weekly, read through iPhone Mirroring between 23:08 and 23:16. Every total equals the sum of its days. Oh Hi was listed as Stipid Udiot, his name at the time. sugey nohav was listed as nohav, the name at the time.",
   "days": [
     "final",
     "final",
@@ -84,7 +84,7 @@
     {"name":"Jamesfli","alliance":"KOZ","days":[2940269,1693698,899220,null,null,null],"total":5533187},
     {"name":"Crkeasling","alliance":"KOZ","days":[3077432,1826580,536460,null,null,null],"total":5440472},
     {"name":"Lord Peterson","alliance":"KOZ","days":[2183561,1892626,1311262,null,null,null],"total":5387449},
-    {"name":"nohav","alliance":"KOZ","days":[2644403,2094020,617200,null,null,null],"total":5355623},
+    {"name":"sugey nohav","alliance":"KOZ","days":[2644403,2094020,617200,null,null,null],"total":5355623},
     {"name":"Mannyflowers","alliance":"KOZ","days":[3117483,1358337,843765,null,null,null],"total":5319585},
     {"name":"Mtkillll","alliance":"KOZ","days":[3105306,1087200,1094713,null,null,null],"total":5287219},
     {"name":"NewG","alliance":"KOZ","days":[1753158,2308120,1152499,null,null,null],"total":5213777},
