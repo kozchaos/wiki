@@ -29,7 +29,7 @@ One design system for the KOZ Chaos wiki and the KOZ Council. They are one websi
 ## Layout
 
 - Every page starts with its section's tabs, even when there is only one. The page title is there for screen readers only.
-- Council pages are up to 1200px wide (`width-page`). On the wiki, tabs, text, callouts and images share one 1080px edge (`width-text`).
+- Council pages are up to 1200px wide (`width-page`). On the wiki, tabs, text, callouts and images share one 920px edge (`width-text`).
 - Dates sit at the right end of the controls line and never past the table's edge. In a card, they sit at the bottom.
 - The name column is as wide as its longest name. The others are equal, as wide as the widest of them needs. A table is never stretched to fill the page. One that is too wide scrolls sideways.
 - A table heading stays on one line and always has room for the sort arrow, so sorting and searching never move a column.
@@ -52,11 +52,12 @@ One design system for the KOZ Chaos wiki and the KOZ Council. They are one websi
 
 - Cinzel (`font-title`) is for the banner, the sidebar menu and guide headings only. Source Sans 3 (`font-text`) is for everything else, tabs and table titles included.
 - Use only the sizes in `staff/tokens.css`. Don't add sizes between them.
+- Computers use the smaller set: 14.5px text and tables, 14px controls, 12px notes. At 860px wide and under, phones and tablets use the larger set (17, 16 and 14).
 - Numbers use equal-width digits.
 
 ## Space, corners and shadows
 
-- Space comes in 4, 8, 12, 16, 24 and 40.
+- Space comes in 4, 8, 12, 16, 24 and 40. Table and card rows use `space-row`.
 - Corners: 6 for small things inside a control, 8 for controls, 12 for panels, and a pill for badges only.
 - Only open lists and pop-up boxes have a shadow. Cards and tables have a `rule` border instead.
 
@@ -64,7 +65,7 @@ One design system for the KOZ Chaos wiki and the KOZ Council. They are one websi
 
 - The focus ring is 3px, `accent` on a page and `gold` on the banner and menu. Never remove it.
 - Everything works from the keyboard. Escape closes an open list or box and returns to its button.
-- Buttons and tabs are at least 44px high. Table controls are 38px because they are mostly used with a mouse.
+- On phones and tablets, buttons and tabs are at least 44px high and table controls 38px. On a computer, where a mouse is used, they are 38px and 32px.
 
 ## Words and numbers
 

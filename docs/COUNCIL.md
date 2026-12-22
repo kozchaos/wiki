@@ -41,7 +41,7 @@ Infractions, member profiles and CSV imports were taken out for now. They stored
 
 - `staff/tokens.css` holds every color, text size, space, corner and shadow, each with a note on what it is for. `app.css` uses only those names. To change a value, change it there.
 - `docs/design/README.md` has the rules: the three levels of controls, layout, color, type, wording, and what was tried and dropped.
-- `docs/design/components/` has a guide and a live example for each component.
+- `docs/design/components/` has a guide and a live example for each component. The tests build the design system from them, so one that no longer fits the code fails.
 - The tests fail if `app.css` sets its own color, text size or corner, if a value has no note, or if a page makes its own badge, card or tabs.
 
 The "KOZ Council" design system in Daniel's Claude account is built from these files, so Claude Design can use the same colors, type and components. The repo is the master. Don't edit the design system by hand. After a design change here is approved:
