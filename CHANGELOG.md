@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+## v3.3.0 (2026-12-21)
+
+- Wiki and council: text, controls, table rows, sidebar and banner are about 15% smaller on computers. Phones and tablets are unchanged.
 - Design system: a guide page for the Filters box, and the menu, tabs, table and type guides brought up to the current design. The tests now build it.
 
 ## v3.2.0 (2026-12-21)

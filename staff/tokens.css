@@ -39,22 +39,23 @@
   --error: light-dark(#6e2222, #f0c2c2); /* Error text, and text on error-bg. */
   --error-bg: light-dark(#fdecea, #3a2224); /* Fill of an error message and the Inactive badge. */
 
-  /* Type */
+  /* Type. Computer sizes; phones and tablets keep the larger ones at the end of this file. */
   --font-title: Cinzel, Georgia, serif; /* Banner, sidebar menu and guide headings only. */
   --font-text: "Source Sans 3", system-ui, sans-serif; /* Everything else. */
-  --text-small: 14px; /* Dates, badges, sort arrows and notes under a heading. */
-  --text-control: 16px; /* Table controls, inputs, name lists, and tables on a phone. */
-  --text-body: 17px; /* Body text, tables and tabs. */
-  --text-menu: 19px; /* The sidebar menu, in the title font. */
-  --text-card: 18px; /* Card titles. */
-  --text-heading: 21px; /* A table or section title inside a page, in the text font. */
-  --text-section: 22px; /* A section heading in a guide page. */
-  --text-title: 32px; /* The page title. 26px on a phone. */
-  --text-banner: clamp(26px, 3.6vw, 40px); /* The site name in the banner. */
+  --text-small: 12px; /* Dates, badges, sort arrows and notes under a heading. */
+  --text-control: 14px; /* Table controls, inputs, name lists, and tables on a phone. */
+  --text-body: 14.5px; /* Body text, tables and tabs. */
+  --text-menu: 16px; /* The sidebar menu, in the title font. */
+  --text-card: 15.5px; /* Card titles. */
+  --text-heading: 18px; /* A table or section title inside a page, in the text font. */
+  --text-section: 19px; /* A section heading in a guide page. */
+  --text-title: 27px; /* The page title. */
+  --text-banner: clamp(22px, 3vw, 34px); /* The site name in the banner. */
 
   /* Space */
   --space-4: 4px; /* Between a label and its field, and between tabs. */
-  --space-8: 8px; /* Between controls, above and below a table cell, and between lines in a card. */
+  --space-8: 8px; /* Between controls, and inside small ones. */
+  --space-row: 7px; /* Above and below a table cell, and a line in a card. */
   --space-10: 10px; /* Sides of a table cell. */
   --space-12: 12px; /* Inside a control, and under the line of controls. */
   --space-16: 16px; /* Sides of a table cell, inside pop-up boxes, and under a page title. */
@@ -63,12 +64,12 @@
   --gutter: clamp(16px, 2.2vw, 40px); /* Page sides. The menu and banner use it too, so they line up. */
 
   /* Control heights */
-  --height-control: 38px; /* Table controls. */
-  --height-touch: 44px; /* Tabs, inputs and buttons outside a table. */
-  --height-menu: 44px; /* A sidebar item. */
-  --width-side: 256px; /* The sidebar, the same in every area. */
+  --height-control: 32px; /* Table controls. */
+  --height-touch: 38px; /* Tabs, inputs and buttons outside a table. */
+  --height-menu: 38px; /* A sidebar item. */
+  --width-side: 220px; /* The sidebar, the same in every area. */
   --width-page: 1200px; /* The widest the page content gets. */
-  --width-text: 1080px; /* The widest a guide page gets: its tabs, text, callouts and images share one edge. */
+  --width-text: 920px; /* The widest a guide page gets: its tabs, text, callouts and images share one edge. */
 
   /* Corners */
   --radius-small: 6px; /* List items and highlighted values. */
@@ -79,6 +80,24 @@
   /* Shadows: only things that float above the page */
   --shadow-float: 0 14px 34px #0005; /* Open lists and pop-up boxes. */
   --shadow-crest: 0 6px 10px #0007; /* The crest in the banner. */
+}
+/* Phones and tablets: larger text and touch targets */
+@media (max-width: 860px) {
+  :root {
+    --text-small: 14px;
+    --text-control: 16px;
+    --text-body: 17px;
+    --text-menu: 19px;
+    --text-card: 18px;
+    --text-heading: 21px;
+    --text-section: 22px;
+    --text-title: 32px;
+    --text-banner: clamp(26px, 3.6vw, 40px);
+    --height-control: 38px;
+    --height-touch: 44px;
+    --height-menu: 44px;
+    --space-row: 8px;
+  }
 }
 @media (max-width: 600px) {
   :root { --text-title: 26px; --text-banner: clamp(16px, 4.9vw, 20px); }
