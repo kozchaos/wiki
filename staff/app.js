@@ -162,7 +162,7 @@
 
   async function start() {
     const loaded = await Promise.all([fetchJson("gate.json"), KozData.all("members", fetchJson), KozData.all("rankings", fetchJson), fetchJson("data/duel/index.json"),
-      KozData.all("goldmine", fetchJson), KozData.latest("goldmine-groups", fetchJson), KozData.all("captains", fetchJson), KozData.latest("captain-schedule", fetchJson), KozData.all("vanguard", fetchJson), KozData.all("world-boss", fetchJson), KozData.latest("membership", fetchJson)]);
+      KozData.all("goldmine", fetchJson), KozData.latest("goldmine-groups", fetchJson), KozData.all("captains", fetchJson), KozData.latest("captain-schedule", fetchJson), KozData.all("vanguard", fetchJson), KozData.all("world-boss", fetchJson), KozData.latest("membership", fetchJson), KozRotation.read()]);
     gate = loaded[0];
     shared.members = loaded[1][0] || null;
     shared.rankings = loaded[2][0] || null;
@@ -178,7 +178,8 @@
     shared.goldmine = loaded[4];
     shared.groups = loaded[5];
     shared.captains = loaded[6];
-    shared.plan = loaded[7];
+    // The officers' sheet when it can be read, or the last schedule saved here.
+    shared.plan = KozRotation.parse(loaded[11], new Date().toISOString().slice(0, 19) + "Z", ((shared.members && shared.members.members) || []).map(function (m) { return m.name; })) || loaded[7];
     shared.vanguard = loaded[8];
     shared.worldboss = loaded[9];
     signedIn = readSession();

@@ -49,8 +49,9 @@
       const gaps = C.gaps(log, d.members, d.plan);
       const rankOf = {};
       d.members.members.forEach(function (m) { rankOf[m.name] = m.rank; });
-      // Both cards show one date, the newest read of the log. The pages they open date every source.
-      crew.push(card("captains/schedule", t("captains.nextCard"), at, UI.facts(C.calendar(d.plan, log, d.duel, rankOf, new Date()).slice(0, 7).map(function (r) {
+      // One date per card: when the rotation sheet was read for the days to come, and the log for the turns. The pages
+      // they open date every source.
+      crew.push(card("captains/schedule", t("captains.nextCard"), d.plan.live ? d.plan.capturedAt : at, UI.facts(C.calendar(d.plan, log, d.duel, rankOf, new Date()).slice(0, 7).map(function (r) {
         return [root.KozData.formatDay(r.date, lang), r.name ? make("span", {}, [r.name, r.leads ? make("small", {}, [" " + t("captains.leads")]) : null]) : make("span", { class: "open" }, [t("captains.open")])];
       }))));
       crew.push(card("captains/members", t("captains.turnsCard"), at, [

@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Council: officers update the captain rotation in a Google Sheet, linked from the Captain's Log, and the page shows it on the next visit with no release. It covers days to come and days the game's log hasn't been read for yet; the log always wins, and only the log counts toward turns.
+- Council: a captain who isn't on the member list yet is shown with a note, or with the member the name was probably meant to be. If the sheet can't be read, the page says so and shows the last saved schedule.
 - Design system: examples show the computer sizes, and the banner title's size comes from the design values.
 
 ## v3.3.0 (2026-12-21)
