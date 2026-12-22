@@ -232,7 +232,9 @@
       last = cols;
       if (!node.isConnected) return;
       const need = needs(cols);
-      const room = node.parentNode.clientWidth - 2;
+      // Instructions at the table's side (KozUI.guide) take their share first.
+      const aside = getComputedStyle(node.parentNode).display === "flex" ? node.parentNode.querySelector(".guide:not([hidden])") : null;
+      const room = node.parentNode.clientWidth - 2 - (aside ? aside.offsetWidth + parseFloat(getComputedStyle(node.parentNode).columnGap) : 0);
       let own = add ? need[need.length - 1] : 0;
       const list = need.slice(0, cols.length);
       const down = list.slice(cols[0].name && list.length > 1 ? 1 : 0).sort(function (a, b) { return b - a; });

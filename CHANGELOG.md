@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Council: Update rotation moves from the line above the Captain's Log schedule to a panel at the table's side, with short instructions. On phones and narrow windows the panel is folded up above the table.
+
 ## v3.4.1 (2026-12-22)
 
 - Council: the Captain's Log no longer shows the Duel's date above the schedule.
