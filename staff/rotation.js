@@ -1,4 +1,5 @@
-// The captain rotation officers keep in a Google Sheet, read each time the council opens, so a change there needs no
+// The captain rotation officers keep in a Google Sheet, read when the council opens and each time someone
+// opens or comes back to the Captain's Log, so a change there needs no
 // release. The sheet has one row per day with the dates filled in; officers only change the Captain column. When it
 // can't be read, the page falls back to the newest file in data/captain-schedule. The setup is in docs/COUNCIL.md.
 (function (root, factory) {

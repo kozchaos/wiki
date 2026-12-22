@@ -160,6 +160,30 @@
     }
   }
 
+  function rotation(text) {
+    return KozRotation.parse(text, new Date().toISOString().slice(0, 19) + "Z", ((shared.members && shared.members.members) || []).map(function (m) { return m.name; }));
+  }
+
+  // Reads the rotation sheet again when someone opens the Captain's Log or comes back to it, such as after changing
+  // the sheet in another tab. A failed read keeps what is showing, whose date still says when it was read.
+  let checking = false;
+  async function recheck() {
+    if (checking || !signedIn || document.hidden || route().name !== "captains") return;
+    checking = true;
+    const plan = rotation(await KozRotation.read());
+    checking = false;
+    if (!plan) return;
+    const old = shared.plan;
+    const same = !!old && !!old.live && old.skipped === plan.skipped && JSON.stringify(old.turns) === JSON.stringify(plan.turns);
+    shared.plan = plan;
+    if (!signedIn || route().name !== "captains") return;
+    // Nothing new but the time: not worth closing an open list or interrupting a search.
+    if (same && (document.querySelector('.pop:not([hidden]), .dd [role="listbox"]:not([hidden])') || document.activeElement.matches("input"))) return;
+    const at = window.scrollY;
+    render();
+    window.scrollTo(0, at);
+  }
+
   async function start() {
     const loaded = await Promise.all([fetchJson("gate.json"), KozData.all("members", fetchJson), KozData.all("rankings", fetchJson), fetchJson("data/duel/index.json"),
       KozData.all("goldmine", fetchJson), KozData.latest("goldmine-groups", fetchJson), KozData.all("captains", fetchJson), KozData.latest("captain-schedule", fetchJson), KozData.all("vanguard", fetchJson), KozData.all("world-boss", fetchJson), KozData.latest("membership", fetchJson), KozRotation.read()]);
@@ -179,7 +203,7 @@
     shared.groups = loaded[5];
     shared.captains = loaded[6];
     // The officers' sheet when it can be read, or the last schedule saved here.
-    shared.plan = KozRotation.parse(loaded[11], new Date().toISOString().slice(0, 19) + "Z", ((shared.members && shared.members.members) || []).map(function (m) { return m.name; })) || loaded[7];
+    shared.plan = rotation(loaded[11]) || loaded[7];
     shared.vanguard = loaded[8];
     shared.worldboss = loaded[9];
     signedIn = readSession();
@@ -194,6 +218,9 @@
     });
   });
   // Another page starts at its top, not where the last one was scrolled to.
-  window.addEventListener("hashchange", function () { render(); window.scrollTo(0, 0); });
+  window.addEventListener("hashchange", function () { render(); window.scrollTo(0, 0); recheck(); });
+  // Another tab fires the first, another window only the second.
+  document.addEventListener("visibilitychange", recheck);
+  window.addEventListener("focus", recheck);
   start();
 })();

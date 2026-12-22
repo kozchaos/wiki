@@ -90,7 +90,7 @@ The tests check all of this.
 
 ### The captain rotation sheet
 
-Officers keep the planned captains in a Google Sheet, so a change needs no release. `staff/rotation.js` reads it every time the council opens, without a Google sign-in, so the sheet must stay viewable by anyone with the link. Who can edit it is set in the sheet's Share settings.
+Officers keep the planned captains in a Google Sheet, so a change needs no release. `staff/rotation.js` reads it when the council opens, and again whenever someone opens the Captain's Log or comes back to it from another tab or window. It reads without a Google sign-in, so the sheet must stay viewable by anyone with the link. Who can edit it is set in the sheet's Share settings.
 
 - The first tab has one row per day: Date (`2026-12-22`), Day, Captain, Check. The dates are filled in ahead, and only Captain is unlocked. Add rows before the dates run out.
 - The page needs the headings Date and Captain, and dates in that format. Otherwise it shows the newest `captain-schedule` file and says so. A row whose date is missing, wrong or listed twice is skipped, and the page says how many were.
