@@ -23,7 +23,7 @@ document.body.append(table.create({
     { key: "left", label: "Left", num: true, only: s => !!s.on.past, value: m => people.left(m.name), cell: date }
   ]
 }));
-requestAnimationFrame(() => requestAnimationFrame(() => document.getElementById("more-filters").click()));
+setTimeout(() => document.getElementById("more-filters").click(), 100);
 </script>
 </body>
 </html>
