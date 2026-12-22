@@ -96,9 +96,9 @@
         button.setAttribute("aria-expanded", String(yes));
         if (!yes) return;
         if (o.columns) open(false);
+        root.KozUI.float(panel, button);
         const at = button.getBoundingClientRect();
         const box = node.getBoundingClientRect();
-        panel.style.top = at.bottom - box.top + 4 + "px";
         panel.style.left = Math.max(0, Math.min(at.left - box.left, node.parentNode.clientWidth - panel.offsetWidth)) + "px";
       }
       function mark() {
@@ -109,6 +109,7 @@
         radios.forEach(function (r) { r.box.checked = r.n === (on.joined || ""); });
         past.checked = !!on.past;
       }
+      root.KozUI.hold(panel);
       return { panel: panel, holder: holder, show: show, mark: mark };
     }
 
@@ -121,11 +122,12 @@
         panel.hidden = !yes;
         button.setAttribute("aria-expanded", String(yes));
         if (!yes) return;
+        root.KozUI.float(panel, button);
         const at = button.getBoundingClientRect();
         const box = node.getBoundingClientRect();
-        panel.style.top = at.bottom - box.top + 6 + "px";
         panel.style.left = Math.max(0, Math.min(at.left - box.left, box.width - panel.offsetWidth)) + "px";
       }
+      root.KozUI.hold(panel);
       return { panel: panel, button: button, show: show };
     }
 
@@ -136,7 +138,7 @@
       panel.hidden = !yes;
       add.setAttribute("aria-expanded", String(yes));
       o.columns.toggled(yes);
-      if (yes) panel.style.top = add.getBoundingClientRect().bottom - node.getBoundingClientRect().top + 6 + "px";
+      if (yes) root.KozUI.float(panel, add);
     }
 
     function cls(c) { return [c.name ? "name" : c.num ? "num" : "", c.divide ? "divide" : ""].join(" ").trim() || null; }
@@ -313,6 +315,7 @@
       Object.keys(infos).forEach(function (k) { infos[k].show(false); });
     };
     if (o.columns) {
+      root.KozUI.hold(o.columns.panel);
       o.columns.panel.addEventListener("keydown", function (e) { if (e.key === "Escape") { open(false); add.focus(); } });
       requestAnimationFrame(function () { if (o.columns.open && node.isConnected) open(true); });
     }

@@ -49,19 +49,51 @@
     }));
   }
 
+  // Opens a list or box under its button, or above it when there is more room there, and never past the window: a
+  // longer one scrolls inside itself. The box must be showing, and positioned inside its offset parent.
+  const EDGE = 12;
+  function float(box, button) {
+    const gap = 4;
+    box.style.maxHeight = "";
+    box.style.bottom = "auto";
+    const need = box.offsetHeight;
+    const at = button.getBoundingClientRect();
+    const below = document.documentElement.clientHeight - at.bottom - gap - EDGE;
+    const above = at.top - gap - EDGE;
+    const up = need > below && above > below;
+    const height = Math.min(need, Math.max(up ? above : below, 120));
+    if (height < need) box.style.maxHeight = height + "px";
+    box.style.top = (up ? at.top - gap - height : at.bottom + gap) - box.offsetParent.getBoundingClientRect().top + "px";
+  }
+
+  // Keeps the wheel inside an open list or box, so the page behind it never moves.
+  function hold(box) {
+    box.addEventListener("wheel", function (e) {
+      if (e.ctrlKey) return;
+      for (let n = e.target; n; n = n.parentElement) {
+        const free = n.scrollHeight - n.clientHeight;
+        if (free > 1 && /auto|scroll/.test(getComputedStyle(n).overflowY) && (e.deltaY < 0 ? n.scrollTop > 0 : n.scrollTop < free - 1)) return;
+        if (n === box) break;
+      }
+      e.preventDefault();
+    }, { passive: false });
+    return box;
+  }
+
   // A filter that names itself: "Rank: All". o: { id, label, value, options [{ key, label, count }], pick(key) }
   // Our own list, because the browser's uses its own colors.
   function dropdown(o) {
     let value = o.value || "";
     const shown = make("b");
     const button = make("button", { type: "button", id: o.id, "aria-haspopup": "listbox", "aria-expanded": "false", onclick: function () { toggle(list.hidden); } }, [o.label ? o.label + ":" : null, shown]);
-    const list = make("ul", { role: "listbox", "aria-label": o.label || o.name, hidden: "" });
+    const list = hold(make("ul", { role: "listbox", "aria-label": o.label || o.name, hidden: "" }));
     const node = make("div", { class: "dd", onkeydown: keys }, [button, list]);
     function items() { return Array.from(list.children); }
     function toggle(yes, back) {
       list.hidden = !yes;
       button.setAttribute("aria-expanded", String(yes));
       if (yes) {
+        float(list, button);
         list.classList.remove("end");
         if (list.getBoundingClientRect().right > document.documentElement.clientWidth - 8) list.classList.add("end");
         (items().find(function (x) { return x.getAttribute("aria-selected") === "true"; }) || items()[0]).focus();
@@ -165,5 +197,5 @@
     })));
   }
 
-  return { make: make, updated: updated, heading: heading, tabs: tabs, switcher: switcher, dropdown: dropdown, missing: missing, badge: badge, result: result, card: card, facts: facts, places: places, watch: watch, banner: banner, menu: menu };
+  return { make: make, updated: updated, heading: heading, tabs: tabs, switcher: switcher, dropdown: dropdown, float: float, hold: hold, missing: missing, badge: badge, result: result, card: card, facts: facts, places: places, watch: watch, banner: banner, menu: menu };
 });
