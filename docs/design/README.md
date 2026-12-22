@@ -21,6 +21,8 @@ One design system for the KOZ Chaos wiki and the KOZ Council. They are one websi
 - A new event is a tab on Events, not a menu item. The menu stays short.
 - Use a Filter for a choice from a list. Its label names it, such as "Rank: All", so more filters can sit side by side.
 - Use a Switch when there are two or three short choices and people flip between them, such as two views of the same page. It must not look like page tabs.
+- A table with a row per member has one Filters button after its other filters. Its box holds what few people need often: when members joined, and past members, who are left out until asked for. The button says how many are in use.
+- An open list or box fits in the window: it opens above its button when there is more room there, and a longer one scrolls inside itself. The page behind it stays still.
 - Never use pills or filled buttons for navigation, and never the browser's own `select`, which brings its own colors.
 - Things few people need go behind "+ Columns" in the table header, off by default.
 
@@ -71,6 +73,7 @@ One design system for the KOZ Chaos wiki and the KOZ Council. They are one websi
 - Say when data is partial: "Wed (partial)", "resets Sun 5 PM MT".
 - Power is in millions with one decimal, 38.0M. Duel points have two, 12.05M. The exact number shows on hover.
 - A dash means no value was captured. It is not zero. If it means something else, the note under the table says so.
+- An asterisk means not in the alliance: beside a name, they have left; in an event's or day's column, they weren't in it then. The note under the table is always the same. Never use an X.
 - Table controls start at the left edge of the table. A title goes on its own line above them.
 - A count of what a member did never changes with the columns on screen.
 - WIN and LOSS are the only words in capitals.

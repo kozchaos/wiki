@@ -8,16 +8,16 @@
   let signedIn = false;
 
   // The newest captures from staff/data, loaded once at the start.
-  const shared = { members: null, rankings: null, duel: null, duelNow: null, duelWeeks: [], goldmine: [], vanguard: [], worldboss: [], groups: null, captains: [], plan: null };
+  const shared = { members: null, rankings: null, duel: null, duelNow: null, duelWeeks: [], goldmine: [], vanguard: [], worldboss: [], groups: null, captains: [], plan: null, people: null, older: null };
 
   const PAGES = {
     dashboard: { label: "dash.title", view: function () { return KozDashboard.view(Object.assign({}, shared, { duel: shared.duelNow })); } },
-    members: { label: "members.title", view: function (arg) { return KozMembers.view(shared.members, shared.rankings, arg); } },
-    duel: { label: "duel.title", view: function (arg) { return KozDuel.view(shared.duel, shared.duelWeeks, openWeek, arg); } },
-    "gold-mine": { label: "mine.title", view: function () { return KozGoldMine.view(shared.goldmine, shared.groups); } },
-    vanguard: { label: "vanguard.title", view: function () { return KozVanguard.view(shared.vanguard, shared.members); } },
+    members: { label: "members.title", view: function (arg) { return KozMembers.view(shared.members, shared.rankings, arg, shared.people, shared.older); } },
+    duel: { label: "duel.title", view: function (arg) { return KozDuel.view(shared.duel, shared.duelWeeks, openWeek, arg, shared.people); } },
+    "gold-mine": { label: "mine.title", view: function () { return KozGoldMine.view(shared.goldmine, shared.groups, shared.people); } },
+    vanguard: { label: "vanguard.title", view: function () { return KozVanguard.view(shared.vanguard, shared.members, shared.people); } },
     "world-boss": { label: "boss.title", view: function () { return KozWorldBoss.view(shared.worldboss); } },
-    captains: { label: "captains.title", view: function (arg) { return KozCaptains.view(shared.captains, shared.members, shared.plan, shared.duelNow, arg); } }
+    captains: { label: "captains.title", view: function (arg) { return KozCaptains.view(shared.captains, shared.members, shared.plan, shared.duelNow, arg, shared.people); } }
   };
   // The menu. A section with more than one page shows them as tabs beside the title, so a
   // new event adds a tab and not a menu item.
@@ -161,11 +161,14 @@
   }
 
   async function start() {
-    const loaded = await Promise.all([fetchJson("gate.json"), KozData.latest("members", fetchJson), KozData.latest("rankings", fetchJson), fetchJson("data/duel/index.json"),
-      KozData.all("goldmine", fetchJson), KozData.latest("goldmine-groups", fetchJson), KozData.all("captains", fetchJson), KozData.latest("captain-schedule", fetchJson), KozData.all("vanguard", fetchJson), KozData.all("world-boss", fetchJson)]);
+    const loaded = await Promise.all([fetchJson("gate.json"), KozData.all("members", fetchJson), KozData.all("rankings", fetchJson), fetchJson("data/duel/index.json"),
+      KozData.all("goldmine", fetchJson), KozData.latest("goldmine-groups", fetchJson), KozData.all("captains", fetchJson), KozData.latest("captain-schedule", fetchJson), KozData.all("vanguard", fetchJson), KozData.all("world-boss", fetchJson), KozData.latest("membership", fetchJson)]);
     gate = loaded[0];
-    shared.members = loaded[1];
-    shared.rankings = loaded[2];
+    shared.members = loaded[1][0] || null;
+    shared.rankings = loaded[2][0] || null;
+    // Older captures still have the numbers of people who have left.
+    shared.older = { members: loaded[1].concat(loaded[5] || []), rankings: loaded[2] };
+    shared.people = loaded[10] ? KozMembership.build(loaded[10], shared.members) : null;
     // One entry per week: the newest capture of it.
     KozData.newestFirst(loaded[3] && loaded[3].captures).forEach(function (c) {
       if (!shared.duelWeeks.some(function (w) { return w.week === c.week; })) shared.duelWeeks.push(c);
@@ -186,7 +189,7 @@
   document.addEventListener("pointerdown", function (e) {
     document.querySelectorAll(".dd").forEach(function (d) { if (!d.contains(e.target)) d.close(); });
     document.querySelectorAll(".block").forEach(function (b) {
-      if (!e.target.closest(".pop, .add, .info")) b.close();
+      if (!e.target.closest(".pop, .add, .info, .more")) b.close();
     });
   });
   // Another page starts at its top, not where the last one was scrolled to.

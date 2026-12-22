@@ -82,7 +82,8 @@
   }
 
   // weeks: every week on file, newest first. onWeek(week) loads another one.
-  function view(capture, weeks, onWeek, low) {
+  // people: who has left (KozMembership.build).
+  function view(capture, weeks, onWeek, low, people) {
     const t = root.KozI18n.t;
     const make = root.KozUI.make;
     const page = make("div", { class: "duel" });
@@ -93,6 +94,7 @@
     }
     rule = rule || loadRule();
     let tiersOn = tierShown();
+    const gone = function (p) { return p.alliance === "KOZ" && !!people && people.past(p.name); };
     const lowDay = seenDays(capture).find(function (d) { return low === "no-points-" + d; });
     if (lowDay) { state.q = ""; state.on = {}; state.side = "KOZ"; }
     const num = function (n) { return n.toLocaleString("en-US"); };
@@ -107,11 +109,11 @@
     });
 
     function columns() {
-      return [{ key: "name", label: t("duel.player"), name: true, asc: true, value: function (p) { return p.name.toLowerCase(); }, cell: function (p) { return p.name; } }].concat(
+      return [{ key: "name", label: t("duel.player"), name: true, asc: true, value: function (p) { return p.name.toLowerCase(); }, cell: function (p) { return p.name + (gone(p) ? "*" : ""); } }].concat(
         DAYS.map(function (d, i) {
           return { key: d, label: t("duel." + d), num: true, sub: function () { return capture.days[i] === "open" ? t("duel.open") : ""; },
             value: function (p) { return p.days[i]; },
-            cell: function (p, v) { return v == null ? (covered(capture, p.alliance, i) ? "✘" : "–") : points(v); },
+            cell: function (p, v) { return v == null ? (covered(capture, p.alliance, i) ? "*" : "–") : points(v); },
             title: function (p, v) { return v != null ? num(v) : covered(capture, p.alliance, i) ? t("duel.notIn") : null; } };
         }),
         { key: "total", label: t("duel.total"), num: true, value: function (p) { return p.total; }, cell: function (p, v) { return make("b", {}, [points(v)]); }, title: function (p, v) { return num(v); } },
@@ -170,7 +172,7 @@
     function options() {
       const show = make("input", { id: "show-tier", type: "checkbox", onchange: function () {
         tiersOn = show.checked;
-        state.on = {};
+        state.on = Object.assign({}, state.on, { tier: "" });
         try { localStorage.setItem(SHOW, tiersOn ? "1" : "0"); } catch (e) { /* private mode */ }
         build("#show-tier");
       } });
@@ -191,7 +193,13 @@
           return { key: a.tag, label: "[" + a.tag + "]", on: a.tag === state.side, click: function () { state.side = a.tag; build('[data-key="' + a.tag + '"]'); } };
         })));
       }
+      // The other alliance's joins aren't on file, so only KOZ has the Filters box.
+      const ours = state.side === "KOZ" && people;
+      const some = ours && capture.players.some(gone);
+      // One mark for everyone who wasn't in the alliance: beside a name now, in a day's column then.
+      const marked = capture.players.some(function (p) { return p.alliance === state.side && p.days.some(function (v, i) { return v == null && covered(capture, p.alliance, i); }); });
       const next = root.KozTable.create({
+        people: ours || null, notes: some || marked ? [function (s) { return marked || (s.on && s.on.past) ? t("members.notIn") : null; }, function (s) { return some && !(s.on && s.on.past) ? t("members.hidden") : null; }] : null,
         rows: capture.players.filter(function (p) { return p.alliance === state.side; }), cols: columns(), state: state, search: "duel-q",
         nameOf: function (p) { return p.name; },
         tie: function (a, b) { return b.total - a.total || a.name.localeCompare(b.name); },

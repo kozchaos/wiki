@@ -63,7 +63,7 @@
 
     const low = [];
     if (d.duel) {
-      const ours = d.duel.players.filter(function (p) { return p.alliance === "KOZ"; });
+      const ours = d.duel.players.filter(function (p) { return p.alliance === "KOZ" && !(d.people && d.people.past(p.name)); });
       low.push(card("duel", t("dash.lowDuel"), d.duel.capturedAt, D.seenDays(d.duel).map(function (day) {
         const open = d.duel.days[D.DAYS.indexOf(day)] === "open";
         return UI.watch("#/duel/no-points-" + day, t("duel." + day) + (open ? " " + t("dash.soFar") : ""), ours.filter(function (p) { return D.noPoints(p, day); }).map(function (p) { return p.name; }));

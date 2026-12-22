@@ -14,7 +14,8 @@
     return Object.keys(seen).map(function (k) { return seen[k]; }).sort(function (a, b) { return b.at.localeCompare(a.at); });
   }
 
-  function view(captures, groups) {
+  // people: who has left (KozMembership.build).
+  function view(captures, groups, people) {
     const t = root.KozI18n.t;
     const lang = root.KozI18n.lang();
     const make = root.KozUI.make;
@@ -57,12 +58,13 @@
           return t(b.win ? "mine.turnoutWin" : "mine.turnoutLoss", { g: b.group, picked: groups.members.filter(function (m) { return m.group === b.group; }).length, played: b.players });
         }).join(" ")])]),
       root.KozTable.create({
+        people: people, notes: people ? [function (s) { return s.on && s.on.past ? t("members.notIn") : t("members.hidden"); }] : null,
         rows: groups.members, state: picks, search: "mine-q", nameOf: function (m) { return m.name; }, updated: [["", groups.capturedAt]],
         tie: function (a, b) { return b.power - a.power; },
         // With no filter the table shows who was picked; everyone else is one choice away.
         filters: [{ key: "group", label: t("mine.group"), options: [{ key: "", label: t("mine.allPicked"), test: function (m) { return of(m) !== "none"; } }].concat(order.map(function (k) { return { key: k, label: label[k], test: function (m) { return of(m) === k; } }; })) }],
         cols: [
-          { key: "name", label: t("allies.name"), name: true, asc: true, value: function (m) { return m.name.toLowerCase(); }, cell: function (m) { return m.name; } },
+          { key: "name", label: t("allies.name"), name: true, asc: true, value: function (m) { return m.name.toLowerCase(); }, cell: function (m) { return m.name + (people && people.past(m.name) ? "*" : ""); } },
           { key: "group", label: t("mine.group"), value: function (m) { return -order.indexOf(of(m)); }, cell: function (m) { return label[of(m)]; } },
           { key: "rank", label: t("col.rank"), value: function (m) { return m.rank; }, cell: function (m) { return root.KozUI.badge(m.rank); } },
           { key: "power", label: t("stat.power"), num: true, value: function (m) { return m.power; }, cell: function (m, v) { return root.KozMembers.short(v); } }
