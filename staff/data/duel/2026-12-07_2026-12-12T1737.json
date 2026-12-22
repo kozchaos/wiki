@@ -1,7 +1,7 @@
 {
   "week": "2026-12-07",
   "capturedAt": "2026-12-12T17:37:26-07:00",
-  "source": "KOZ_vs_API_Final.pdf (Week 3), created 37 minutes after the Saturday reset. The report rounds points to the nearest thousand and has no opponent points.",
+  "source": "KOZ_vs_API_Final.pdf (Week 3), created 37 minutes after the Saturday reset. The report rounds points to the nearest thousand and has no opponent points. Oh Hi was listed as Stipid Udiot, his name at the time. sugey nohav was listed as nohav, the name at the time.",
   "days": [
     "final",
     "final",
@@ -32,7 +32,7 @@
     {"name":"Mtn Ekul","alliance":"KOZ","days":[6800000,7955000,6878000,16798000,8269000,3273000],"total":49973000},
     {"name":"ColeP","alliance":"KOZ","days":[7586000,5244000,7495000,13913000,7597000,6953000],"total":48788000},
     {"name":"Just4fun","alliance":"KOZ","days":[6790000,4333000,8195000,18601000,5319000,4918000],"total":48156000},
-    {"name":"Stipid Udiot","alliance":"KOZ","days":[7198000,5728000,5593000,13777000,9319000,5969000],"total":47584000},
+    {"name":"Oh Hi","alliance":"KOZ","days":[7198000,5728000,5593000,13777000,9319000,5969000],"total":47584000},
     {"name":"Night Lord","alliance":"KOZ","days":[5167000,5534000,3978000,8600000,9718000,14313000],"total":47310000},
     {"name":"Ace0501","alliance":"KOZ","days":[4168000,4602000,2377000,24501000,6592000,1829000],"total":44069000},
     {"name":"Synetos","alliance":"KOZ","days":[3589000,7768000,4727000,15356000,10662000,1340000],"total":43442000},
@@ -85,7 +85,7 @@
     {"name":"XoloToxico","alliance":"KOZ","days":[3095000,2308000,2119000,1772000,1321000,907000],"total":11522000},
     {"name":"Dovahrgon","alliance":"KOZ","days":[2078000,1462000,1653000,3617000,1584000,1117000],"total":11511000},
     {"name":"DIoS","alliance":"KOZ","days":[1688000,2300000,1541000,1817000,2290000,1573000],"total":11209000},
-    {"name":"nohav","alliance":"KOZ","days":[1871000,1956000,1814000,1784000,873000,2724000],"total":11022000},
+    {"name":"sugey nohav","alliance":"KOZ","days":[1871000,1956000,1814000,1784000,873000,2724000],"total":11022000},
     {"name":"Jamesfli","alliance":"KOZ","days":[1043000,1245000,1874000,3157000,1705000,1780000],"total":10804000},
     {"name":"MysticSanchez","alliance":"KOZ","days":[1369000,1362000,514000,2104000,2450000,2428000],"total":10227000},
     {"name":"Roady432","alliance":"KOZ","days":[1659000,2187000,1266000,1065000,2045000,1811000],"total":10033000},

@@ -1,6 +1,6 @@
 {
   "capturedAt": "2026-12-09",
-  "source": "KOZ_Goldmine_Conquest_2026-12-09.xlsx, from the in-game Select Participants list. Time of day not recorded.",
+  "source": "KOZ_Goldmine_Conquest_2026-12-09.xlsx, from the in-game Select Participants list. Time of day not recorded. Oh Hi was listed as Stipid Udiot, his name at the time. sugey nohav was listed as nohav, the name at the time.",
   "battles": [
     "2026-12-11T02:30:00Z",
     "2026-12-11T19:30:00Z"
@@ -44,7 +44,7 @@
     {"name":"Strkr","rank":"R2","power":47667741,"group":null,"alternate":null},
     {"name":"RandomLord","rank":"R2","power":42772022,"group":null,"alternate":null},
     {"name":"punkintaytay","rank":"R2","power":38393945,"group":null,"alternate":"A"},
-    {"name":"Stipid Udiot","rank":"R2","power":37295791,"group":"B","alternate":null},
+    {"name":"Oh Hi","rank":"R2","power":37295791,"group":"B","alternate":null},
     {"name":"Synetos","rank":"R2","power":33561619,"group":"B","alternate":null},
     {"name":"Slaytina","rank":"R2","power":32843594,"group":null,"alternate":null},
     {"name":"Roady432","rank":"R2","power":31444191,"group":null,"alternate":null},
@@ -96,7 +96,7 @@
     {"name":"Mulldog","rank":"R1","power":22709782,"group":null,"alternate":null},
     {"name":"socramviolao","rank":"R1","power":21215894,"group":null,"alternate":null},
     {"name":"MjolnirHeim","rank":"R1","power":20298315,"group":null,"alternate":null},
-    {"name":"nohav","rank":"R1","power":17816695,"group":null,"alternate":null},
+    {"name":"sugey nohav","rank":"R1","power":17816695,"group":null,"alternate":null},
     {"name":"Nicotim","rank":"R1","power":17742940,"group":null,"alternate":null},
     {"name":"Neto barros","rank":"R1","power":17650091,"group":null,"alternate":null},
     {"name":"Big Daddy Bob","rank":"R1","power":16558381,"group":null,"alternate":null},

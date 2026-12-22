@@ -8,7 +8,7 @@
   let signedIn = false;
 
   // The newest captures from staff/data, loaded once at the start.
-  const shared = { members: null, rankings: null, duel: null, duelNow: null, duelWeeks: [], goldmine: [], vanguard: [], groups: null, captains: [], plan: null };
+  const shared = { members: null, rankings: null, duel: null, duelNow: null, duelWeeks: [], goldmine: [], vanguard: [], worldboss: [], groups: null, captains: [], plan: null };
 
   const PAGES = {
     dashboard: { label: "dash.title", view: function () { return KozDashboard.view(Object.assign({}, shared, { duel: shared.duelNow })); } },
@@ -16,6 +16,7 @@
     duel: { label: "duel.title", view: function (arg) { return KozDuel.view(shared.duel, shared.duelWeeks, openWeek, arg); } },
     "gold-mine": { label: "mine.title", view: function () { return KozGoldMine.view(shared.goldmine, shared.groups); } },
     vanguard: { label: "vanguard.title", view: function () { return KozVanguard.view(shared.vanguard, shared.members); } },
+    "world-boss": { label: "boss.title", view: function () { return KozWorldBoss.view(shared.worldboss); } },
     captains: { label: "captains.title", view: function (arg) { return KozCaptains.view(shared.captains, shared.members, shared.plan, shared.duelNow, arg); } }
   };
   // The menu. A section with more than one page shows them as tabs beside the title, so a
@@ -23,7 +24,7 @@
   const SECTIONS = [
     { label: "dash.title", pages: ["dashboard"] },
     { label: "members.title", pages: ["members"] },
-    { label: "nav.events", pages: ["duel", "gold-mine", "vanguard"] },
+    { label: "nav.events", pages: ["duel", "gold-mine", "vanguard", "world-boss"] },
     { label: "captains.title", pages: ["captains"] }
   ];
 
@@ -135,6 +136,9 @@
       node = KozUI.missing(t("screen.fail"));
     }
     document.getElementById("app").replaceChildren(node);
+    // On a phone the tabs scroll sideways, so the chosen one is brought into view.
+    const tab = document.querySelector(".tabs [aria-current]");
+    if (tab) tab.parentNode.scrollLeft = tab.offsetLeft - tab.parentNode.offsetLeft - (tab.parentNode.clientWidth - tab.offsetWidth) / 2;
     const next = focusId && document.getElementById(focusId);
     if (next) next.focus();
   }
@@ -158,7 +162,7 @@
 
   async function start() {
     const loaded = await Promise.all([fetchJson("gate.json"), KozData.latest("members", fetchJson), KozData.latest("rankings", fetchJson), fetchJson("data/duel/index.json"),
-      KozData.all("goldmine", fetchJson), KozData.latest("goldmine-groups", fetchJson), KozData.all("captains", fetchJson), KozData.latest("captain-schedule", fetchJson), KozData.all("vanguard", fetchJson)]);
+      KozData.all("goldmine", fetchJson), KozData.latest("goldmine-groups", fetchJson), KozData.all("captains", fetchJson), KozData.latest("captain-schedule", fetchJson), KozData.all("vanguard", fetchJson), KozData.all("world-boss", fetchJson)]);
     gate = loaded[0];
     shared.members = loaded[1];
     shared.rankings = loaded[2];
@@ -173,6 +177,7 @@
     shared.captains = loaded[6];
     shared.plan = loaded[7];
     shared.vanguard = loaded[8];
+    shared.worldboss = loaded[9];
     signedIn = readSession();
     render();
   }
