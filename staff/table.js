@@ -232,10 +232,7 @@
       last = cols;
       if (!node.isConnected) return;
       const need = needs(cols);
-      // Instructions at the table's side (KozUI.guide) take their share first, and start level with its header.
-      const guide = node.parentNode.querySelector(".guide:not([hidden])");
-      const aside = getComputedStyle(node.parentNode).display === "flex" ? guide : null;
-      const room = node.parentNode.clientWidth - 2 - (aside ? aside.offsetWidth + parseFloat(getComputedStyle(node.parentNode).columnGap) : 0);
+      const room = node.parentNode.clientWidth - 2;
       let own = add ? need[need.length - 1] : 0;
       const list = need.slice(0, cols.length);
       const down = list.slice(cols[0].name && list.length > 1 ? 1 : 0).sort(function (a, b) { return b - a; });
@@ -259,7 +256,6 @@
       wrap.style.maxWidth = total + 2 + "px";
       // The controls and the date line up with the table's edges.
       node.style.maxWidth = total + 2 + "px";
-      if (guide) guide.style.marginTop = aside ? wrap.offsetTop + "px" : "";
       stick();
     }
 

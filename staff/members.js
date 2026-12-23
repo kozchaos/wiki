@@ -5,9 +5,6 @@
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.KozMembers = api;
 })(typeof self !== "undefined" ? self : this, function (root) {
-  const RANKS = ["R5", "R4", "R3", "R2", "R1"];
-  const state = { q: "", on: {}, sort: "rank", dir: -1 };
-
   // One row per member on the Member List. Its own power is the fallback for anyone not yet in the rankings.
   function joined(capture, rankings) {
     const rows = {};
@@ -54,53 +51,28 @@
     return String(n);
   }
 
-  // listed: when the Member List was read. The game says "5h ago", which only holds for that moment.
-  // people: when each member joined and who has left (KozMembership.build).
-  function columns(t, listed, people) {
-    const day = function (r, v) { return v ? root.KozData.formatStamp(v, root.KozI18n.lang()) : "–"; };
-    const now = function (m) { return !people || !people.past(m.name); };
-    const exact = function (r, v) { return v == null ? t("members.notCaptured") : v.toLocaleString("en-US"); };
-    const abbr = function (r, v) { return v == null ? "–" : short(v); };
-    return [
-      { key: "name", label: t("allies.name"), name: true, asc: true, value: function (m) { return m.name.toLowerCase(); }, cell: function (m) { return m.name + (now(m) ? "" : "*"); } },
-      { key: "rank", label: t("col.rank"), value: function (m) { return m.rank; }, cell: function (m) { return m.rank ? root.KozUI.badge(m.rank) : "–"; } },
-      { key: "power", label: t("stat.power"), num: true, value: function (m) { return m.power; }, cell: abbr, title: exact,
-        sub: function (rows) { return t("members.total", { n: short(rows.filter(now).reduce(function (s, m) { return s + (m.power || 0); }, 0)) }); } },
-      { key: "castle", label: t("stat.castle"), num: true, value: function (m) { return m.castle; } },
-      { key: "lastLogin", label: t("members.lastLogin"), num: true, asc: true, sub: function () { return t("members.asOf", { when: root.KozData.formatStamp(listed, root.KozI18n.lang(), true) }); }, value: function (m) { return root.KozData.hoursSince(m.lastLogin); },
-        cell: function (m) { return root.KozUI.make("span", { class: daysOff(m) >= 1 ? "away" : null }, [m.lastLogin || "–"]); } },
-      { key: "kills", label: t("stat.kills"), num: true, value: function (m) { return m.kills; }, cell: abbr, title: exact },
-      { key: "donations", label: t("members.donations"), num: true, value: function (m) { return m.donations; }, cell: function (m, v) { return v == null ? "–" : v.toLocaleString("en-US"); },
-        sub: function () { return t("members.donationsReset"); } }
-    ].concat(people ? [
-      // The year is always written, and the value is the full date, so December sorts before January.
-      { key: "joined", label: t("members.joined"), num: true, value: function (m) { return people.joined(m.name); }, cell: day },
-      { key: "left", label: t("members.left"), num: true, only: function (s) { return !!(s.on && s.on.past); }, value: function (m) { return people.left(m.name); }, cell: day }
-    ] : []);
-  }
+  // The lists the dashboard links to, as the filters they turn on.
+  const LISTS = { "offline-1": { lastLogin: ["1"] }, "offline-2": { lastLogin: ["2"] }, "offline-3": { lastLogin: ["3"] }, "no-donations": { donations: ["0"] } };
 
-  // older: { members, rankings }, every capture of each, newest first, for people who have left.
-  function view(capture, rankings, low, people, older) {
+  // low: one of those lists. people: who has left (KozMembership.build). What the columns show comes from fields.js.
+  function view(capture, rankings, low, people) {
     const t = root.KozI18n.t;
-    const make = root.KozUI.make;
-    const page = make("div", {}, [root.KozUI.heading(t("members.title"))]);
-    if (!capture || !Array.isArray(capture.members)) {
-      page.append(root.KozUI.missing(t("members.missing")));
-      return page;
-    }
-    if (LOW[low]) { state.q = ""; state.on = {}; }
-    page.append(root.KozTable.create({
-      rows: joined(capture, rankings).concat(people ? former(people, older.members, older.rankings) : []), cols: columns(t, capture.capturedAt, people), people: people, state: state, search: "member-q",
-      nameOf: function (m) { return m.name; },
-      tie: function (a, b) { return (b.power || 0) - (a.power || 0) || a.name.localeCompare(b.name); },
-      filters: [{ key: "rank", label: t("col.rank"), options: [{ key: "", label: t("members.all") }].concat(RANKS.map(function (r) { return { key: r, label: r, test: function (m) { return m.rank === r; } }; })) }],
-      only: LOW[low] ? { label: t("low." + low), test: LOW[low], clear: function () { location.hash = "#/members"; } } : null,
-      notes: [function (s) { return s.on && s.on.past ? t("members.pastNote") : null; }],
-      updated: (rankings ? [[t("members.rankData"), rankings.capturedAt], [t("members.listData"), capture.capturedAt]] : [["", capture.capturedAt]])
-        .concat(people && people.capturedAt ? [[t("members.joinData"), people.capturedAt]] : [])
-    }));
-    return page;
+    const G = root.KozGrid;
+    const F = root.KozFields;
+    if (!capture || !Array.isArray(capture.members)) return G.page("members", [root.KozUI.missing(t("members.missing"))]);
+    const list = joined(capture, rankings);
+    const power = list.reduce(function (s, m) { return s + (m.power || 0); }, 0);
+    const names = list.map(function (m) { return m.name; }).concat(people ? people.gone : []);
+    const cols = [F.nameColumn()].concat(F.columns(["rank", "power", "castle", "lastLogin", "kills", "donations", "joined", "tier"]));
+    cols.splice(cols.length - 1, 0, F.leftColumn());
+    return G.page("members", [
+      G.line(capture.capturedAt, [G.title(t("members.count", { n: list.length }), t("members.totalPower", { n: short(power) }))]),
+      G.table({
+        key: "members", rows: Array.from(new Set(names)).map(function (n) { return { name: n, member: n }; }), cols: cols, sort: ["power", -1], find: true, gone: people ? F.gone : null,
+        preset: LISTS[low] || null, home: "#/members", empty: t("grid.noData"), notes: [function (st) { return st.past ? t("members.pastNote") : null; }]
+      })
+    ]);
   }
 
-  return { view: view, joined: joined, former: former, columns: columns, daysOff: daysOff, short: short, LOW: LOW };
+  return { view: view, joined: joined, former: former, daysOff: daysOff, short: short, LOW: LOW };
 });

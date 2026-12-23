@@ -27,13 +27,13 @@ Only a salt and hash are saved. Changing it signs everyone out. Change it when a
 
 ## Pages
 
-`staff/app.js` holds the passphrase screen, the menu and the list of pages. Each page has its own file: `dashboard.js`, `members.js`, `duel.js`, `goldmine.js`, `vanguard.js`, `worldboss.js`, `captains.js` (with `rotation.js`, which reads the rotation sheet). They are built from `ui.js` (banner, menu, tabs, filters, badges, cards, dates) and `table.js`, the one table they all use. `data.js` loads the data files. Texts are in `i18n.js`, in English, Spanish and Portuguese. There is nothing to build or install.
+`staff/app.js` holds the passphrase screen, the menu and the list of pages. Each page has its own file: `dashboard.js`, `members.js`, `duel.js`, `goldmine.js`, `vanguard.js`, `worldboss.js`, `captains.js` (with `rotation.js`, which reads the rotation sheet). They are built from `ui.js` (banner, menu, tabs, dropdowns, badges, cards), `grid.js` (the table, its pop-ups, the page's search and the line above a table) and `fields.js` (what is known about each member, as columns any table can show). World Boss still uses `table.js`, the older table; when it moves to `grid.js`, `table.js` goes. `data.js` loads the data files. Texts are in `i18n.js`, in English, Spanish and Portuguese. There is nothing to build or install.
 
 The menu shows sections, set in `SECTIONS` in `app.js`. Every page starts with its section's pages as tabs, so a new event adds a tab and the menu stays short.
 
 The banner copies the size and layout of the wiki's banner in `template.html`; change them together.
 
-The low activity counts on the dashboard link to lists such as `#/members/offline-2` and `#/duel/no-points-tue`. The rules are `LOW` in `members.js` and `noPoints` in `duel.js`.
+The low activity counts on the dashboard link to lists such as `#/members/offline-2`, `#/duel/no-points-tue` and `#/captains/no-turn`. The rules are `LOW` in `members.js`, `noPoints` in `duel.js` and `gaps` in `captains.js`. `LISTS` in `members.js` names the filter that shows the same people.
 
 Infractions, member profiles and CSV imports were taken out for now. They stored data only in each officer's browser. The last version with them is commit `8c36723`.
 
@@ -60,7 +60,7 @@ staff/data/members/2026-12-13.json
 
 - A new capture is a new file. Never overwrite an old one: comparisons read the earlier files.
 - Every file needs `capturedAt`. Use a full time with its offset, such as `2026-12-15T22:01:00-07:00`. Use a plain date only when the time wasn't recorded.
-- The newest capture is shown, with its date on the page. Every table and card must show when its data was updated (`KozUI.updated`), in the same place on every page.
+- The newest capture is shown, with its date on the page. Every page and card must show when its data was captured (`KozGrid.line`, or `KozUI.updated` in a card), in the same place on every page.
 - `null` means not captured. It is not the same as zero.
 - `lastLogin` keeps the game's own text (`Online`, `11m ago`, `5h ago`, `2d ago`). It is relative to `capturedAt`.
 
@@ -71,10 +71,12 @@ The tests check all of this.
 `staff/data/duel/` has one file per capture, named `<Monday of the week>_<capture time>.json`.
 
 - The game resets at 5 PM Mountain Time (midnight UTC). A Duel day closes then, and the next one opens.
-- `days` marks Monday to Saturday as `final`, `open` or `none`. Only final days count toward averages, and toward tiers unless the reader says otherwise.
+- `days` marks Monday to Saturday as `final`, `open` or `none`. Only final days count toward averages, tiers and the week's score.
 - In a player's `days`, `null` means not in the alliance that day. `0` means in the alliance with no points.
 - `total` must equal the sum of the days. Read the weekly ranking last and use it to check every player.
 - Only the current week shows in the game.
+- The page adds up the week's score from the day totals: Monday is worth 1, Tuesday to Friday 2, Saturday 4 (`WORTH` in `duel.js`). It shows only when every closed day is on file for both alliances.
+- The council loads the newest capture of every week when it opens. The week list names each opponent, and tiers run across weeks.
 
 ### Other sets
 
@@ -96,12 +98,12 @@ Officers keep the planned captains in a Google Sheet, so a change needs no relea
 - The page needs the headings Date and Captain, and dates in that format. Otherwise it shows the newest `captain-schedule` file and says so. A row whose date is missing, wrong or listed twice is skipped, and the page says how many were.
 - Any name is accepted. One that isn't on the newest member list gets a note.
 - The game's log wins: the sheet is ignored for a day the log has. For days since the log was last read, the sheet's captain shows as not in the log yet, and doesn't count as a turn.
-- The panel beside the schedule links to the sheet and explains how to update it. Change its texts (`captains.help...` in `staff/i18n.js`) when the way it works changes.
+- "Update rotation" above the schedule links to the sheet, and the i beside it explains how to update it. Change its texts (`captains.help...` in `staff/i18n.js`) when the way it works changes.
 - The Members tab feeds the dropdown. Update it with each member capture.
 
 ### Calculated fields
 
-Keep anything worked out from the data, such as the activity tier, out of the data files. Work it out in the page, show the rule next to the result, and let the reader change it where that helps. The starting tier rule in `staff/duel.js` came from REAP and is not agreed for KOZ.
+Keep anything worked out from the data, such as the activity tier, out of the data files. Work it out in the page and say under the table what it is based on. The tier uses each member's last 6 finished Duel days (`fields.js`) and `RULE` in `duel.js`. That rule is a placeholder until KOZ agrees its own.
 
 ## Run it
 
