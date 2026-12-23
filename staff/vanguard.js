@@ -5,10 +5,7 @@
   else root.KozVanguard = api;
 })(typeof self !== "undefined" ? self : this, function (root) {
   const DAYS = 14; // What the page opens with: two weeks, counted back from the newest event.
-  const MAX = 7; // Damage columns at a time. An event every other day makes seven in two weeks.
-  const order = { on: {}, sort: "run", dir: -1 };
-  // picked: the events chosen for the member table, or null for the last two weeks.
-  const state = { q: "", on: {}, number: "", sort: "", dir: -1, options: false, picked: null };
+  let period = ""; // Which events the summary has: the last two weeks, or all of them.
 
   // One capture per event, the newest reading of it, with the latest event first.
   function events(captures) {
@@ -57,120 +54,67 @@
     return (n / 1e3).toFixed(2) + "K";
   }
 
-  // Which optional columns are on, remembered in this browser.
-  const SHOW = "koz-vanguard-columns";
-  function optional() {
-    try { return Object.assign({ count: true, rank: false }, JSON.parse(localStorage.getItem(SHOW) || "{}")); } catch (e) { return { count: true, rank: false }; }
-  }
-
+  // members: the newest member list. membership: who has left (KozMembership.build).
   function view(captures, members, membership) {
     const t = root.KozI18n.t;
     const lang = root.KozI18n.lang();
     const make = root.KozUI.make;
-    const page = make("div", { class: "vanguard" }, [root.KozUI.heading(t("vanguard.title"))]);
+    const G = root.KozGrid;
+    const F = root.KozFields;
     const list = events(captures);
-    if (!list.length) {
-      page.append(root.KozUI.missing(t("vanguard.missing")));
-      return page;
-    }
-    const day = function (e) { return root.KozData.formatDay(e.run, lang); };
+    if (!list.length) return G.page("vanguard", [root.KozUI.missing(t("vanguard.missing"))]);
     const late = recent(list);
-    const older = list.length > late.length;
     const read = list.map(function (e) { return e.capturedAt; }).sort().pop();
+    const damage = function (r, v) { return short(v); };
+    const box = make("div");
+    let table = null;
 
-    page.append(root.KozTable.create({
-      heading: make("h2", {}, [t("vanguard.summary"), make("small", {}, [t("vanguard.all", { n: list.length })])]),
-      rows: list, state: order, nameOf: day, updated: [["", read]],
-      // Older events are one choice away, and the choice only shows once there are some.
-      filters: older ? [{ key: "period", label: t("vanguard.period"), options: [
-        { key: "", label: t("vanguard.recent"), test: function (e) { return late.includes(e); } }, { key: "all", label: t("members.all") }] }] : [],
-      groups: [{ label: t("vanguard.totals"), span: 4 }, { label: t("vanguard.mvp"), span: 3 }],
-      cols: [
-        { key: "run", label: t("vanguard.event"), name: true, value: function (e) { return e.run; }, cell: day,
-          title: function (e) { return t("vanguard.started", { when: root.KozData.formatStamp(e.startedAt, lang) }); } },
-        { key: "level", label: t("vanguard.level"), num: true, value: function (e) { return e.difficulty; } },
-        { key: "members", label: t("members.title"), num: true, value: function (e) { return e.members.length; } },
-        { key: "total", label: t("vanguard.damage"), num: true, value: total, cell: function (e, v) { return short(v); },
-          info: { label: t("vanguard.damage"), body: [make("p", {}, [t("vanguard.rounded")])] } },
-        // The game's MVP is whoever did the most damage, so it is always first place.
-        { key: "mvp", label: t("allies.name"), asc: true, divide: true, value: function (e) { return e.members[0].name.toLowerCase(); }, cell: function (e) { return e.members[0].name; } },
-        { key: "mvpDamage", label: t("vanguard.damage"), num: true, value: function (e) { return e.members[0].damage; }, cell: function (e, v) { return short(v); } },
-        { key: "mvpAttacks", label: t("vanguard.attacks"), num: true, value: function (e) { return e.mvpAttacks; } }
-      ]
-    }));
-
+    function summary() {
+      const totals = t("vanguard.totals");
+      const mvp = t("vanguard.mvp");
+      if (table) G.retire(table);
+      table = G.table({
+        key: "vanguard-summary", sort: ["run", -1], pager: false, rows: (period ? list : late).map(function (e) { return { name: e.run, e: e, mvp: e.members[0] }; }),
+        cols: [
+          { key: "run", label: t("vanguard.event"), name: true, band: totals, value: function (r) { return r.e.run; }, cell: function (r, v) { return root.KozData.formatDay(v, lang); },
+            title: function (r) { return t("vanguard.started", { when: root.KozData.formatStamp(r.e.startedAt, lang) }); } },
+          { key: "level", label: t("vanguard.level"), num: true, band: totals, value: function (r) { return r.e.difficulty; } },
+          { key: "members", label: t("members.title"), num: true, band: totals, value: function (r) { return r.e.members.length; } },
+          { key: "total", label: t("vanguard.damage"), num: true, band: totals, value: function (r) { return total(r.e); }, cell: damage,
+            info: { label: t("vanguard.damage"), body: [make("p", {}, [t("vanguard.rounded")])] } },
+          // The game's MVP is whoever did the most damage, so it is always first place.
+          { key: "mvp", label: t("allies.name"), asc: true, band: mvp, divide: true, value: function (r) { return r.mvp.name.toLowerCase(); }, cell: function (r) { return r.mvp.name; } },
+          { key: "mvpDamage", label: t("vanguard.damage"), num: true, band: mvp, value: function (r) { return r.mvp.damage; }, cell: damage },
+          { key: "mvpAttacks", label: t("vanguard.attacks"), num: true, band: mvp, value: function (r) { return r.e.mvpAttacks; } }
+        ]
+      });
+      box.replaceChildren(table);
+    }
+    summary();
+    const page = G.page("vanguard", [
+      G.line(read, [G.title(t("vanguard.summary"), t("vanguard.filed", { n: list.length })),
+        // Older events are one choice away, and the choice only shows once there are some.
+        list.length > late.length ? root.KozUI.dropdown({ id: "vanguard-period", label: t("nav.events"), value: period, options: [{ key: "", label: t("vanguard.recent") }, { key: "all", label: t("members.all") }],
+          pick: function (key) { period = key; G.close(); summary(); } }) : null]),
+      box
+    ]);
     if (!members || !Array.isArray(members.members)) {
       page.append(root.KozUI.missing(t("members.missing")));
       return page;
     }
-    const section = make("section", {}, [make("h2", {}, [t("vanguard.records")])]);
-    page.append(section);
-    const people = roster(list, members);
-    const gone = function (m) { return membership ? membership.past(m.name) : !m.rank; };
-    const on = optional();
-    let table = null;
 
-    function chosen() {
-      const picked = state.picked && list.filter(function (e) { return state.picked.includes(e.run); });
-      return picked && picked.length ? picked : late.slice(0, MAX);
-    }
-
-    // A checkbox for an optional column.
-    function toggle(key, label) {
-      const box = make("input", { id: "show-" + key, type: "checkbox", onchange: function () {
-        on[key] = box.checked;
-        if (key === "count") state.number = "";
-        try { localStorage.setItem(SHOW, JSON.stringify(on)); } catch (e) { /* private mode */ }
-        build("#show-" + key);
-      } });
-      box.checked = on[key];
-      return make("label", { class: "check" }, [box, label]);
-    }
-
-    // The optional columns, and which events have a column: up to MAX of any age.
-    function options(shown) {
-      const boxes = list.map(function (e) {
-        const has = shown.includes(e);
-        const box = make("input", { id: "event-" + e.run, type: "checkbox", disabled: (has ? shown.length === 1 : shown.length >= MAX) ? "" : null, onchange: function () {
-          state.picked = shown.filter(function (x) { return x !== e; }).concat(has ? [] : e).map(function (x) { return x.run; });
-          build("#event-" + e.run);
-        } });
-        box.checked = has;
-        return make("label", { class: "check" }, [box, day(e)]);
-      });
-      return make("div", { class: "pop", role: "group", "aria-label": t("members.columns"), hidden: "" }, [
-        toggle("count", t("vanguard.count")), toggle("rank", t("col.rank")),
-        make("p", {}, [t("vanguard.pick", { n: MAX })]),
-        make("div", { class: "picks" }, boxes),
-        state.picked ? make("button", { type: "button", class: "ghost", onclick: function () { state.picked = null; build("#show-count"); } }, [t("vanguard.reset")]) : null
-      ]);
-    }
-
-    function build(focus) {
-      const shown = chosen();
-      const cols = [{ key: "name", label: t("allies.name"), name: true, asc: true, value: function (m) { return m.name.toLowerCase(); }, cell: function (m) { return m.name + (gone(m) ? "*" : ""); } }].concat(
-        on.rank ? { key: "rank", label: t("col.rank"), value: function (m) { return m.rank; }, cell: function (m) { return m.rank ? root.KozUI.badge(m.rank) : ""; } } : [],
-        on.count ? { key: "count", label: t("vanguard.count"), num: true, value: function (m) { return m.count; } } : [],
-        shown.map(function (e) {
-          return { key: e.run, label: root.KozData.formatStamp(e.run, lang, true), mark: t("vanguard.lvl", { n: e.difficulty }), num: true,
-            value: function (m) { return score(m, e, list, membership); }, cell: function (m, v) { return v == null ? (away(m, e, membership) ? "*" : "–") : v === 0 ? make("span", { class: "none" }, ["0"]) : short(v); } };
-        }));
-      if (!cols.some(function (c) { return c.key === state.sort; })) { state.sort = shown[0].run; state.dir = -1; }
-      const next = root.KozTable.create({
-        rows: people, state: state, search: "vanguard-q", nameOf: function (m) { return m.name; }, updated: [["", read]], cols: cols, sizes: [10, 25, 50],
-        tie: function (a, b) { return b.count - a.count || a.name.localeCompare(b.name); },
-        number: on.count ? { id: "event-count", label: t("vanguard.count"), value: function (m) { return m.count; } } : null,
-        people: membership,
-        notes: membership ? [t("members.notIn")] : [],
-        columns: { panel: options(shown), open: state.options, toggled: function (yes) { state.options = yes; } }
-      });
-      if (table) table.replaceWith(next);
-      else section.append(next);
-      table = next;
-      // After the table has reopened its "+ Columns" box, or the focus has nowhere to go.
-      if (focus) requestAnimationFrame(function () { const to = page.querySelector(focus); if (to) to.focus(); });
-    }
-    build();
+    const count = function (key, label, from, to) { return { key: key, label: label, test: function (r) { return r.count >= from && r.count <= to; } }; };
+    page.append(G.line(null, [G.title(t("vanguard.records"), t("vanguard.byMember"))]), G.table({
+      key: "vanguard-records", find: true, gone: membership ? F.gone : null, sort: [late[0].run, -1], empty: t("grid.noData"), notes: [t("members.notIn")],
+      rows: roster(list, members).map(function (m) { return Object.assign({ member: m.name }, m); }),
+      cols: [F.nameColumn()].concat(F.columns([]), {
+        key: "count", label: t("vanguard.count"), num: true, value: function (r) { return r.count; },
+        filter: [count("0", t("vanguard.never"), 0, 0), count("1", t("vanguard.from", { a: 1, b: 3 }), 1, 3), count("4", t("vanguard.from", { a: 4, b: 6 }), 4, 6), count("7", t("vanguard.more", { n: 7 }), 7, Infinity)]
+      }, list.map(function (e) {
+        return { key: e.run, label: root.KozData.formatStamp(e.run, lang, true), mark: t("vanguard.lvl", { n: e.difficulty }), num: true, on: late.includes(e), value: function (r) { return score(r, e, list, membership); },
+          cell: function (r, v) { return v == null ? (away(r, e, membership) ? "*" : "–") : v === 0 ? make("span", { class: "none" }, ["0"]) : short(v); } };
+      }))
+    }));
     return page;
   }
 

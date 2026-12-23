@@ -75,11 +75,11 @@ const phone = /@media[^]*$/.exec(read("staff/tokens.css"))[0];
 const wide = function (css) { return css.replace(/max-width: 860px/g, "max-width: 600px").replace(/min-width: 861px/g, "min-width: 601px"); };
 write("components/bundle.css", "/* From staff/app.css in kozchaos/wiki. Change it there. */\n:root { color-scheme: light; }\n[data-theme=\"dark\"] { color-scheme: dark; }\n" + wide(phone + read("staff/app.css")));
 
-const script = "/* From staff/ in kozchaos/wiki: data.js, membership.js, i18n.js, ui.js and table.js. Change them there. */\n" +
+const script = "/* From staff/ in kozchaos/wiki: data.js, membership.js, i18n.js, ui.js, table.js and grid.js. Change them there. */\n" +
   // A table fits itself inside a ResizeObserver, and the browser reports that as a notice. The site can ignore it, but
   // the design system's page takes any notice for a failed example, so there the fitting waits for the next frame.
   "window.ResizeObserver = class extends window.ResizeObserver { constructor(done) { super((...x) => requestAnimationFrame(() => done(...x))); } };\n" +
-  ["data.js", "membership.js", "i18n.js", "ui.js", "table.js"].map(function (f) { return read("staff/" + f); }).join("\n") + "\nwindow.KozCouncil = { ui: KozUI, table: KozTable, data: KozData, membership: KozMembership, i18n: KozI18n };\n";
+  ["data.js", "membership.js", "i18n.js", "ui.js", "table.js", "grid.js"].map(function (f) { return read("staff/" + f); }).join("\n") + "\nwindow.KozCouncil = { ui: KozUI, table: KozTable, grid: KozGrid, data: KozData, membership: KozMembership, i18n: KozI18n };\n";
 if (/<\/script|<!--/.test(script)) { console.error("The bundle holds text that would break a page."); process.exit(1); }
 write("components/bundle.js", script);
 

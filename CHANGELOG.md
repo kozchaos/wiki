@@ -2,6 +2,18 @@
 
 ## Unreleased
 
+## v3.5.0 (2026-12-23)
+
+- Council: a new table on the Captain's Log, Alliance Duel, Members, Gold Mine and Vanguard Marshal. A column's filter is in its own header and takes several choices, options for the whole table are at the header's right end, and what is on shows above the table as labels that can be removed. Tables are wider, and columns are evenly spaced.
+- Council: one search per page, on the tab line, which stays when you change pages. "Last updated" is in the same place on every page.
+- Council: rank, power, castle, last login, kills, weekly donations, join date and tier can be shown on any table that lists members, and rows can be grouped by rank or tier.
+- Captain's Log: Schedule and By member are tabs. The schedule is in numbered weeks that open and close: this week, the ones ahead, then past weeks. How to update the rotation is behind an info icon, in place of the side panel.
+- Alliance Duel: both alliances in one ranked list with each player's place, the week's score, and the opponent's name in the week list.
+- Gold Mine: players are in tabs for Group A, Group B, alternates and not picked.
+- Vanguard Marshal: Event count filters by ranges, and any event can be shown as a column.
+- Tier is worked out from each member's last 6 finished Duel days. The form for changing the tier rule in your own browser is gone.
+- World Boss and the Dashboard are unchanged.
+
 ## v3.4.3 (2026-12-22)
 
 - Council: new data through Dec 22. Members, power, kills, donations, joins and exits, captains (Dec 21 and 22), Vanguard Marshal (Dec 22), and the Duel's Tuesday against [NITE] Nighthorde.

@@ -1,27 +1,21 @@
-<!-- @dsCard group="Tables and values" height=404 -->
+<!-- @dsCard group="Tables and values" height=352 -->
 <!DOCTYPE html>
 <html lang="en">
 <head><meta charset="utf-8"><style>body { padding: 16px; }</style></head>
 <body>
 <script>
-const { ui, table } = KozCouncil;
-const people = [["Ashgrove", "R5", 79.7e6, 26, 1], ["Bram Holt", "R4", 68.2e6, 27, 3], ["Calloway", "R4", 58e6, 24, 0], ["Dunmere", "R3", 54.7e6, 23, 26], ["Ember Vale", "R3", 41.3e6, 22, 5], ["Fenwick", "R2", 33.9e6, 21, 51]]
-  .map(([name, rank, power, castle, hours]) => ({ name, rank, power, castle, hours }));
-const short = n => (n / 1e6).toFixed(1) + "M";
-const ago = h => h >= 24 ? Math.floor(h / 24) + "d ago" : h ? h + "h ago" : "Online";
+const { ui, grid } = KozCouncil;
+const people = [["Ashgrove", "R5", 79.7e6, 26], ["Bram Holt", "R4", 68.2e6, 27], ["Calloway", "R4", 58e6, 24], ["Dunmere", "R3", 54.7e6, 23], ["Ember Vale", "R3", 41.3e6, 22], ["Fenwick", "R2", 33.9e6, 21]]
+  .map(([name, rank, power, castle]) => ({ name, rank, power, castle }));
 const cols = [
-  { key: "name", label: "Name", name: true, asc: true, value: m => m.name },
-  { key: "rank", label: "Rank", value: m => m.rank, cell: m => ui.badge(m.rank) },
-  { key: "power", label: "Power", num: true, value: m => m.power, cell: m => short(m.power), sub: r => short(r.reduce((s, m) => s + m.power, 0)) + " total" },
-  { key: "castle", label: "Castle", num: true, value: m => m.castle },
-  { key: "login", label: "Last login", num: true, asc: true, value: m => m.hours, cell: m => ui.make("span", { class: m.hours >= 24 ? "away" : null }, [ago(m.hours)]) }
+  { key: "name", label: "Name", name: true, asc: true, value: m => m.name.toLowerCase(), cell: m => m.name },
+  { key: "rank", label: "Rank", group: true, value: m => m.rank, cell: m => ui.badge(m.rank), filter: ["R5", "R4", "R3", "R2"].map(r => ({ key: r, label: r, test: m => m.rank === r })) },
+  { key: "power", label: "Power", num: true, value: m => m.power, cell: m => (m.power / 1e6).toFixed(1) + "M" },
+  { key: "castle", label: "Castle", num: true, value: m => m.castle }
 ];
 const captured = new Date(Date.now() - 864e5).toISOString().slice(0, 19) + "Z";
 
-document.body.append(table.create({
-  rows: people, cols, state: { q: "", on: {}, sort: "power", dir: -1 }, search: "q", nameOf: m => m.name, updated: [["", captured]],
-  filters: [{ key: "rank", label: "Rank", options: [{ key: "", label: "All" }, ...["R5", "R4", "R3", "R2"].map(r => ({ key: r, label: r, test: m => m.rank === r }))] }]
-}));
+document.body.append(grid.page("example", [grid.line(captured, [grid.title("6 members", "335.8M total power")]), grid.table({ key: "example", rows: people, cols, sort: ["power", -1] })]));
 </script>
 </body>
 </html>

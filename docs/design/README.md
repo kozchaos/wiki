@@ -3,7 +3,7 @@ One design system for the KOZ Chaos wiki and the KOZ Council. They are one websi
 ## Principles
 
 1. **Content comes first.** Text and tables stand out, and everything around them is quiet.
-2. **Say how old the data is.** Every table and card shows when its data was captured, in the same place each time.
+2. **Say how old the data is.** Every page and card shows when its data was captured, in the same place each time.
 3. **Show what level a control is.** Main menu, page tabs and filters never share a look.
 4. **Nothing jumps.** Title, controls and table start at the same height on every page.
 5. **Color means something.** Purple is for where you are and what you chose. Gold asks for a look. Green and red are only for winning and losing.
@@ -14,30 +14,35 @@ One design system for the KOZ Chaos wiki and the KOZ Council. They are one websi
 | --- | --- | --- | --- |
 | 1. Main menu | Sections of one area, wiki or council | Sidebar on `panel`, in the title font. The current item has a `tint` fill and an `accent` bar at its left | MainMenu |
 | 2. Tabs | Pages of one section | The first row of every page, on a 3px `head` line. The current tab is bold, in `accent` on a `tint` fill | Tabs |
-| 3. Table controls | Changing what one table shows | Small outlined controls on the line above the table | Filter, Switch |
+| 3. Table controls | Changing what one table shows | A menu in the header of the column it is about, or the options button at the header's right end. A choice that swaps the data, such as a week, is a small outlined control beside the title | TableOptions, Filter |
 
 - The menu shows one area at a time. The way to the other area is on the banner's language line: "R4/5 Sign In" on the wiki, "Wiki" in the council.
 - Menu items, tabs and list items turn `soft` purple under the pointer.
 - A new event is a tab on Events, not a menu item. The menu stays short.
-- Use a Filter for a choice from a list. Its label names it, such as "Rank: All", so more filters can sit side by side.
+- Use a Filter for a choice from a list that swaps what the page shows. Its label names it, such as "Week: Dec 21 vs NITE".
+- A filter for a column is in that column's header, and only there. Whatever is on shows above the table as a label with an ×.
+- Search is one box for the page, at the right end of the tab line. It keeps its text when the page changes.
 - Use a Switch when there are two or three short choices and people flip between them, such as two views of the same page. It must not look like page tabs.
-- A table with a row per member has one Filters button after its other filters. Its box holds what few people need often: when members joined, and past members, who are left out until asked for. The button says how many are in use.
-- An open list or box fits in the window: it opens above its button when there is more room there, and a longer one scrolls inside itself. The page behind it stays still.
+- What is known about a member (rank, power, castle, last login, kills, weekly donations, joined, tier) is available on every table with a row per member, from `staff/fields.js`. Past members are left out until asked for.
+- Tabs joined to a table's top (Gold Mine's groups) are for sets of rows that don't belong in one list.
+- An open list or box fits in the window, and a longer one scrolls inside itself. A pop-up never has a title that repeats its button. The page behind it stays still.
 - Never use pills or filled buttons for navigation, and never the browser's own `select`, which brings its own colors.
-- Things few people need go behind "+ Columns" in the table header, off by default.
+- Columns few people need start off, behind the options button in the table header.
 
 ## Layout
 
 - Every page starts with its section's tabs, even when there is only one. The page title is there for screen readers only.
 - Council pages are up to 1200px wide (`width-page`). On the wiki, tabs, text, callouts and images share one 920px edge (`width-text`).
-- Dates sit at the right end of the controls line and never past the table's edge. In a card, they sit at the bottom.
-- The name column is as wide as its longest name. The others are equal, as wide as the widest of them needs. A table is never stretched to fill the page. One that is too wide scrolls sideways.
-- A table heading stays on one line and always has room for the sort arrow, so sorting and searching never move a column.
+- "Last updated" sits at the right end of the line above the table, at the page's edge, so it is in the same place whatever the table's width. One date per page is enough, unless tables on it come from different captures. In a card, it sits at the bottom.
+- Columns are equally wide where there is room, up to 180px. A table that nearly fills the page fills it, so its edge meets the line under the tabs. A narrow one keeps its own width. One that is too wide scrolls sideways.
+- Related tables on one page line their columns up.
+- Long lists by date go in weeks that open and close: this week first, then the ones ahead, then past weeks from the newest. An open week row is `week`, a closed one `soft`, and its rows are indented.
+- A table heading stays on one line and always has room for the sort arrow before its label, so sorting and searching never move a column.
 - Everything in a table is left-aligned, headings and numbers included.
-- A past-week picker is a quiet Filter beside the date, because past weeks are rarely opened.
+- A past-week picker is a quiet Filter beside the title, because past weeks are rarely opened.
 - The name column comes first and stays in view when a table scrolls sideways.
 - The wiki is read mostly on phones, the council mostly on desktop. On a phone the sidebar becomes a Menu button, cards stack, tables scroll inside their own box and text drops one step.
-- Instructions for a table go in `KozUI.guide`, inside `.beside` with the table: at its side on computers, level with the table's header, folded up above it below 1100px. Keep them to a few short points. The link to act on comes first.
+- Instructions go behind an info icon (`KozGrid.info`) beside the thing they are about, as a few short points. Never a panel beside the table.
 
 ## Color
 
@@ -71,12 +76,12 @@ One design system for the KOZ Chaos wiki and the KOZ Council. They are one websi
 ## Words and numbers
 
 - Plain, short labels: "Low activity", "Days offline", "No turn yet". Sentence case, no exclamation marks and no emoji.
-- Give dates and times, never "today" or "2 days ago". Where the game itself says "5h ago", the column says as of when.
-- Say when data is partial: "Wed (partial)", "resets Sun 5 PM MT".
+- Give dates and times, never "today" or "2 days ago". Where the game itself says "5h ago", the page's date says as of when.
+- Say when data is partial: "Wed (partial)".
 - Power is in millions with one decimal, 38.0M. Duel points have two, 12.05M. The exact number shows on hover.
-- A dash means no value was captured. It is not zero. If it means something else, the note under the table says so.
+- A dash means no value was captured. It is not zero. The note under a member table says what it means.
 - An asterisk means not in the alliance: beside a name, they have left; in an event's or day's column, they weren't in it then. The note under the table is always the same. Never use an X.
-- Table controls start at the left edge of the table. A title goes on its own line above them.
+- The title above a table says something about the data, such as "99 members", and never repeats the tab.
 - A count of what a member did never changes with the columns on screen.
 - WIN and LOSS are the only words in capitals.
 - Every text exists in English, Spanish and Portuguese. Leave room, since Spanish runs longer.
@@ -99,24 +104,23 @@ One design system for the KOZ Chaos wiki and the KOZ Council. They are one websi
 - **A count of who is online.** It was wrong moments after it was captured.
 - **A column that says the same thing every week.** The rule went behind an info icon on the heading.
 - **WIN and LOSS in pills.** Colored capitals are enough.
+- **A line of filters above every table.** Each table had different ones, and some repeated a column.
+- **A side panel with instructions.** It took the table's room for something read once.
+- **Taller table headers, and thick bars or outlines on week rows.** They pulled the eye from the rows.
 
 ## Building a page
 
-Components are plain JavaScript functions that return a page element. In the code they are in `staff/ui.js` and `staff/table.js`. In the design system's bundle they are `KozCouncil.ui` and `KozCouncil.table`.
+Components are plain JavaScript functions that return a page element. In the code they are in `staff/ui.js`, `staff/grid.js` and, for member columns, `staff/fields.js`. In the design system's bundle they are `KozCouncil.ui` and `KozCouncil.grid`. `staff/table.js` is the older table, which only World Boss still uses.
 
 ```js
-const page = KozUI.make("div", {}, [KozUI.heading("Members")]);
-page.append(KozTable.create({
-  rows: members,
-  state: { q: "", on: {}, sort: "power", dir: -1 },
-  search: "member-q",
-  nameOf: m => m.name,
-  updated: [["", capture.capturedAt]],
-  cols: [
-    { key: "name", label: "Name", name: true, asc: true, value: m => m.name },
-    { key: "power", label: "Power", num: true, value: m => m.power }
-  ]
-}));
+const page = KozGrid.page("members", [
+  KozGrid.line(capture.capturedAt, [KozGrid.title(members.length + " members")]),
+  KozGrid.table({
+    key: "members", find: true, sort: ["power", -1], gone: KozFields.gone,
+    rows: members.map(m => ({ name: m.name, member: m.name })),
+    cols: [KozFields.nameColumn()].concat(KozFields.columns(["rank", "power"]))
+  })
+]);
 ```
 
 Before making something new, check whether a component here already does it. If a design needs a value that isn't a token, ask first instead of adding one.
