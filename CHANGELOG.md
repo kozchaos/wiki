@@ -2,7 +2,7 @@
 
 ## Unreleased
 
-- Council: new data through Dec 22. Members, power, kills, donations, joins and exits, captains (Dec 21 and 22), Vanguard Marshal (Dec 22), the World Boss Tusk Boarlord, and the Duel's Tuesday against [NITE] Nighthorde.
+- Council: new data through Dec 22. Members, power, kills, donations, joins and exits, captains (Dec 21 and 22), Vanguard Marshal (Dec 22), and the Duel's Tuesday against [NITE] Nighthorde.
 
 ## v3.4.2 (2026-12-22)
 
