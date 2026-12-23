@@ -1,16 +1,16 @@
-The one table every page uses: search, filters, sorting, the capture date and the same panel look.
+The table for every page: sorting, filters in the column headers, the page's search, and one look. World Boss still uses the older `table.create`; don't use that one for anything new.
 
-- Call `table.create({ rows, cols, state, nameOf, updated })`. Add `search` for a search box, `filters` for dropdowns and `pinned` for rows that stay on top.
-- `updated` is required: a list of `[label, capturedAt]`. Use a label only when the columns come from more than one capture.
-- A column is `{ key, label, value, cell, num, name, sub, title }`. `value` sorts, `cell` shows. Mark one column `name` and every number `num`.
-- Every column sorts. The current one has an `accent` arrow and label. Missing values stay last both ways.
-- Use `sub` for a small total or note under a heading, not a separate line of text.
-- Use `info: { label, body }` on a column for a rule that is the same on every row. It puts an "i" beside the heading that opens a short explanation. Don't repeat the rule down a column.
-- Use `groups: [{ label, span }]` for a centered title over each group of columns, with `divide` on the first column of every group after the first. Then the columns don't repeat the group's name.
-- Use `mark` for a short detail after a heading, such as "Dec 16 (lvl 6)".
-- Use `number: { id, label, value }` for a box that keeps rows with one exact number. Empty means everyone.
-- Use `sizes: [10, 25, 50]` to open a long table with its first rows. It always says "Showing 10 of 101", and search and filters still cover everyone.
-- Use `notes` for the marks in a table. They go under the table, never beside its title. A note can be a function of the table's state, for one that only sometimes applies.
-- Marks are the same everywhere. A dash is data that isn't on file. An asterisk is someone not in the alliance: beside a name now, in an event's or day's column then. 0 is a score and needs no note. Never an X.
-- Pass `people` on a table with a row per member. It adds the Filters box and leaves past members out until asked for. See FiltersBox.
-- Search is for long tables. Leave it off when everything fits on a screen.
+- Call `grid.table({ key, rows, cols, sort })` inside `grid.page(name, [...])`, with `grid.line(capturedAt, [grid.title("99 members")])` above it. `key` is the name its choices are kept under.
+- The line above says what the table is and, at the page's right edge, when the data was captured. A second table from the same capture leaves the date out.
+- A column is `{ key, label, value, cell }`. `value` sorts, `cell` shows. Mark one column `name`. Missing values stay last both ways.
+- Give a column `filter: [{ key, label, test }]` when people narrow by it. It gets a menu in its header, with counts. Several choices widen it.
+- Filters, search and grouping that are on show above the table as labels, each with an × to remove it. Nothing works out of sight: hiding a column drops its filter.
+- `find: true` lets the page's one search, on the tab line, look in this table. Leave it off for tables without members.
+- For rows about members, take the columns from `staff/fields.js`, so rank, tier and the rest read and filter the same everywhere.
+- `sections` groups rows under headings that open and close, such as weeks. `pinned` keeps totals on top. `place` numbers people by the points column in use, and searching never changes a place.
+- `tabs` are joined to the table's top, one set of rows each. `under` lines the columns up with the table above.
+- Use `band` on columns that belong together, with `divide` on the first one of a new band. Then the columns don't repeat the band's name.
+- Use `info: { label, body }` for a rule that is the same on every row. Don't repeat the rule down a column.
+- Long tables open with 25 rows and say "Showing 25 of 99". Grouped tables show everyone.
+- Columns are equally wide where there is room, up to 180px. A table that nearly fills the page fills it.
+- Notes go under the table. An asterisk is someone not in the alliance. When a dash needs explaining, `empty` says what it means.

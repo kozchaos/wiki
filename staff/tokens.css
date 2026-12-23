@@ -13,6 +13,7 @@
   --rule: light-dark(#d6cae9, #4c3f62); /* Lines inside and around a table or card. */
   --soft: light-dark(#eee7fa, #2a2239); /* Callouts, and the menu item, tab or list item under the pointer. */
   --tint: light-dark(#e4d9f7, #392a56); /* What is chosen: the menu item, tab or filter. Also a pinned row, the row under the pointer and a rank badge. */
+  --week: light-dark(#d9caf3, #45346a); /* An open week or group row in a table. A closed one is soft. */
   --control: light-dark(#ffffff, #332d30); /* Fill of table controls at rest. */
 
   /* Text and lines */
@@ -42,6 +43,7 @@
   /* Type. Computer sizes; phones and tablets keep the larger ones at the end of this file. */
   --font-title: Cinzel, Georgia, serif; /* Banner, sidebar menu and guide headings only. */
   --font-text: "Source Sans 3", system-ui, sans-serif; /* Everything else. */
+  --text-mark: 10px; /* Only the i in an info icon and the sort arrow. */
   --text-small: 12px; /* Dates, badges, sort arrows and notes under a heading. */
   --text-control: 14px; /* Table controls, inputs, name lists, and tables on a phone. */
   --text-body: 14.5px; /* Body text, tables and tabs. */

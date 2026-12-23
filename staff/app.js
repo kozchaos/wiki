@@ -2,22 +2,23 @@
 (function () {
   const make = KozUI.make;
   const SESSION = "koz-council-session";
-  const ui = { route: "", notice: null };
+  const ui = { route: "", shown: null, notice: null };
   // The session remembers which passphrase opened it, so changing it signs everyone out.
   let gate = null;
   let signedIn = false;
 
   // The newest captures from staff/data, loaded once at the start.
-  const shared = { members: null, rankings: null, duel: null, duelNow: null, duelWeeks: [], goldmine: [], vanguard: [], worldboss: [], groups: null, captains: [], plan: null, people: null, older: null };
+  const shared = { members: null, rankings: null, duelNow: null, duelWeeks: [], goldmine: [], vanguard: [], worldboss: [], groups: null, captains: [], plan: null, people: null, older: null };
 
   const PAGES = {
     dashboard: { label: "dash.title", view: function () { return KozDashboard.view(Object.assign({}, shared, { duel: shared.duelNow })); } },
-    members: { label: "members.title", view: function (arg) { return KozMembers.view(shared.members, shared.rankings, arg, shared.people, shared.older); } },
-    duel: { label: "duel.title", view: function (arg) { return KozDuel.view(shared.duel, shared.duelWeeks, openWeek, arg, shared.people); } },
+    members: { label: "members.title", view: function (arg) { return KozMembers.view(shared.members, shared.rankings, arg, shared.people); } },
+    duel: { label: "duel.title", view: function (arg) { return KozDuel.view(shared.duelWeeks, arg, shared.people); } },
     "gold-mine": { label: "mine.title", view: function () { return KozGoldMine.view(shared.goldmine, shared.groups, shared.people); } },
     vanguard: { label: "vanguard.title", view: function () { return KozVanguard.view(shared.vanguard, shared.members, shared.people); } },
     "world-boss": { label: "boss.title", view: function () { return KozWorldBoss.view(shared.worldboss); } },
-    captains: { label: "captains.title", view: function (arg) { return KozCaptains.view(shared.captains, shared.members, shared.plan, shared.duelNow, arg, shared.people); } }
+    captains: { label: "captains.schedule", view: function () { return KozCaptains.schedule(shared.captains, shared.members, shared.plan, shared.duelNow, shared.people); } },
+    "by-member": { label: "captains.member", view: function (arg) { return KozCaptains.byMember(shared.captains, shared.members, shared.plan, arg, shared.people); } }
   };
   // The menu. A section with more than one page shows them as tabs beside the title, so a
   // new event adds a tab and not a menu item.
@@ -25,7 +26,7 @@
     { label: "dash.title", pages: ["dashboard"] },
     { label: "members.title", pages: ["members"] },
     { label: "nav.events", pages: ["duel", "gold-mine", "vanguard", "world-boss"] },
-    { label: "captains.title", pages: ["captains"] }
+    { label: "captains.title", pages: ["captains", "by-member"] }
   ];
 
   function t(key, vars) { return KozI18n.t(key, vars); }
@@ -33,6 +34,8 @@
   // "#/members/offline-2" is the members page showing one list.
   function route() {
     const parts = location.hash.replace(/^#\/?/, "").split("/");
+    // The lists by member were part of the Captain's Log page once, and the dashboard still links to them there.
+    if (parts[0] === "captains" && parts[1] && parts[1] !== "schedule") return { name: "by-member", arg: parts[1] };
     return PAGES[parts[0]] ? { name: parts[0], arg: parts[1] || "" } : { name: "dashboard", arg: "" };
   }
 
@@ -101,14 +104,16 @@
     const now = route();
     const section = SECTIONS.find(function (x) { return x.pages.includes(now.name); });
     const nav = KozUI.menu(SECTIONS.map(function (x) { return { href: "#/" + x.pages[0], label: t(x.label), on: x === section }; }));
-    const main = PAGES[now.name].view(now.arg);
+    const main = KozGrid.draw(ui.shown !== location.hash, function () { return PAGES[now.name].view(now.arg); });
+    ui.shown = location.hash;
     // Every page opens with its section's tabs (one tab while a section has one page). The page title stays for
     // screen readers only: the sidebar and the chosen tab already say where you are.
     const title = main.querySelector(".title");
     if (title) {
       title.firstElementChild.textContent = t(section.label);
       title.firstElementChild.classList.add("sr");
-      title.prepend(KozUI.tabs(t(section.label), section.pages.map(function (name) { return { label: t(PAGES[name].label), href: "#/" + name, on: name === now.name }; })));
+      const tabs = KozUI.tabs(t(section.label), section.pages.map(function (name) { return { label: t(PAGES[name].label), href: "#/" + name, on: name === now.name }; }));
+      title.prepend(main.classList.contains("gridpage") ? make("div", { class: "tabline" }, [tabs, KozGrid.search()]) : tabs);
     }
     const toggle = make("button", { type: "button", class: "secbtn", "aria-expanded": "false", "aria-controls": "side", onclick: function () {
       const open = this.getAttribute("aria-expanded") !== "true";
@@ -143,14 +148,6 @@
     if (next) next.focus();
   }
 
-  async function openWeek(week) {
-    const entry = shared.duelWeeks.find(function (w) { return w.week === week; });
-    const capture = entry && await fetchJson("data/duel/" + entry.file);
-    if (!capture) { ui.notice = { type: "err", text: t("duel.missing") }; }
-    else { ui.notice = null; shared.duel = capture; }
-    render();
-  }
-
   async function fetchJson(url) {
     try {
       const res = await fetch(url, { cache: "no-store" });
@@ -168,7 +165,7 @@
   // the sheet in another tab. A failed read keeps what is showing, whose date still says when it was read.
   let checking = false;
   async function recheck() {
-    if (checking || !signedIn || document.hidden || route().name !== "captains") return;
+    if (checking || !signedIn || document.hidden || !["captains", "by-member"].includes(route().name)) return;
     checking = true;
     const plan = rotation(await KozRotation.read());
     checking = false;
@@ -176,7 +173,7 @@
     const old = shared.plan;
     const same = !!old && !!old.live && old.skipped === plan.skipped && JSON.stringify(old.turns) === JSON.stringify(plan.turns);
     shared.plan = plan;
-    if (!signedIn || route().name !== "captains") return;
+    if (!signedIn || !["captains", "by-member"].includes(route().name)) return;
     // Nothing new but the time: not worth closing an open list or interrupting a search.
     if (same && (document.querySelector('.pop:not([hidden]), .dd [role="listbox"]:not([hidden])') || document.activeElement.matches("input"))) return;
     const at = window.scrollY;
@@ -193,12 +190,16 @@
     // Older captures still have the numbers of people who have left.
     shared.older = { members: loaded[1].concat(loaded[5] || []), rankings: loaded[2] };
     shared.people = loaded[10] ? KozMembership.build(loaded[10], shared.members) : null;
-    // One entry per week: the newest capture of it.
+    // The newest capture of each week. All of them, because tiers run across weeks and the week list names the opponent.
+    const weeks = [];
     KozData.newestFirst(loaded[3] && loaded[3].captures).forEach(function (c) {
-      if (!shared.duelWeeks.some(function (w) { return w.week === c.week; })) shared.duelWeeks.push(c);
+      if (!weeks.some(function (w) { return w.week === c.week; })) weeks.push(c);
     });
-    shared.duelWeeks.sort(function (a, b) { return b.week.localeCompare(a.week); });
-    if (shared.duelWeeks.length) shared.duel = shared.duelNow = await fetchJson("data/duel/" + shared.duelWeeks[0].file);
+    weeks.sort(function (a, b) { return b.week.localeCompare(a.week); });
+    const duels = await Promise.all(weeks.map(function (w) { return fetchJson("data/duel/" + w.file); }));
+    shared.duelWeeks = duels.filter(function (c) { return c && Array.isArray(c.players); });
+    // The dashboard only shows the newest week, never an older one in its place.
+    shared.duelNow = duels[0] || null;
     shared.goldmine = loaded[4];
     shared.groups = loaded[5];
     shared.captains = loaded[6];
@@ -206,6 +207,7 @@
     shared.plan = rotation(loaded[11]) || loaded[7];
     shared.vanguard = loaded[8];
     shared.worldboss = loaded[9];
+    KozFields.load(shared, shared.duelWeeks);
     signedIn = readSession();
     render();
   }

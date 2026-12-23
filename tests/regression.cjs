@@ -37,6 +37,7 @@ const auth = load("auth.js", sandbox);
 const data = load("data.js", sandbox);
 sandbox.KozData = data;
 const table = load("table.js", sandbox);
+const grid = load("grid.js", sandbox);
 const members = load("members.js", sandbox);
 
 (async function () {
@@ -61,7 +62,7 @@ const members = load("members.js", sandbox);
   const used = {};
   const keyRe = /(?:\bt\(|\[|\? |: )"([a-z]+\.[a-zA-Z0-9]+)"(?=\s*[,)\]])/g;
   let found;
-  const sources = loginSource + memberSource + dataSource + ["ui.js", "table.js", "duel.js", "goldmine.js", "vanguard.js", "worldboss.js", "captains.js", "dashboard.js"].map(function (f) { return fs.readFileSync(path.join(staff, f), "utf8"); }).join("");
+  const sources = loginSource + memberSource + dataSource + ["ui.js", "table.js", "grid.js", "fields.js", "duel.js", "goldmine.js", "vanguard.js", "worldboss.js", "captains.js", "dashboard.js"].map(function (f) { return fs.readFileSync(path.join(staff, f), "utf8"); }).join("");
   while ((found = keyRe.exec(sources))) used[found[1]] = true;
   const keys = Object.keys(i18n.STR.en).sort().join();
   ["es", "pt"].forEach(function (code) { assert(Object.keys(i18n.STR[code]).sort().join() === keys, code + " has the same texts as English"); });
@@ -200,6 +201,10 @@ const members = load("members.js", sandbox);
   assert(since(Object.assign({ live: true }, typed)) === "15A,16uB,17u?,18C" && since(typed) === "15A,16u?,17u?,18C", "the sheet fills in days the log hasn't been read for, and never changes a logged one");
   const weekend = captains.calendar({ live: true, turns: [{ date: "2026-12-19", name: "D" }] }, [], { week: "2026-12-14", days: ["final"], players: points }, ranks, new Date("2026-12-18T20:00:00Z"));
   assert(weekend[1].name === "D" && !weekend[1].leads && weekend[2].name === "C", "a captain in the sheet goes before the Duel leader");
+  const span = captains.everyDay([{ date: "2026-12-16", name: "A" }, { date: "2026-12-19", name: "B" }, { date: "2026-12-19", name: "C" }], "2026-12-18");
+  assert(span.map(function (r) { return r.date.slice(8) + (r.name || (r.unread ? "u" : "?")); }).join() === "16A,17u,18?,19B,19C,20?", "the schedule has every day to the end of its last week, and both captains of a day with two");
+  const order = captains.weeks(["2026-11-06", "2026-12-20", "2026-12-23", "2026-12-28", "2027-01-05"].map(function (d) { return { date: d }; }), "2026-12-23");
+  assert(order.map(function (w) { return w.number + (w.past ? "p" : "") + (w.near ? "n" : ""); }).join() === "8n,9n,10,7p,1p", "this week comes first, then the ones ahead, then past weeks from the newest");
   const duel = load("duel.js", sandbox);
   const R = duel.RULE;
   const four = { days: ["final", "final", "final", "final", "open", "none"] };
@@ -208,7 +213,8 @@ const members = load("members.js", sandbox);
   assert(tier([3e6, 3e6, 1e5, 0, 0, null]) === "coasting" && tier([3e6, 3e6, 1e5, 0, 0, null], { need: 2 }) === "top", "dropping the days needed from 3 to 2 changes the tier");
   assert(tier([0, 0, 0, 0, 5e6, null]) === "inactive" && tier([0, 0, 0, 0, 5e6, null], { open: true, need: 1 }) === "top", "the open day counts only when asked");
   assert(tier([null, null, null, 6e5, 0, null]) === "engaged" && tier([null, null, null, null, 9e6, null]) === "", "days before joining don't count");
-  assert(duel.validRule(R) && !duel.validRule(Object.assign({}, R, { active: 3e6 })) && !duel.validRule(null), "rule marks go down from Top");
+  const fought = function (days, us, them) { return duel.score({ days: days, players: [{ alliance: "KOZ", days: us }, { alliance: "X", days: them }] }, "KOZ", "X"); };
+  assert(fought(["final", "final", "open"], [5, 5, 0], [1, 9, 9]).join() === "1,2" && fought(["final", "final"], [5, 5], [1, null]) === null && fought(["open"], [5], [1]) === null, "the Duel score counts closed days, and only when both alliances have them all");
   assert(data.parseStamp("2026-12-13").dayOnly && !data.parseStamp("2026-12-15T22:01:00-07:00").dayOnly, "day-only and timed stamps");
   assert(!data.parseStamp("") && !data.parseStamp("2026-02-31") && !data.parseStamp("2026-12-15T22:01:00"), "a stamp needs a real day, and a time needs its offset");
   assert(data.formatStamp("2026-12-13", "en") === "Dec 13, 2026", "date format");
@@ -219,14 +225,30 @@ const members = load("members.js", sandbox);
   assert(first.members.length === 97, "the first capture is intact");
   const join = members.joined({ members: [{ name: "A", rank: "R1", power: 1, castle: 2, lastLogin: "Online" }, { name: "B", rank: "R1", power: 5, castle: 2, lastLogin: "Online" }] }, { members: [{ name: "A", power: 9, kills: 0, donations: 0 }, { name: "Gone", power: 7, kills: 1, donations: 1 }] });
   assert(join.length === 2 && join[0].power === 9 && join[0].kills === 0 && join[1].power === 5 && join[1].kills === null, "rankings fill in members, and only members on the list show");
-  const by = function (q, rank, sort, dir) { return table.pick(members.joined(first), {
-    cols: members.columns(function (k) { return k; }), state: { q: q, on: { rank: rank }, sort: sort, dir: dir }, nameOf: function (m) { return m.name; },
-    filters: [{ key: "rank", options: ["", "R4"].map(function (k) { return { key: k, test: k ? function (m) { return m.rank === k; } : null }; }) }],
-    tie: function (a, b) { return (b.power || 0) - (a.power || 0); }
-  }).map(function (m) { return m.name; }); };
+  sandbox.KozI18n = i18n;
+  sandbox.KozMembers = members;
+  sandbox.KozDuel = load("duel.js", sandbox);
+  sandbox.KozUI = {};
+  const fields = load("fields.js", sandbox);
+  const week = function (monday, days, points) { return { week: monday, days: days, players: Object.keys(points).map(function (n) { return { name: n, alliance: "KOZ", days: points[n] }; }) }; };
+  fields.load({ members: first, rankings: null, people: null, older: {} }, []);
+  const crewTable = { rows: first.members.map(function (m) { return { name: m.name, member: m.name }; }), cols: [fields.nameColumn()].concat(fields.columns(["rank"])), find: true };
+  const by = function (q, rank, sort, dir) { return grid.pick(crewTable, { on: rank ? { rank: rank.split(",") } : {}, sort: sort, dir: dir }, q).map(function (m) { return m.name; }); };
   assert(by("", "", "rank", -1)[0] === "ThreeTrees" && by("", "", "power", -1)[0] === "KKenny", "member sorting");
   assert(by("", "", "power", -1).slice(-2).sort().join() === "Lord Peterson,Mannyflowers" && by("", "", "power", 1).slice(-2).sort().join() === "Lord Peterson,Mannyflowers", "missing values stay last both ways");
   assert(by("dan", "R4", "name", 1).join() === "Danimals", "member search and rank filter");
+  assert(by("", "R4,R5", "name", 1).length === by("", "R4", "name", 1).length + by("", "R5", "name", 1).length, "two choices in one column widen it");
+  // Places, widths and tiers.
+  const pts = [["A", "KOZ", 9], ["B", "X", 9], ["C", "KOZ", 5], ["D", "X", 1]].map(function (x) { return { name: x[0], tag: x[1], pts: x[2] }; });
+  const ranked = { rows: pts, find: true, place: { over: ["pts"], scope: ["tag"] }, cols: [{ key: "name", name: true, value: function (r) { return r.name; } }, { key: "tag", value: function (r) { return r.tag; }, filter: ["KOZ", "X"].map(function (k) { return { key: k, label: k, test: function (r) { return r.tag === k; } }; }) }, { key: "pts", value: function (r) { return r.pts; } }] };
+  const places = function (on, q) { return grid.pick(ranked, { on: on, sort: "pts", dir: -1, place: "pts" }, q).map(function (r) { return r.name + r.place; }).join(); };
+  assert(places({}, "") === "A1,B1,C3,D4" && places({}, "c") === "C3" && places({ tag: ["KOZ"] }, "") === "A1,C2", "a place is shared by ties, kept while searching, and counted within the alliances shown");
+  assert(grid.widths([50, 60, 200], 2000).join() === "180,180,200" && grid.widths([50, 60, 200], 600).map(Math.round).join() === "193,193,213" && grid.widths([300, 300, 300], 500).join() === "300,300,300", "columns are equal where there is room, fill a page they nearly fill, and never cut their text");
+  assert(grid.widths([50, 60], 600, [100, 90, 200]).join() === "100,90", "a table lines its columns up with the one above it");
+  const F6 = ["final", "final", "final", "final", "final", "final"];
+  const recent = fields.recentDays([week("2026-12-21", ["final", "final", "open", "none", "none", "none"], { A: [1, 2, 99, null, null, null], New: [null, 7, 99, null, null, null] }), week("2026-12-14", F6, { A: [3, 4, 5, 6, 7, 8] })]);
+  assert(recent.days.join() === "2026-12-16,2026-12-17,2026-12-18,2026-12-19,2026-12-21,2026-12-22" && recent.points.A.join() === "2,1,8,7,6,5" && recent.points.New.join() === "7", "tiers use each member's last 6 finished Duel days, across weeks");
+  assert(fields.range("2026-12-21", "2026-12-27") === "Dec 21 to 27" && fields.range("2026-12-28", "2027-01-03") === "Dec 28 to Jan 3", "a week reads as its first and last day");
   // Join dates and past members.
   const ship = load("membership.js", sandbox);
   sandbox.KozMembership = ship;
@@ -249,10 +271,11 @@ const members = load("members.js", sandbox);
   const raids = ["2026-12-20", "2026-12-08"].map(function (d) { return { run: d, startedAt: d + "T17:30:00-07:00" }; });
   const did = function (name, damage) { return raids.map(function (e) { return marshal.score({ name: name, damage: damage }, e, raids, crowd); }).join(); };
   assert(did("Nov", { "2026-12-20": 7 }) === "7,0" && did("Back", {}) === "0," && did("Gone", { "2026-12-08": 4 }) === ",4", "0 is a member without a score, nothing is someone who wasn't a member");
-  ["duel.js", "vanguard.js", "members.js", "captains.js", "goldmine.js"].forEach(function (f) { const src = fs.readFileSync(path.join(staff, f), "utf8"); assert(!/[✘✗✕]/.test(src) && /members\.(notIn|pastNote)/.test(src), f + " marks people not in the alliance with an asterisk and explains it"); });
+  ["duel.js", "vanguard.js", "members.js", "captains.js", "goldmine.js"].forEach(function (f) { const src = fs.readFileSync(path.join(staff, f), "utf8"); assert(!/[✘✗✕]/.test(src) && /members\.(notIn|pastNote)|duel\.away"/.test(src), f + " marks people not in the alliance with an asterisk and explains it"); });
   const pageFiles = ["members.js", "duel.js", "goldmine.js", "vanguard.js", "worldboss.js", "captains.js"].map(function (f) { return fs.readFileSync(path.join(staff, f), "utf8"); });
   pageFiles.forEach(function (src) { assert((src.match(/KozTable\.create\(/g) || []).length === (src.match(/updated: /g) || []).length, "every table says when it was updated"); });
   assert(fs.readFileSync(path.join(staff, "table.js"), "utf8").includes("KozUI.updated(o.updated)"), "the shared table shows the date");
+  ["members.js", "duel.js", "goldmine.js", "vanguard.js", "captains.js"].forEach(function (f) { assert(/\.line\((captures\[0\]|capture|groups)\.capturedAt|\.line\(read,/.test(fs.readFileSync(path.join(staff, f), "utf8")), f + " says when its data was captured"); });
   const off = function (text) { return members.daysOff({ lastLogin: text }); };
   assert(off("Online") === 0 && off("23h ago") === 0 && off("1d ago") === 1 && off("3d ago") === 3 && off(null) === null, "days offline");
   assert(members.LOW["offline-3"]({ lastLogin: "5d ago" }) && !members.LOW["offline-2"]({ lastLogin: "5d ago" }) && !members.LOW["no-donations"]({ donations: null }), "low activity lists");
@@ -265,7 +288,7 @@ const members = load("members.js", sandbox);
   const who = function (n) { return crew.find(function (p) { return p.name === n; }); };
   assert(crew.length === 3 && who("A").count === 2 && who("A").rank === "R4" && who("C").count === 0 && who("C").last === null && who("B").rank === null, "the captain's log lists members without a turn and captains who left");
 
-  // One source for the look: values live in tokens.css, pieces in ui.js and table.js.
+  // One source for the look: values live in tokens.css, pieces in ui.js and grid.js.
   const tokens = fs.readFileSync(path.join(staff, "tokens.css"), "utf8");
   const css = fs.readFileSync(path.join(staff, "app.css"), "utf8");
   const named = new Set([...tokens.matchAll(/^  (--[a-z0-9-]+):.*\/\* .+ \*\/$/gm)].map(function (m) { return m[1]; }));
