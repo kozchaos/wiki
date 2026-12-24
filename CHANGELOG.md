@@ -2,7 +2,10 @@
 
 ## Unreleased
 
+## v3.6.2 (2026-12-24)
+
 - Council: the Duel's Wednesday against [NITE] Nighthorde.
+- Council: after a release, the page always loads the scripts and styles that belong to it, never a mix of old and new.
 
 ## v3.6.1 (2026-12-24)
 

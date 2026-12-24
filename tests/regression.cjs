@@ -320,6 +320,7 @@ const members = load("members.js", sandbox);
   const deploy = fs.readFileSync(path.join(root, ".github", "workflows", "deploy.yml"), "utf8");
   assert(deploy.includes("node tests/regression.cjs"), "workflow runs regression tests");
   assert(deploy.includes("cp -r staff _site/staff"), "published site includes the council");
+  assert(deploy.includes("?v=${GITHUB_SHA::7}") && deploy.indexOf("?v=$") > deploy.indexOf("cp -r staff"), "the published council page loads its scripts and styles by release");
   const template = fs.readFileSync(path.join(root, "template.html"), "utf8");
   // The wiki reaches the council only through R4/5 Sign In on the banner's language line.
   const councilLinks = [...template.matchAll(/<a[^>]*href="[^"]*staff\/[^"]*"[^>]*>/g)].map(function (m) { return m[0]; });
