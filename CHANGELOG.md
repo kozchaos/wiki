@@ -5,6 +5,7 @@
 ## v3.6.1 (2026-12-24)
 
 - World Boss: the summary is only as wide as it needs to be. KOZ damage is out, KOZ in top 100 stays, and the headings say DMG.
+- Vanguard Marshal: the event summary is only as wide as it needs to be too.
 
 ## v3.6.0 (2026-12-24)
 
