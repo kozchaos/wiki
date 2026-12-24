@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v3.6.2 (2026-12-24)
+
+- Council: the Duel's Wednesday against [NITE] Nighthorde.
+- Council: after a release, the page always loads the scripts and styles that belong to it, never a mix of old and new.
+
 ## v3.6.1 (2026-12-24)
 
 - World Boss: the summary is only as wide as it needs to be. KOZ damage is out, KOZ in top 100 stays, and the headings say DMG.
