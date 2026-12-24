@@ -74,7 +74,7 @@
       const mvp = t("vanguard.mvp");
       if (table) G.retire(table);
       table = G.table({
-        key: "vanguard-summary", sort: ["run", -1], pager: false, rows: (period ? list : late).map(function (e) { return { name: e.run, e: e, mvp: e.members[0] }; }),
+        key: "vanguard-summary", sort: ["run", -1], pager: false, widest: 140, rows: (period ? list : late).map(function (e) { return { name: e.run, e: e, mvp: e.members[0] }; }),
         cols: [
           { key: "run", label: t("vanguard.event"), name: true, band: totals, value: function (r) { return r.e.run; }, cell: function (r, v) { return root.KozData.formatDay(v, lang); },
             title: function (r) { return t("vanguard.started", { when: root.KozData.formatStamp(r.e.startedAt, lang) }); } },
