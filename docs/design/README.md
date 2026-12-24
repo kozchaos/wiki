@@ -35,7 +35,7 @@ One design system for the KOZ Chaos wiki and the KOZ Council. They are one websi
 - Every page starts with its section's tabs, even when there is only one. The page title is there for screen readers only.
 - Council pages are up to 1200px wide (`width-page`). On the wiki, tabs, text, callouts and images share one 920px edge (`width-text`).
 - "Last updated" sits at the right end of the line above the table, at the page's edge, so it is in the same place whatever the table's width. One date per page is enough, unless tables on it come from different captures. In a card, it sits at the bottom.
-- Columns are equally wide where there is room, up to 180px. A table that nearly fills the page fills it, so its edge meets the line under the tabs. A narrow one keeps its own width. One that is too wide scrolls sideways.
+- Columns are equally wide where there is room, up to 180px. A table that nearly fills the page fills it, so its edge meets the line under the tabs. A narrow one keeps its own width. One that is too wide scrolls sideways. Give a table of short values a lower limit (`widest`), and it stays narrow and never fills the page.
 - Related tables on one page line their columns up.
 - Long lists by date go in weeks that open and close: this week first, then the ones ahead, then past weeks from the newest. An open week row is `week`, a closed one `soft`, and its rows are indented.
 - A table heading stays on one line and always has room for the sort arrow before its label and one icon after it, used or not, so sorting, searching and icons never move a column.
