@@ -60,15 +60,15 @@
   // Column widths. need: what each column's text takes, the last one with the options button. Every column is as wide as
   // the others where there is room, up to WIDEST. A table that nearly fills the page fills it, so its edge meets the
   // line under the tabs. above: the widths of the table it lines up with.
-  function widths(need, room, above) {
+  function widths(need, room, above, widest) {
     const total = function (list) { return list.reduce(function (a, b) { return a + b; }, 0); };
     const at = function (least) { return need.map(function (n) { return Math.max(n, least); }); };
     if (above && total(above) <= room) return need.map(function (n, i) { return Math.max(n, above[i] || 0); });
-    let least = WIDEST;
+    let least = widest || WIDEST;
     while (least > 0 && total(at(least)) > room) least -= 1;
     const out = at(least);
     const spare = room - total(out);
-    return spare > 0 && !above && spare < room * 0.15 ? out.map(function (w) { return w + spare / out.length; }) : out;
+    return spare > 0 && !above && !widest && spare < room * 0.15 ? out.map(function (w) { return w + spare / out.length; }) : out;
   }
 
   // ---- Pop-ups: one at a time, on top of everything
@@ -171,6 +171,7 @@
   // place: { over [columns], scope [columns] }. pinned: rows of { column key: text or node } that stay on top. pager: false shows every row.
   // notes: [text or function(state)]. empty: what a dash means, when it needs saying. tabs: joined to the table's top.
   // under: the key of the table above it, to line its columns up with. toggle: where Collapse all goes, or it goes with the labels.
+  // widest: a lower limit for the columns, for a table that should stay as narrow as its content and never fill the page.
   // begin: { column: [choices] } a table opens with, until the reader changes them.
   // follow: a node kept as wide as the table. only: { label, test }, preset: { column: [choices] }, home: the address without that list.
   function table(o) {
@@ -389,7 +390,7 @@
         copy.remove();
       }
       const above = o.under ? live.find(function (n) { return n.key === o.under; }) : null;
-      const out = widths(measured.need, room, above && above.widths);
+      const out = widths(measured.need, room, above && above.widths, o.widest);
       const total = out.reduce(function (a, b) { return a + b; }, 0);
       node.widths = out.slice();
       out[out.length - 1] -= GEAR;

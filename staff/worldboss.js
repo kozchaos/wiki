@@ -15,10 +15,9 @@
   const exact = function (r, v) { return v == null ? null : v.toLocaleString("en-US"); };
 
   function sums(e) {
-    const ours = e.players.filter(function (p) { return p.alliance === OURS; });
     const home = e.kingdoms.find(function (k) { return k.kingdom === HOME; });
     const away = e.kingdoms.find(function (k) { return k.kingdom !== HOME; }) || null;
-    return { home: home, away: away, win: away ? home.totalDamage > away.totalDamage : null, listed: ours.length, damage: ours.reduce(function (s, p) { return s + p.damage; }, 0) };
+    return { home: home, away: away, win: away ? home.totalDamage > away.totalDamage : null, listed: e.players.filter(function (p) { return p.alliance === OURS; }).length };
   }
   // One player across events. The game's font mixes up some letters, so capitals don't make someone new.
   function who(p) { return p.kingdom + " " + p.name.toLowerCase(); }
@@ -28,23 +27,21 @@
   function phone() { return root.matchMedia("(max-width: 600px)").matches; }
 
   function summary(boss, list) {
-    const kingdom = t("boss.from");
     const side = function (mine) {
       return function (r, v) { return v == null ? "–" : make("span", { class: r.s.away && r.s.win === mine ? "ahead" : null }, [(v / 1e9).toFixed(1) + "G"]); };
     };
     return root.KozGrid.table({
-      key: "boss-events-" + boss, sort: ["run", -1], pager: false, empty: t("boss.noRival"), notes: [t("boss.oursOnly")],
+      key: "boss-events-" + boss, sort: ["run", -1], pager: false, widest: 140, empty: t("boss.noRival"),
       rows: list.map(function (e) { return { name: e.run, e: e, s: sums(e) }; }),
       cols: [
         { key: "run", label: t("vanguard.event"), name: true, value: function (r) { return r.e.run; },
           cell: function (r, v) { return root.KozData.formatDay(v, root.KozI18n.lang()); } },
-        { key: "opponent", label: t("mine.opponent"), band: kingdom, num: true, value: function (r) { return r.s.away ? r.s.away.kingdom : null; }, cell: function (r, v) { return v == null ? "–" : t("boss.kingdom", { n: v }); } },
-        { key: "win", label: t("mine.result"), band: kingdom, value: function (r) { return r.s.win == null ? null : r.s.win ? 1 : 0; }, cell: function (r, v) { return v == null ? "–" : root.KozUI.result(v === 1); } },
-        { key: "home", label: t("boss.home", { n: HOME }), band: kingdom, num: true, value: function (r) { return r.s.home.totalDamage; }, cell: side(true),
+        { key: "opponent", label: t("mine.opponent"), num: true, value: function (r) { return r.s.away ? r.s.away.kingdom : null; }, cell: function (r, v) { return v == null ? "–" : t("boss.kingdom", { n: v }); } },
+        { key: "win", label: t("mine.result"), value: function (r) { return r.s.win == null ? null : r.s.win ? 1 : 0; }, cell: function (r, v) { return v == null ? "–" : root.KozUI.result(v === 1); } },
+        { key: "home", label: t("boss.home", { n: HOME }), num: true, value: function (r) { return r.s.home.totalDamage; }, cell: side(true),
           info: { label: t("boss.home", { n: HOME }), body: [make("p", {}, [t("boss.totals")])] } },
-        { key: "away", label: t("boss.away"), band: kingdom, num: true, value: function (r) { return r.s.away ? r.s.away.totalDamage : null; }, cell: side(false) },
-        { key: "listed", label: t("boss.listed"), band: OURS, divide: true, num: true, value: function (r) { return r.s.listed; } },
-        { key: "damage", label: t("vanguard.damage"), band: OURS, num: true, value: function (r) { return r.s.damage; }, cell: function (r, v) { return short(v); }, title: exact }
+        { key: "away", label: t("boss.away"), num: true, value: function (r) { return r.s.away ? r.s.away.totalDamage : null; }, cell: side(false) },
+        { key: "listed", label: t("boss.listed"), num: true, value: function (r) { return r.s.listed; } }
       ]
     });
   }

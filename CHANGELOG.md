@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v3.6.1 (2026-12-24)
+
+- World Boss: the summary is only as wide as it needs to be. KOZ damage is out, KOZ in top 100 stays, and the headings say DMG.
+
 ## v3.6.0 (2026-12-24)
 
 - World Boss: a page for each boss, in a second row of tabs, each with its own link. Its events are in one table, with the kingdoms' result and KOZ's part under their own headings, and its players in another, with damage and rank in every event.
