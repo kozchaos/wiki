@@ -33,6 +33,8 @@ jobs:
           python3 build.py . template.html _site/index.html --files
           cp -r assets _site/assets
           cp -r staff _site/staff
+          # A new address for the council's scripts and styles on every release, so browsers never mix old and new files.
+          sed -i -E "s#(href|src)=\"([a-z0-9-]+\.(css|js))\"#\1=\"\2?v=${GITHUB_SHA::7}\"#" _site/staff/index.html
           cp favicon.ico _site/favicon.ico
           touch _site/.nojekyll
       - uses: actions/upload-pages-artifact@v3
