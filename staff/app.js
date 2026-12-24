@@ -16,7 +16,7 @@
     duel: { label: "duel.title", view: function (arg) { return KozDuel.view(shared.duelWeeks, arg, shared.people); } },
     "gold-mine": { label: "mine.title", view: function () { return KozGoldMine.view(shared.goldmine, shared.groups, shared.people); } },
     vanguard: { label: "vanguard.title", view: function () { return KozVanguard.view(shared.vanguard, shared.members, shared.people); } },
-    "world-boss": { label: "boss.title", view: function () { return KozWorldBoss.view(shared.worldboss); } },
+    "world-boss": { label: "boss.title", view: function (arg) { return KozWorldBoss.view(shared.worldboss, arg); } },
     captains: { label: "captains.schedule", view: function () { return KozCaptains.schedule(shared.captains, shared.members, shared.plan, shared.duelNow, shared.people); } },
     "by-member": { label: "captains.member", view: function (arg) { return KozCaptains.byMember(shared.captains, shared.members, shared.plan, arg, shared.people); } }
   };

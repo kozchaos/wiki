@@ -42,6 +42,13 @@
     }));
   }
 
+  // Pages inside a page, such as the three bosses: a second row of tabs, quieter than the first. items: { label, href, on }
+  function subtabs(label, items) {
+    return make("nav", { class: "subtabs", "aria-label": label }, items.map(function (x) {
+      return make("a", { href: x.href, "aria-current": x.on ? "page" : null, "data-name": x.label }, [x.label]);
+    }));
+  }
+
   // One choice out of two or three, above a table.
   function switcher(label, items) {
     return make("div", { class: "switch", role: "group", "aria-label": label }, items.map(function (x) {
@@ -200,5 +207,5 @@
     })));
   }
 
-  return { make: make, updated: updated, heading: heading, tabs: tabs, switcher: switcher, dropdown: dropdown, float: float, hold: hold, missing: missing, badge: badge, result: result, card: card, facts: facts, places: places, watch: watch, banner: banner, menu: menu };
+  return { make: make, updated: updated, heading: heading, tabs: tabs, subtabs: subtabs, switcher: switcher, dropdown: dropdown, float: float, hold: hold, missing: missing, badge: badge, result: result, card: card, facts: facts, places: places, watch: watch, banner: banner, menu: menu };
 });
