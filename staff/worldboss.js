@@ -1,5 +1,5 @@
-// World Boss (Tusk Berserker and the others). One capture per event, from the in-game rankings, which list only the
-// top 100 players of the two kingdoms facing each other.
+// World Boss. One page per boss, since heroes and factions get
+// different bonuses against each. One capture per event. The game ranks only the top 100 players, from one kingdom or two.
 (function (root, factory) {
   const api = factory(root);
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -7,93 +7,92 @@
 })(typeof self !== "undefined" ? self : this, function (root) {
   const HOME = 127;
   const OURS = "KOZ";
-  const order = { on: {}, sort: "run", dir: -1 };
-  // run: the event shown in the rankings, or "" for the newest.
-  const state = { q: "", on: {}, sort: "damage", dir: -1, run: "" };
+  const RECENT = 6; // Event columns that start on.
 
-  // Our kingdom against the other one, and what KOZ did in the top 100.
+  const t = function (k, v) { return root.KozI18n.t(k, v); };
+  const make = function (a, b, c) { return root.KozUI.make(a, b, c); };
+  const short = function (n) { return root.KozVanguard.short(n); };
+  const exact = function (r, v) { return v == null ? null : v.toLocaleString("en-US"); };
+
   function sums(e) {
     const ours = e.players.filter(function (p) { return p.alliance === OURS; });
-    return {
-      home: e.kingdoms.find(function (k) { return k.kingdom === HOME; }), away: e.kingdoms.find(function (k) { return k.kingdom !== HOME; }),
-      listed: ours.length, damage: ours.reduce(function (s, p) { return s + p.damage; }, 0)
+    const home = e.kingdoms.find(function (k) { return k.kingdom === HOME; });
+    const away = e.kingdoms.find(function (k) { return k.kingdom !== HOME; }) || null;
+    return { home: home, away: away, win: away ? home.totalDamage > away.totalDamage : null, listed: ours.length, damage: ours.reduce(function (s, p) { return s + p.damage; }, 0) };
+  }
+  // One player across events. The game's font mixes up some letters, so capitals don't make someone new.
+  function who(p) { return p.kingdom + " " + p.name.toLowerCase(); }
+  // A boss's address: #/world-boss/tusk-butcher
+  function slug(boss) { return boss.toLowerCase().replace(/[^a-z0-9]+/g, "-"); }
+  // On a phone the damage comes before the alliance, as on the Duel page.
+  function phone() { return root.matchMedia("(max-width: 600px)").matches; }
+
+  function summary(boss, list) {
+    const kingdom = t("boss.from");
+    const side = function (mine) {
+      return function (r, v) { return v == null ? "–" : make("span", { class: r.s.away && r.s.win === mine ? "ahead" : null }, [(v / 1e9).toFixed(1) + "G"]); };
     };
-  }
-
-  // The Monday that starts an event's week. All bosses in a week are fought against the same kingdom.
-  function week(run) {
-    const at = new Date(run + "T00:00:00Z");
-    at.setUTCDate(at.getUTCDate() - (at.getUTCDay() + 6) % 7);
-    return at.toISOString().slice(0, 10);
-  }
-
-  // Events of the newest week. Older weeks stay on file until the page gets a way to choose one.
-  function latest(list) { return list.filter(function (e) { return week(e.run) === week(list[0].run); }); }
-
-  function view(captures) {
-    const t = root.KozI18n.t;
-    const lang = root.KozI18n.lang();
-    const make = root.KozUI.make;
-    const short = root.KozVanguard.short;
-    const page = make("div", { class: "worldboss" }, [root.KozUI.heading(t("boss.title"))]);
-    const list = latest(root.KozVanguard.events(captures));
-    if (!list.length) {
-      page.append(root.KozUI.missing(t("boss.missing")));
-      return page;
-    }
-    const day = function (e) { return root.KozData.formatDay(e.run, lang); };
-    const rival = sums(list[0]).away.kingdom;
-    const read = list.map(function (e) { return e.capturedAt; }).sort().pop();
-    // The kingdom that did more damage is marked, as on the other event pages. The game gives one decimal.
-    const side = function (other) { return function (e, v) { const s = sums(e); return make("span", { class: v > s[other].totalDamage ? "ahead" : null }, [(v / 1e9).toFixed(1) + "G"]); }; };
-
-    page.append(root.KozTable.create({
-      heading: make("h2", {}, [t("boss.versus", { a: HOME, b: rival }), make("small", {}, [t("boss.week", { when: root.KozData.formatStamp(week(list[0].run), lang, true) })])]),
-      rows: list, state: order, nameOf: day, updated: [["", read]],
+    return root.KozGrid.table({
+      key: "boss-events-" + boss, sort: ["run", -1], pager: false, empty: t("boss.noRival"), notes: [t("boss.oursOnly")],
+      rows: list.map(function (e) { return { name: e.run, e: e, s: sums(e) }; }),
       cols: [
-        { key: "run", label: t("vanguard.event"), name: true, value: function (e) { return e.run; }, cell: day },
-        { key: "boss", label: t("boss.boss"), asc: true, value: function (e) { return e.event; } },
-        { key: "home", label: t("boss.kingdom", { n: HOME }), num: true, value: function (e) { return sums(e).home.totalDamage; }, cell: side("away"),
-          info: { label: t("boss.kingdom", { n: HOME }), body: [make("p", {}, [t("boss.totals")])] } },
-        { key: "away", label: t("boss.kingdom", { n: rival }), num: true, value: function (e) { return sums(e).away.totalDamage; }, cell: side("home") },
-        // The higher total always wins.
-        { key: "win", label: t("mine.result"), value: function (e) { const x = sums(e); return x.home.totalDamage > x.away.totalDamage ? 1 : 0; }, cell: function (e, v) { return root.KozUI.result(v === 1); } },
-        { key: "listed", label: t("boss.listed"), num: true, value: function (e) { return sums(e).listed; } },
-        { key: "damage", label: t("boss.ours"), num: true, value: function (e) { return sums(e).damage; }, cell: function (e, v) { return short(v); } }
+        { key: "run", label: t("vanguard.event"), name: true, value: function (r) { return r.e.run; },
+          cell: function (r, v) { return root.KozData.formatDay(v, root.KozI18n.lang()); } },
+        { key: "opponent", label: t("mine.opponent"), band: kingdom, num: true, value: function (r) { return r.s.away ? r.s.away.kingdom : null; }, cell: function (r, v) { return v == null ? "–" : t("boss.kingdom", { n: v }); } },
+        { key: "win", label: t("mine.result"), band: kingdom, value: function (r) { return r.s.win == null ? null : r.s.win ? 1 : 0; }, cell: function (r, v) { return v == null ? "–" : root.KozUI.result(v === 1); } },
+        { key: "home", label: t("boss.home", { n: HOME }), band: kingdom, num: true, value: function (r) { return r.s.home.totalDamage; }, cell: side(true),
+          info: { label: t("boss.home", { n: HOME }), body: [make("p", {}, [t("boss.totals")])] } },
+        { key: "away", label: t("boss.away"), band: kingdom, num: true, value: function (r) { return r.s.away ? r.s.away.totalDamage : null; }, cell: side(false) },
+        { key: "listed", label: t("boss.listed"), band: OURS, divide: true, num: true, value: function (r) { return r.s.listed; } },
+        { key: "damage", label: t("vanguard.damage"), band: OURS, num: true, value: function (r) { return r.s.damage; }, cell: function (r, v) { return short(v); }, title: exact }
       ]
-    }));
-
-    const section = make("section", {});
-    page.append(section);
-
-    function build(focus) {
-      const e = list.find(function (x) { return x.run === state.run; }) || list[0];
-      const from = function (n) { return { key: String(n), label: t("boss.kingdom", { n: n }), test: function (p) { return p.kingdom === n; } }; };
-      const exact = function (p, v) { return v.toLocaleString("en-US"); };
-      section.replaceChildren(
-        make("h2", {}, [e.event, make("small", {}, [day(e)])]),
-        root.KozTable.create({
-          rows: e.players, state: state, search: "boss-q", nameOf: function (p) { return p.name; }, updated: [["", e.capturedAt]], sizes: [10, 25, 50],
-          tie: function (a, b) { return a.rank - b.rank; },
-          filters: [{ key: "players", label: t("boss.players"), options: [{ key: "", label: t("members.all") },
-            { key: "ours", label: OURS, test: function (p) { return p.alliance === OURS; } }].concat(e.kingdoms.map(function (k) { return from(k.kingdom); })) }],
-          aside: list.length > 1 ? root.KozUI.dropdown({ id: "boss-event", label: t("vanguard.event"), value: e.run,
-            options: list.map(function (x) { return { key: x.run, label: x.event + ", " + root.KozData.formatStamp(x.run, lang, true) }; }),
-            pick: function (key) { state.run = key; build("#boss-event"); } }) : null,
-          notes: [t("boss.top")],
-          cols: [
-            { key: "name", label: t("duel.player"), name: true, asc: true, value: function (p) { return p.name.toLowerCase(); }, cell: function (p) { return p.name; } },
-            { key: "place", label: t("boss.place"), num: true, asc: true, value: function (p) { return p.rank; } },
-            { key: "alliance", label: t("duel.alliance"), asc: true, value: function (p) { return p.alliance.toLowerCase(); }, cell: function (p) { return "[" + p.alliance + "]"; } },
-            { key: "kingdom", label: t("boss.from"), num: true, asc: true, value: function (p) { return p.kingdom; } },
-            { key: "damage", label: t("vanguard.damage"), num: true, value: function (p) { return p.damage; }, cell: function (p, v) { return short(v); }, title: exact }
-          ]
-        }));
-      if (focus && section.querySelector(focus)) section.querySelector(focus).focus();
-    }
-    build();
-    return page;
+    });
   }
 
-  return { view: view, sums: sums, week: week, latest: latest };
+  // One row per player over a boss's events, the newest first, so the name and alliance are the newest too.
+  function players(list) {
+    const rows = {};
+    list.forEach(function (e) {
+      e.players.forEach(function (p) {
+        const r = rows[who(p)] = rows[who(p)] || { name: p.name, kingdom: p.kingdom, alliance: p.alliance, member: p.alliance === OURS ? p.name : null, at: {} };
+        r.at[e.run] = p;
+      });
+    });
+    return Object.keys(rows).map(function (k) { return rows[k]; });
+  }
+
+  // Everyone ranked in any of the boss's events, with their damage and rank in each. It opens on KOZ.
+  function rankings(boss, list) {
+    const F = root.KozFields;
+    const all = players(list);
+    const each = function (key) { return Array.from(new Set(all.map(function (r) { return r[key]; }))); };
+    const about = [
+      { key: "alliance", label: t("duel.alliance"), asc: true, value: function (r) { return r.alliance.toLowerCase(); }, cell: function (r) { return "[" + r.alliance + "]"; },
+        filter: each("alliance").sort(function (a, b) { return (b === OURS) - (a === OURS) || a.localeCompare(b); }).map(function (a) { return { key: a, label: "[" + a + "]", test: function (r) { return r.alliance === a; } }; }) },
+      { key: "kingdom", label: t("boss.from"), on: false, num: true, asc: true, value: function (r) { return r.kingdom; },
+        filter: each("kingdom").sort(function (a, b) { return a - b; }).map(function (k) { return { key: String(k), label: t("boss.kingdom", { n: k }), test: function (r) { return r.kingdom === k; } }; }) }
+    ];
+    const events = list.map(function (e, i) {
+      return { key: e.run, label: F.brief(e.run), num: true, on: i < RECENT, value: function (r) { return r.at[e.run] ? r.at[e.run].damage : null; }, title: exact,
+        cell: function (r, v) { return v == null ? "–" : make("span", {}, [short(v), make("small", { class: "beside" }, ["#" + r.at[e.run].rank])]); } };
+    });
+    return root.KozGrid.table({
+      key: "boss-players-" + boss, begin: { alliance: [OURS] }, find: true, gone: F.gone, sort: [list[0].run, -1], rows: all, empty: t("boss.out"), notes: [t("boss.key")],
+      cols: [F.nameColumn(t("duel.player"))].concat(phone() ? [] : about, F.columns([]), events, phone() ? about : [])
+    });
+  }
+
+  // arg: the boss in the address. Without one, the boss of the newest event.
+  function view(captures, arg) {
+    const G = root.KozGrid;
+    const all = root.KozVanguard.events(captures);
+    if (!all.length) return G.page("worldboss", [root.KozUI.missing(t("boss.missing"))]);
+    const bosses = Array.from(new Set(all.slice().reverse().map(function (e) { return e.event; })));
+    const boss = bosses.find(function (b) { return slug(b) === arg; }) || all[0].event;
+    const list = all.filter(function (e) { return e.event === boss; });
+    const read = list.map(function (e) { return e.capturedAt; }).sort().pop();
+    return G.page("worldboss", [G.line(read, [root.KozUI.subtabs(t("boss.title"), bosses.map(function (b) { return { label: b, href: "#/world-boss/" + slug(b), on: b === boss }; }))]), summary(boss, list), G.line(null, [G.title(t("boss.rankings"))]), rankings(boss, list)]);
+  }
+
+  return { view: view, sums: sums, players: players };
 });

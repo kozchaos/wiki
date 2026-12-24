@@ -1,5 +1,4 @@
-// The table every page is moving to, and the pop-ups, search and title line that go with it. World Boss still uses
-// table.js. A column's filter sits behind the menu in its own header, choices for the whole table sit behind the button
+// The table on every page, and the pop-ups, search and title line that go with it. A column's filter sits behind the menu in its own header, choices for the whole table sit behind the button
 // at the header's right end, and whatever is switched on shows above the table as a label that can be removed.
 // Rules: docs/design/README.md.
 (function (root, factory) {
@@ -172,10 +171,11 @@
   // place: { over [columns], scope [columns] }. pinned: rows of { column key: text or node } that stay on top. pager: false shows every row.
   // notes: [text or function(state)]. empty: what a dash means, when it needs saying. tabs: joined to the table's top.
   // under: the key of the table above it, to line its columns up with. toggle: where Collapse all goes, or it goes with the labels.
+  // begin: { column: [choices] } a table opens with, until the reader changes them.
   // follow: a node kept as wide as the table. only: { label, test }, preset: { column: [choices] }, home: the address without that list.
   function table(o) {
     listen();
-    const st = states[o.key] = states[o.key] || { on: {}, cols: {}, shut: {}, group: "", past: false, size: 25, sort: o.sort ? o.sort[0] : "", dir: o.sort ? o.sort[1] : 1, place: o.sort ? o.sort[0] : "", only: null };
+    const st = states[o.key] = states[o.key] || { on: Object.assign({}, o.begin), cols: {}, shut: {}, group: "", past: false, size: 25, sort: o.sort ? o.sort[0] : "", dir: o.sort ? o.sort[1] : 1, place: o.sort ? o.sort[0] : "", only: null };
     if (arrived) {
       st.only = null;
       if (o.only || o.preset) { st.on = {}; query = ""; st.group = ""; }
@@ -295,7 +295,9 @@
         return make("th", { scope: "col", class: [c.name ? "name" : "", c.divide ? "divide" : ""].join(" ").trim() || null, "aria-sort": o.fixed ? null : sorted ? (st.dir < 0 ? "descending" : "ascending") : "none" }, [make("div", { class: "hc" }, [
           o.fixed ? make("span", { class: "still" }, [c.label]) : make("button", { type: "button", "data-sort": c.key, onclick: function () { sortBy(c); } }, label),
           c.info ? info(o.key + "-about-" + c.key, c.info.label, c.info.body) : null,
-          c.filter ? menu(c) : null
+          c.filter ? menu(c) : null,
+          // Every heading keeps room for one icon, so a column is as wide with one as without.
+          c.info || c.filter ? null : make("span", { class: "slot", "aria-hidden": "true" })
         ])]);
       }).concat(make("th", { class: "gearcell" }, [options()])));
     }
@@ -323,7 +325,7 @@
         if (last && last.band === c.band) last.span += 1;
         else out.push({ band: c.band, span: 1 });
       });
-      return make("tr", { class: "groups" }, out.map(function (x, i) { return make("th", { scope: "colgroup", colspan: x.span + (i === out.length - 1 ? 1 : 0), class: i ? "divide" : null }, [x.band || ""]); }));
+      return make("tr", { class: "groups" }, out.map(function (x, i) { return make("th", { scope: "colgroup", colspan: x.span + (i === out.length - 1 ? 1 : 0), class: i && out[i - 1].band ? "divide" : null }, [x.band || ""]); }));
     }
 
     function draw() {

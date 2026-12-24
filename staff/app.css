@@ -76,6 +76,14 @@ small { font-size: var(--text-small); font-weight: 400; }
 .tabs > *:hover { background: var(--soft); color: var(--accent); }
 .tabs > [aria-current=page] { background: var(--tint); color: var(--accent); font-weight: 700; }
 .tabs > *:focus-visible { outline-offset: -3px; }
+/* Pages inside a page: quieter than the tabs above, so no fill and no line across */
+.subtabs { display: flex; gap: var(--space-24); min-width: 0; overflow-x: auto; scrollbar-width: none; }
+.subtabs a { display: inline-flex; flex: none; flex-direction: column; justify-content: flex-end; min-height: var(--height-control); padding: 0 2px 3px; border-bottom: 2px solid transparent; color: var(--mute); text-decoration: none; white-space: nowrap; }
+.subtabs a:hover { border-color: var(--head); color: var(--accent); }
+.subtabs a[aria-current] { border-color: var(--accent); color: var(--accent); font-weight: 700; }
+.subtabs a:focus-visible { outline-offset: -3px; }
+/* Room for the bold name, so choosing one moves nothing */
+.subtabs a::after { content: attr(data-name); height: 0; overflow: hidden; visibility: hidden; font-weight: 700; }
 .page { box-sizing: content-box; max-width: var(--width-page); margin: 0; padding: var(--space-24) var(--gutter) var(--space-40); }
 .title { margin-bottom: var(--space-24); }
 .title h1 { margin: 0; }
@@ -127,6 +135,7 @@ small { font-size: var(--text-small); font-weight: 400; }
 .tbl thead .groups + tr button { font-weight: 600; }
 .tbl .divide { border-left: 2px solid var(--accent); }
 .tbl td .under { display: block; }
+.tbl .beside { margin-left: var(--space-8); font-weight: 400; }
 .tbl .num { font-variant-numeric: tabular-nums; white-space: nowrap; }
 .tbl .none, .tbl td small, .tbl th small { color: var(--mute); }
 .tbl thead th small { color: inherit; }
@@ -216,16 +225,18 @@ small { font-size: var(--text-small); font-weight: 400; }
 .chips:empty { display: none; }
 .gridpage .chip { display: inline-flex; align-items: center; gap: var(--space-8); min-height: 28px; padding: 0 var(--space-12); border-radius: var(--radius-pill); background: var(--tint); color: var(--accent); font-size: var(--text-control); font-weight: 600; text-align: left; }
 .gridpage .chip:hover { background: var(--head); color: var(--ink); }
-/* Headers: the sort arrow has its own space before every label, and the menu sits at the column's right edge */
+/* Headers: the text sits near the line below. The sort arrow has its own space before every label, the menu sits at the
+   column's right edge, and a header without an icon keeps the room for one (slot) */
 .ptable .tbl :is(th, td) { padding-left: 18px; }
-.ptable .tbl thead th { padding-left: 0; }
-.ptable .tbl thead .groups th { padding-left: var(--space-16); border-bottom-color: color-mix(in srgb, var(--accent) 35%, var(--head)); }
-.ptable .hc { display: flex; align-items: center; min-height: 40px; }
-.ptable .hc > button:first-child { position: relative; flex: none; width: auto; padding-left: 18px; padding-right: var(--space-4); }
-.ptable .hc .arrow { position: absolute; left: 5px; top: 50%; margin: 0; font-size: var(--text-mark); line-height: 1; transform: translateY(-50%); }
-.ptable .still { flex: none; padding: 0 var(--space-4) 0 18px; font-weight: 700; white-space: nowrap; }
+.ptable .tbl thead th { padding-left: 0; vertical-align: bottom; }
+.ptable .tbl thead .groups th { padding: var(--space-8) var(--space-16) 3px; border-bottom-color: color-mix(in srgb, var(--accent) 35%, var(--head)); }
+.ptable .hc { display: flex; align-items: flex-end; min-height: 40px; }
+.ptable .hc > button:first-child { position: relative; flex: none; justify-content: flex-end; width: auto; min-height: 0; padding: var(--space-4) var(--space-4) 3px 18px; line-height: 1.45; }
+.ptable .hc .arrow { position: absolute; left: 5px; top: 9px; margin: 0; font-size: var(--text-mark); line-height: 1; }
+.ptable .still { flex: none; padding: var(--space-4) var(--space-4) 3px 18px; font-weight: 700; line-height: 1.45; white-space: nowrap; }
 .ptable thead :is(.hc .info, .hc .kebab, .gear) { display: grid; flex: none; place-items: center; min-height: 30px; padding: 0; border-radius: var(--radius-small); color: var(--ink); }
-.ptable thead .hc .info { width: 24px; min-height: 24px; color: inherit; }
+.ptable thead .hc .info { width: 24px; min-height: 24px; margin-right: var(--space-4); color: inherit; }
+.ptable .hc .slot { flex: none; width: 26px; }
 .ptable thead .hc .kebab { width: 22px; margin-left: auto; margin-right: var(--space-4); font-size: var(--text-heading); line-height: 1; }
 .ptable thead .gear { width: 34px; margin: 0 auto; color: var(--accent); }
 .ptable thead :is(.kebab, .gear):hover, .ptable thead :is(.kebab, .gear)[aria-expanded=true] { background: var(--tint); }
@@ -273,11 +284,14 @@ small { font-size: var(--text-small); font-weight: 400; }
   .gridpage .info i { width: 14px; height: 14px; }
   .ptable .tbl :is(th, td), .ptable .hc > button:first-child, .ptable .still { padding-left: 17px; }
   .ptable .tbl thead th { padding-left: 0; }
-  .ptable thead .hc .info { width: 26px; min-height: 32px; }
+  .ptable thead .hc .info { width: 30px; min-height: 32px; }
+  .ptable .hc .slot { width: 32px; }
+  .subtabs a { min-height: var(--height-touch); }
   .ptable thead .hc .kebab { width: 28px; min-height: 38px; }
 }
 @media (max-width: 600px) {
   .tline { gap: var(--space-8) var(--space-12); }
+  .subtabs { flex: 1 0 100%; gap: var(--space-16); }
   .tline h2 { flex: 1 1 0; }
   .tline h2:has(+ .dd) { flex: 1 0 100%; }
   .stampline { font-size: var(--text-small); line-height: 1.25; text-align: right; }
@@ -370,6 +384,7 @@ section.card > :nth-last-child(2) { margin-bottom: -1px; border-bottom: 1px soli
   .tip { width: min(330px, 100%); }
   .pop .check { min-height: 28px; }
   .tbl thead button { min-height: 40px; }
+  .ptable .hc { min-height: 34px; }
   .badge { min-height: 21px; }
 }
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }

@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## v3.6.0 (2026-12-24)
+
+- World Boss: a page for each boss, in a second row of tabs, each with its own link. Its events are in one table, with the kingdoms' result and KOZ's part under their own headings, and its players in another, with damage and rank in every event.
+- World Boss: Tusk Boarlord (Dec 22) and Tusk Butcher (Dec 23) join Tusk Berserker. An event with no opponent can be shown too.
+- Council: table headers are as tall as a row, with their text near the line below, and every column keeps room for an icon, so columns no longer change width with one.
+
 ## v3.5.0 (2026-12-23)
 
 - Council: a new table on the Captain's Log, Alliance Duel, Members, Gold Mine and Vanguard Marshal. A column's filter is in its own header and takes several choices, options for the whole table are at the header's right end, and what is on shows above the table as labels that can be removed. Tables are wider, and columns are evenly spaced.

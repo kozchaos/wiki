@@ -14,6 +14,7 @@ One design system for the KOZ Chaos wiki and the KOZ Council. They are one websi
 | --- | --- | --- | --- |
 | 1. Main menu | Sections of one area, wiki or council | Sidebar on `panel`, in the title font. The current item has a `tint` fill and an `accent` bar at its left | MainMenu |
 | 2. Tabs | Pages of one section | The first row of every page, on a 3px `head` line. The current tab is bold, in `accent` on a `tint` fill | Tabs |
+| Pages inside a tab | Pages that belong to one tab, such as the bosses on World Boss | A quieter row under the tabs: plain text, the current one bold with a 2px `accent` line under it | Tabs (`ui.subtabs`) |
 | 3. Table controls | Changing what one table shows | A menu in the header of the column it is about, or the options button at the header's right end. A choice that swaps the data, such as a week, is a small outlined control beside the title | TableOptions, Filter |
 
 - The menu shows one area at a time. The way to the other area is on the banner's language line: "R4/5 Sign In" on the wiki, "Wiki" in the council.
@@ -37,7 +38,9 @@ One design system for the KOZ Chaos wiki and the KOZ Council. They are one websi
 - Columns are equally wide where there is room, up to 180px. A table that nearly fills the page fills it, so its edge meets the line under the tabs. A narrow one keeps its own width. One that is too wide scrolls sideways.
 - Related tables on one page line their columns up.
 - Long lists by date go in weeks that open and close: this week first, then the ones ahead, then past weeks from the newest. An open week row is `week`, a closed one `soft`, and its rows are indented.
-- A table heading stays on one line and always has room for the sort arrow before its label, so sorting and searching never move a column.
+- A table heading stays on one line and always has room for the sort arrow before its label and one icon after it, used or not, so sorting, searching and icons never move a column.
+- A table header is as tall as a row, 36px on computers, with its text near the line below it.
+- A thick `accent` line separates two named groups of columns, and nothing else.
 - Everything in a table is left-aligned, headings and numbers included.
 - A past-week picker is a quiet Filter beside the title, because past weeks are rarely opened.
 - The name column comes first and stays in view when a table scrolls sideways.
@@ -110,7 +113,7 @@ One design system for the KOZ Chaos wiki and the KOZ Council. They are one websi
 
 ## Building a page
 
-Components are plain JavaScript functions that return a page element. In the code they are in `staff/ui.js`, `staff/grid.js` and, for member columns, `staff/fields.js`. In the design system's bundle they are `KozCouncil.ui` and `KozCouncil.grid`. `staff/table.js` is the older table, which only World Boss still uses.
+Components are plain JavaScript functions that return a page element. In the code they are in `staff/ui.js`, `staff/grid.js` and, for member columns, `staff/fields.js`. In the design system's bundle they are `KozCouncil.ui` and `KozCouncil.grid`. `staff/table.js` is the older table, which no page uses any more.
 
 ```js
 const page = KozGrid.page("members", [
