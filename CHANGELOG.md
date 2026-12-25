@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Council: the Duel's Thursday against [NITE] Nighthorde.
+
 ## v3.6.3 (2026-12-24)
 
 - Council: World Boss, the second Tusk Berserker (Dec 24).
