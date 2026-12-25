@@ -3,6 +3,7 @@
 ## Unreleased
 
 - Council: the Duel's Thursday against [NITE] Nighthorde.
+- Council: member and ranking data from Dec 24, Vanguard Marshal on Dec 24, captains for Dec 23 and 24, and one new member.
 
 ## v3.6.3 (2026-12-24)
 
