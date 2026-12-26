@@ -1,6 +1,6 @@
 {
   "capturedAt": "2026-12-24T19:50:00-07:00",
-  "source": "In-game Member List, read through iPhone Mirroring. ThreeTrees' power and level are from his Lord Profile.",
+  "source": "In-game Member List, read through iPhone Mirroring. ThreeTrees' power and level are from his Lord Profile. Cole亗 was listed as ColeP, the name at the time. Jauk was listed as Jaukibruix Altair, the name at the time.",
   "members": [
     {"name":"ThreeTrees","rank":"R5","power":108400000,"castle":27,"lastLogin":"1m ago","kills":null,"hearts":null},
     {"name":"xaxabel","rank":"R4","power":34700000,"castle":24,"lastLogin":"Online","kills":null,"hearts":null},
@@ -15,7 +15,7 @@
     {"name":"ChicagoJit","rank":"R4","power":77500000,"castle":27,"lastLogin":"5h ago","kills":null,"hearts":null},
     {"name":"TakandTak","rank":"R3","power":36300000,"castle":24,"lastLogin":"Online","kills":null,"hearts":null},
     {"name":"Just4fun","rank":"R3","power":83100000,"castle":25,"lastLogin":"Online","kills":null,"hearts":null},
-    {"name":"ColeP","rank":"R3","power":41100000,"castle":24,"lastLogin":"Online","kills":null,"hearts":null},
+    {"name":"Cole亗","rank":"R3","power":41100000,"castle":24,"lastLogin":"Online","kills":null,"hearts":null},
     {"name":"Queen Leila","rank":"R3","power":31900000,"castle":21,"lastLogin":"Online","kills":null,"hearts":null},
     {"name":"Synetos","rank":"R3","power":61700000,"castle":24,"lastLogin":"Online","kills":null,"hearts":null},
     {"name":"Royal Heinous","rank":"R3","power":45100000,"castle":21,"lastLogin":"Online","kills":null,"hearts":null},
@@ -26,7 +26,7 @@
     {"name":"Gabriel Paulo","rank":"R3","power":43700000,"castle":22,"lastLogin":"3m ago","kills":null,"hearts":null},
     {"name":"Eveline1","rank":"R3","power":50300000,"castle":22,"lastLogin":"4m ago","kills":null,"hearts":null},
     {"name":"CMD JR","rank":"R3","power":28500000,"castle":23,"lastLogin":"5m ago","kills":null,"hearts":null},
-    {"name":"Jaukibruix Altair","rank":"R3","power":42600000,"castle":23,"lastLogin":"8m ago","kills":null,"hearts":null},
+    {"name":"Jauk","rank":"R3","power":42600000,"castle":23,"lastLogin":"8m ago","kills":null,"hearts":null},
     {"name":"Oh Hi","rank":"R3","power":45200000,"castle":24,"lastLogin":"26m ago","kills":null,"hearts":null},
     {"name":"Vilkas","rank":"R3","power":46500000,"castle":24,"lastLogin":"27m ago","kills":null,"hearts":null},
     {"name":"Hadoolga","rank":"R3","power":49300000,"castle":21,"lastLogin":"47m ago","kills":null,"hearts":null},

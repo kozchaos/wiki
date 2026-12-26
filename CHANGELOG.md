@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v3.6.5 (2026-12-25)
+
+- Council: the Duel's Friday against [NITE] Nighthorde.
+- Council: member and ranking data from Dec 25.
+- Council: Gold Mine, Group B's loss to [WiFi] on Dec 25.
+- Council: ColeP is now Cole亗, and Jaukibruix Altair is now Jauk, in every capture.
+
 ## v3.6.4 (2026-12-24)
 
 - Council: the Duel's Thursday against [NITE] Nighthorde.

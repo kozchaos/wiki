@@ -1,7 +1,7 @@
 {
   "week": "2026-12-14",
   "capturedAt": "2026-12-19T17:19:00-07:00",
-  "source": "Monday to Wednesday are the in-game rankings read on Dec 16. Thursday and Friday are from a member's report, KOZ vs DSi Final.pdf, made on Dec 19, which has KOZ only, typed in thousands. Saturday was not captured. DSi's Thursday and Friday were not captured, nor were tommyshark's. Oh Hi was listed as Stipid Udiot and sugey nohav as nohav, their names at the time.",
+  "source": "Monday to Wednesday are the in-game rankings read on Dec 16. Thursday and Friday are from a member's report, KOZ vs DSi Final.pdf, made on Dec 19, which has KOZ only, typed in thousands. Saturday was not captured. DSi's Thursday and Friday were not captured, nor were tommyshark's. Oh Hi was listed as Stipid Udiot and sugey nohav as nohav, their names at the time. Cole亗 was listed as ColeP, the name at the time. Jauk was listed as Jaukibruix Altair, the name at the time.",
   "days": [
     "final",
     "final",
@@ -29,7 +29,7 @@
     {"name":"dudeman","alliance":"KOZ","days":[15033847,9172240,10498962,21805000,12469000,null],"total":68979049},
     {"name":"Synetos","alliance":"KOZ","days":[9657446,9105840,7270374,30014000,9854000,null],"total":65901660},
     {"name":"Iron Baron","alliance":"KOZ","days":[10728381,6727120,11050599,15604000,11410000,null],"total":55520100},
-    {"name":"ColeP","alliance":"KOZ","days":[9949315,6352373,11793352,14934000,12487000,null],"total":55516040},
+    {"name":"Cole亗","alliance":"KOZ","days":[9949315,6352373,11793352,14934000,12487000,null],"total":55516040},
     {"name":"Mtn Ekul","alliance":"KOZ","days":[8817588,7532190,9018093,14670000,7897000,null],"total":47934871},
     {"name":"Oh Hi","alliance":"KOZ","days":[9828204,6341360,6717726,15764000,8994000,null],"total":47645290},
     {"name":"Strkr","alliance":"KOZ","days":[10564348,6743761,6964127,11553000,6902000,null],"total":42727236},
@@ -49,7 +49,7 @@
     {"name":"Widalijo","alliance":"KOZ","days":[6888901,5301078,4792891,11804000,5390000,null],"total":34176870},
     {"name":"CMD JR","alliance":"KOZ","days":[3371355,5271000,3960467,12070000,8007000,null],"total":32679822},
     {"name":"Ace0501","alliance":"KOZ","days":[5113757,5089750,3977915,12592000,5775000,null],"total":32548422},
-    {"name":"Jaukibruix Altair","alliance":"KOZ","days":[9000,5563268,6092195,10122000,9940000,null],"total":31726463},
+    {"name":"Jauk","alliance":"KOZ","days":[9000,5563268,6092195,10122000,9940000,null],"total":31726463},
     {"name":"Resinfingerz","alliance":"KOZ","days":[3511973,5969099,5508772,10059000,5462000,null],"total":30510844},
     {"name":"Winter Land","alliance":"KOZ","days":[7035888,3115175,5454613,8893000,5482000,null],"total":29980676},
     {"name":"FearlessFalcon","alliance":"KOZ","days":[5260526,5258649,3835523,8874000,6045000,null],"total":29273698},

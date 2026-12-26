@@ -3,7 +3,7 @@
   "run": "2026-12-24",
   "status": "final",
   "capturedAt": "2026-12-24T16:03:00-07:00",
-  "source": "Events > Tusk Berserker > Rankings, read through iPhone Mirroring a few minutes after the event closed (Daniel says it is final). Damage was read twice from the images. The game lists only the top 100 players across both kingdoms. Kingdom totals are from the event page and rounded by the game. The game's font draws the letter O and zero the same, and capital I and small L alike, so a few names or tags could be off by that character.",
+  "source": "Events > Tusk Berserker > Rankings, read through iPhone Mirroring a few minutes after the event closed (Daniel says it is final). Damage was read twice from the images. The game lists only the top 100 players across both kingdoms. Kingdom totals are from the event page and rounded by the game. The game's font draws the letter O and zero the same, and capital I and small L alike, so a few names or tags could be off by that character. Cole亗 was listed as ColeP, the name at the time.",
   "kingdoms": [{"kingdom": 127, "totalDamage": 22100000000}, {"kingdom": 129, "totalDamage": 20800000000}],
   "players": [
     {"rank":1,"kingdom":127,"alliance":"ZEAL","name":"discrete","damage":822830412},
@@ -93,7 +93,7 @@
     {"rank":85,"kingdom":127,"alliance":"EOD","name":"TenderSteak","damage":128171602},
     {"rank":86,"kingdom":129,"alliance":"ReLB","name":"翔大","damage":127164337},
     {"rank":87,"kingdom":129,"alliance":"ReLB","name":"へへへへ","damage":126207414},
-    {"rank":88,"kingdom":127,"alliance":"KOZ","name":"ColeP","damage":124233298},
+    {"rank":88,"kingdom":127,"alliance":"KOZ","name":"Cole亗","damage":124233298},
     {"rank":89,"kingdom":129,"alliance":"CBG","name":"まーくん0816","damage":123720522},
     {"rank":90,"kingdom":127,"alliance":"EOD","name":"JuniorSoaresTech","damage":121806357},
     {"rank":91,"kingdom":129,"alliance":"KEF","name":"D Law","damage":121716892},

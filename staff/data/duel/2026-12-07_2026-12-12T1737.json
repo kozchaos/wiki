@@ -1,7 +1,7 @@
 {
   "week": "2026-12-07",
   "capturedAt": "2026-12-12T17:37:26-07:00",
-  "source": "KOZ_vs_API_Final.pdf (Week 3), created 37 minutes after the Saturday reset. The report rounds points to the nearest thousand and has no opponent points. Oh Hi was listed as Stipid Udiot, his name at the time. sugey nohav was listed as nohav, the name at the time.",
+  "source": "KOZ_vs_API_Final.pdf (Week 3), created 37 minutes after the Saturday reset. The report rounds points to the nearest thousand and has no opponent points. Oh Hi was listed as Stipid Udiot, his name at the time. sugey nohav was listed as nohav, the name at the time. Cole亗 was listed as ColeP, the name at the time. Jauk was listed as Jaukibruix Altair, the name at the time.",
   "days": [
     "final",
     "final",
@@ -30,7 +30,7 @@
     {"name":"UrADeekhole","alliance":"KOZ","days":[6053000,6015000,7150000,11658000,8193000,18611000],"total":57680000},
     {"name":"dudeman","alliance":"KOZ","days":[8445000,5847000,6068000,18260000,5841000,10961000],"total":55422000},
     {"name":"Mtn Ekul","alliance":"KOZ","days":[6800000,7955000,6878000,16798000,8269000,3273000],"total":49973000},
-    {"name":"ColeP","alliance":"KOZ","days":[7586000,5244000,7495000,13913000,7597000,6953000],"total":48788000},
+    {"name":"Cole亗","alliance":"KOZ","days":[7586000,5244000,7495000,13913000,7597000,6953000],"total":48788000},
     {"name":"Just4fun","alliance":"KOZ","days":[6790000,4333000,8195000,18601000,5319000,4918000],"total":48156000},
     {"name":"Oh Hi","alliance":"KOZ","days":[7198000,5728000,5593000,13777000,9319000,5969000],"total":47584000},
     {"name":"Night Lord","alliance":"KOZ","days":[5167000,5534000,3978000,8600000,9718000,14313000],"total":47310000},
@@ -50,7 +50,7 @@
     {"name":"CoverGirl","alliance":"KOZ","days":[3238000,3014000,4535000,10355000,4878000,3589000],"total":29609000},
     {"name":"TechSean","alliance":"KOZ","days":[5375000,3851000,3387000,9542000,3889000,2906000],"total":28950000},
     {"name":"MayDay","alliance":"KOZ","days":[3070000,3984000,4264000,7686000,5847000,3687000],"total":28538000},
-    {"name":"Jaukibruix Altair","alliance":"KOZ","days":[4481000,5607000,3828000,12208000,186000,1355000],"total":27665000},
+    {"name":"Jauk","alliance":"KOZ","days":[4481000,5607000,3828000,12208000,186000,1355000],"total":27665000},
     {"name":"punkintaytay","alliance":"KOZ","days":[5822000,3961000,3868000,8246000,2904000,766000],"total":25567000},
     {"name":"LoboOso","alliance":"KOZ","days":[1719000,3143000,4501000,8618000,3709000,2892000],"total":24582000},
     {"name":"Kalabar","alliance":"KOZ","days":[5498000,4599000,3999000,7281000,2156000,773000],"total":24306000},

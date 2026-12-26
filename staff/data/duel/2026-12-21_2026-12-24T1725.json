@@ -1,7 +1,7 @@
 {
   "week": "2026-12-21",
   "capturedAt": "2026-12-24T17:25:00-07:00",
-  "source": "Thursday's final points from the in-game Alliance Duel daily rankings, both alliances, read through iPhone Mirroring. Monday to Wednesday are from the Dec 21, 22 and 24 captures. Checked against the game's weekly totals. Friday had opened and was not read.",
+  "source": "Thursday's final points from the in-game Alliance Duel daily rankings, both alliances, read through iPhone Mirroring. Monday to Wednesday are from the Dec 21, 22 and 24 captures. Checked against the game's weekly totals. Friday had opened and was not read. Cole亗 was listed as ColeP, the name at the time. Jauk was listed as Jaukibruix Altair, the name at the time.",
   "days": ["final", "final", "final", "final", "none", "none"],
   "alliances": [
     {"tag":"KOZ","name":"Chaos"},
@@ -20,7 +20,7 @@
     {"name":"Strkr","alliance":"KOZ","days":[15167367,12806891,6407013,19857090,null,null],"total":54238361},
     {"name":"Mtn Ekul","alliance":"KOZ","days":[9643550,8781992,8134203,26709078,null,null],"total":53268823},
     {"name":"Oh Hi","alliance":"KOZ","days":[9430846,10785500,8013411,23437095,null,null],"total":51666852},
-    {"name":"ColeP","alliance":"KOZ","days":[12041625,8063511,11463643,19695042,null,null],"total":51263821},
+    {"name":"Cole亗","alliance":"KOZ","days":[12041625,8063511,11463643,19695042,null,null],"total":51263821},
     {"name":"Iron Baron","alliance":"KOZ","days":[11017646,8330270,15289753,16317750,null,null],"total":50955419},
     {"name":"Vilkas","alliance":"KOZ","days":[10186932,10917595,5650119,20948100,null,null],"total":47702746},
     {"name":"Twybe","alliance":"NITE","days":[9980640,7530330,7342106,22649962,null,null],"total":47503038},
@@ -37,7 +37,7 @@
     {"name":"Lis2201x","alliance":"NITE","days":[null,9220540,7449088,20020250,null,null],"total":36689878},
     {"name":"Tg and friends","alliance":"NITE","days":[8049432,8090084,3072886,16342825,null,null],"total":35555227},
     {"name":"leon1217","alliance":"KOZ","days":[7797097,8117982,9566520,10006150,null,null],"total":35487749},
-    {"name":"Jaukibruix Altair","alliance":"KOZ","days":[5493265,6173034,7727317,14414690,null,null],"total":33808306},
+    {"name":"Jauk","alliance":"KOZ","days":[5493265,6173034,7727317,14414690,null,null],"total":33808306},
     {"name":"Bailey9","alliance":"NITE","days":[6254200,7424160,5319351,13689300,null,null],"total":32687011},
     {"name":"PhaeThorn","alliance":"NITE","days":[5276874,8752146,6184741,12301995,null,null],"total":32515756},
     {"name":"CMD JR","alliance":"KOZ","days":[7264924,7599780,6344321,11044535,null,null],"total":32253560},
