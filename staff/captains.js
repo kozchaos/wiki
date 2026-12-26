@@ -7,6 +7,7 @@
 })(typeof self !== "undefined" ? self : this, function (root) {
   // The Monday of week 1, the week Kingdom Chronicles Day 1 was in (Fri, Nov 6, 2026).
   const WEEK1 = "2026-11-02";
+  const OFTEN = 3; // Turns that count as many.
 
   // The log may drop old entries, so every capture is read and repeats are dropped.
   function history(captures) {
@@ -43,12 +44,15 @@
   // How each day's captain is chosen, from the R5's notice in the game (Dec 7, 2026).
   const RULES = [["captains.dayRotation", "captains.ruleRotation"], ["captains.dayChoice", "captains.ruleChoice"], ["captains.dayLeaders", "captains.ruleLeaders"], ["captains.dayTopR3", "captains.ruleTopR3"], ["captains.dayTopR4", "captains.ruleTopR4"]];
 
-  // Who can be captain Monday to Wednesday by that notice, and of those, who has had no turn and who isn't planned.
+  // Who can be captain Monday to Wednesday by that notice, and of those, who has had no turn, who isn't
+  // planned, and who is neither (never).
   function gaps(list, capture, plan) {
     const had = new Set(list.map(function (a) { return a.captain; }));
     const planned = new Set(((plan && plan.turns) || []).map(function (p) { return p.name; }));
     const eligible = ((capture && capture.members) || []).filter(function (m) { return ["R3", "R2"].includes(m.rank) && m.castle >= 20; }).map(function (m) { return m.name; });
-    return { eligible: eligible, noTurn: eligible.filter(function (n) { return !had.has(n); }), unscheduled: eligible.filter(function (n) { return !planned.has(n); }) };
+    const noTurn = eligible.filter(function (n) { return !had.has(n); });
+    const unscheduled = eligible.filter(function (n) { return !planned.has(n); });
+    return { eligible: eligible, noTurn: noTurn, unscheduled: unscheduled, never: noTurn.filter(function (n) { return !planned.has(n); }) };
   }
 
   function addDays(date, n) { return new Date(Date.parse(date + "T00:00:00Z") + n * 86400000).toISOString().slice(0, 10); }
@@ -176,7 +180,7 @@
     ]);
   }
 
-  // low: a list the dashboard links to, "no-turn" or "not-scheduled". membership: who has left (KozMembership.build).
+  // low: a list the dashboard links to, "three-or-more" or "never-scheduled". membership: who has left (KozMembership.build).
   function byMember(captures, capture, plan, low, membership) {
     const t = root.KozI18n.t;
     const lang = root.KozI18n.lang();
@@ -187,7 +191,7 @@
     const ahead = upcoming(plan, list, new Date());
     const lists = gaps(list, capture, plan);
     const since = F.brief(list[list.length - 1].at);
-    const only = { "no-turn": { label: t("captains.noTurnList", { from: since }), names: lists.noTurn }, "not-scheduled": { label: t("captains.unscheduledList"), names: lists.unscheduled } }[low];
+    const only = { "three-or-more": { label: t("captains.often", { n: OFTEN, from: since }), names: turns(list).filter(function (x) { return x.count >= OFTEN; }).map(function (x) { return x.name; }) }, "never-scheduled": { label: t("captains.never"), names: lists.never } }[low];
     const day = function (r, v) { return v ? root.KozData.formatDay(v, lang) : "–"; };
     const rows = roster(list, capture).map(function (p) {
       const turn = ahead.find(function (x) { return x.name === p.name; });
@@ -210,5 +214,5 @@
     ]);
   }
 
-  return { schedule: schedule, byMember: byMember, everyDay: everyDay, weeks: weeks, history: history, roster: roster, turns: turns, upcoming: upcoming, calendar: calendar, timeline: timeline, gaps: gaps };
+  return { schedule: schedule, byMember: byMember, everyDay: everyDay, weeks: weeks, history: history, roster: roster, turns: turns, upcoming: upcoming, calendar: calendar, timeline: timeline, gaps: gaps, OFTEN: OFTEN };
 });
