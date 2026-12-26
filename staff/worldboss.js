@@ -64,8 +64,8 @@
     const all = players(list);
     const each = function (key) { return Array.from(new Set(all.map(function (r) { return r[key]; }))); };
     const about = [
-      { key: "alliance", label: t("duel.alliance"), asc: true, value: function (r) { return r.alliance.toLowerCase(); }, cell: function (r) { return "[" + r.alliance + "]"; },
-        filter: each("alliance").sort(function (a, b) { return (b === OURS) - (a === OURS) || a.localeCompare(b); }).map(function (a) { return { key: a, label: "[" + a + "]", test: function (r) { return r.alliance === a; } }; }) },
+      { key: "alliance", label: t("duel.alliance"), asc: true, value: function (r) { return r.alliance.toLowerCase(); }, cell: function (r) { return r.alliance; },
+        filter: each("alliance").sort(function (a, b) { return (b === OURS) - (a === OURS) || a.localeCompare(b); }).map(function (a) { return { key: a, label: a, test: function (r) { return r.alliance === a; } }; }) },
       { key: "kingdom", label: t("boss.from"), on: false, num: true, asc: true, value: function (r) { return r.kingdom; },
         filter: each("kingdom").sort(function (a, b) { return a - b; }).map(function (k) { return { key: String(k), label: t("boss.kingdom", { n: k }), test: function (r) { return r.kingdom === k; } }; }) }
     ];

@@ -124,6 +124,10 @@ const members = load("members.js", sandbox);
       assert(b.win === (b.gold > b.opponent.gold), "more gold wins " + b.at);
     });
   });
+  read("goldmine-points").forEach(function (c) {
+    assert(timed(c.at) && /^[AB]$/.test(c.group) && read("goldmine").some(function (g) { return g.battles.some(function (b) { return b.at === c.at && b.group === c.group && b.players === c.members.length; }); }), "gold mine points belong to a battle on file " + c.at);
+    c.members.forEach(function (m, i) { assert(m.name && whole(m.points) && (!i || m.points <= c.members[i - 1].points), "gold mine points of " + m.name); });
+  });
   read("goldmine-groups").forEach(function (c) {
     c.members.forEach(function (m) { assert(/^R[1-5]$/.test(m.rank) && !(m.group && m.alternate), "gold mine group of " + m.name); });
   });
@@ -177,7 +181,16 @@ const members = load("members.js", sandbox);
   const points = [["A", 5], ["B", 9], ["C", 7], ["D", 20]].map(function (p) { return { name: p[0], alliance: "KOZ", total: p[1] }; }).concat({ name: "B", alliance: "X", total: 99 });
   const cal = function (days, now) { return captains.calendar(plan, [], { week: "2026-12-14", days: days, players: points }, ranks, new Date(now)); };
   const gaps = captains.gaps([{ captain: "A" }], { members: [["A", "R3", 22], ["B", "R2", 20], ["C", "R4", 25], ["D", "R2", 19], ["E", "R3", 21]].map(function (m) { return { name: m[0], rank: m[1], castle: m[2] }; }) }, { turns: [{ date: "2026-12-21", name: "B" }] });
-  assert(gaps.eligible.join() === "A,B,E" && gaps.noTurn.join() === "B,E" && gaps.unscheduled.join() === "A,E", "captain turns counts R3s and R2s at castle 20 or higher");
+  assert(gaps.eligible.join() === "A,B,E" && gaps.noTurn.join() === "B,E" && gaps.unscheduled.join() === "A,E" && gaps.never.join() === "E", "captain turns counts R3s and R2s at castle 20 or higher, and never means no turn and no date");
+  // The dashboard's own sums.
+  const dash = load("dashboard.js", sandbox);
+  assert(JSON.stringify(dash.grouped([{ name: "b", n: 1 }, { name: "A", n: 1 }, { name: "C", n: 10 }, { name: "D", n: 3 }])) === '[["10","C"],["3","D"],["1","A, b"]]', "callouts group names by how many times, most first");
+  assert(dash.streak([0, 0, 5, 0]) === 2 && dash.streak([0, 0, null]) === 2 && dash.streak([0, 0]) === 2 && dash.streak([7]) === 0 && dash.streak([]) === 0, "misses in a row stop at a score or at the day someone joined");
+  const big = dash.notable([{ Up: 2, Jump: 20, Same: 8, New: 50, Once: 1 }, { Up: 9, Jump: 40, Same: 9, Once: 30 }, { Up: 11, Jump: 44, Same: 7 }], 10, true);
+  assert(big.map(function (m) { return m.name + (m.first || "") + (m.fresh ? "new" : ""); }).join() === "Up3,Newnew,Once,Jump" && big[3].usual === 42, "big movers have more than one reason");
+  assert(dash.notable([{ New: 5 }, {}], 10).length === 0 && dash.notable([], 10).length === 0, "a first appearance only counts where asked");
+  const mines = function (ats) { return dash.newestMine(ats.map(function (at) { return { at: at }; })).length; };
+  assert(mines(["2026-12-18T19:30:00Z", "2026-12-25T02:30:00Z", "2026-12-25T19:30:00Z"]) === 2 && mines(["2026-12-25T19:30:00Z", "2027-01-01T02:30:00Z"]) === 1 && mines([]) === 0, "both groups' battles are one Gold Mine");
   const soFar = cal(["final", "open"], "2026-12-16T15:00:00Z");
   assert(soFar.map(function (r) { return r.date.slice(8) + (r.name || "?") + (r.leads ? "*" : ""); }).join() === "16A,17?,18?,19B*,20C*,21A,22?,23?,24?,25?,26?,27?", "Upcoming has every day of this week and next, with the Duel leaders");
   assert(cal(["final", "final"], "2026-12-20T02:00:00Z")[0].name === "B" && !cal(["final", "final"], "2026-12-20T02:00:00Z")[0].leads, "a finished Duel week names its winner");

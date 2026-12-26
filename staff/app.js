@@ -8,7 +8,7 @@
   let signedIn = false;
 
   // The newest captures from staff/data, loaded once at the start.
-  const shared = { members: null, rankings: null, duelNow: null, duelWeeks: [], goldmine: [], vanguard: [], worldboss: [], groups: null, captains: [], plan: null, people: null, older: null };
+  const shared = { members: null, rankings: null, duelNow: null, duelWeeks: [], goldmine: [], minePoints: [], vanguard: [], worldboss: [], groups: null, captains: [], plan: null, people: null, older: null };
 
   const PAGES = {
     dashboard: { label: "dash.title", view: function () { return KozDashboard.view(Object.assign({}, shared, { duel: shared.duelNow })); } },
@@ -183,7 +183,7 @@
 
   async function start() {
     const loaded = await Promise.all([fetchJson("gate.json"), KozData.all("members", fetchJson), KozData.all("rankings", fetchJson), fetchJson("data/duel/index.json"),
-      KozData.all("goldmine", fetchJson), KozData.latest("goldmine-groups", fetchJson), KozData.all("captains", fetchJson), KozData.latest("captain-schedule", fetchJson), KozData.all("vanguard", fetchJson), KozData.all("world-boss", fetchJson), KozData.latest("membership", fetchJson), KozRotation.read()]);
+      KozData.all("goldmine", fetchJson), KozData.latest("goldmine-groups", fetchJson), KozData.all("captains", fetchJson), KozData.latest("captain-schedule", fetchJson), KozData.all("vanguard", fetchJson), KozData.all("world-boss", fetchJson), KozData.latest("membership", fetchJson), KozRotation.read(), KozData.all("goldmine-points", fetchJson)]);
     gate = loaded[0];
     shared.members = loaded[1][0] || null;
     shared.rankings = loaded[2][0] || null;
@@ -201,6 +201,7 @@
     // The dashboard only shows the newest week, never an older one in its place.
     shared.duelNow = duels[0] || null;
     shared.goldmine = loaded[4];
+    shared.minePoints = loaded[12];
     shared.groups = loaded[5];
     shared.captains = loaded[6];
     // The officers' sheet when it can be read, or the last schedule saved here.
