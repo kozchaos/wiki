@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v3.7.1 (2026-12-26)
+
+- Council: World Boss, the second Tusk Butcher (Dec 26).
+
 ## v3.7.0 (2026-12-25)
 
 - Council: a new Dashboard. Alliance Stats is one line, Insights & Trends comes before Events, and a panel beside them holds what recurs. Every section folds, and stays folded in that browser.
