@@ -1,7 +1,7 @@
 {
   "week": "2026-12-21",
   "capturedAt": "2026-12-21T17:05:00-07:00",
-  "source": "In-game Alliance Duel daily rankings, Monday tab, both alliances, read through iPhone Mirroring just after the day closed. Tuesday had opened and was not read. Ironyx, SantinoDreyfus and Javihd90 joined KOZ that day and are not in the game's list.",
+  "source": "In-game Alliance Duel daily rankings, Monday tab, both alliances, read through iPhone Mirroring just after the day closed. Tuesday had opened and was not read. Ironyx, SantinoDreyfus and Javihd90 joined KOZ that day and are not in the game's list. Cole亗 was listed as ColeP, the name at the time. Jauk was listed as Jaukibruix Altair, the name at the time.",
   "days": [
     "final",
     "none",
@@ -31,7 +31,7 @@
     {"name":"Strkr","alliance":"KOZ","days":[15167367,null,null,null,null,null],"total":15167367},
     {"name":"CrimZo","alliance":"NITE","days":[12514965,null,null,null,null,null],"total":12514965},
     {"name":"Synetos","alliance":"KOZ","days":[12271093,null,null,null,null,null],"total":12271093},
-    {"name":"ColeP","alliance":"KOZ","days":[12041625,null,null,null,null,null],"total":12041625},
+    {"name":"Cole亗","alliance":"KOZ","days":[12041625,null,null,null,null,null],"total":12041625},
     {"name":"Iron Baron","alliance":"KOZ","days":[11017646,null,null,null,null,null],"total":11017646},
     {"name":"USTA28","alliance":"NITE","days":[10428426,null,null,null,null,null],"total":10428426},
     {"name":"Vilkas","alliance":"KOZ","days":[10186932,null,null,null,null,null],"total":10186932},
@@ -69,7 +69,7 @@
     {"name":"Niedźwiedź","alliance":"NITE","days":[5648123,null,null,null,null,null],"total":5648123},
     {"name":"Jamesfli","alliance":"KOZ","days":[5603948,null,null,null,null,null],"total":5603948},
     {"name":"Forpils","alliance":"KOZ","days":[5545409,null,null,null,null,null],"total":5545409},
-    {"name":"Jaukibruix Altair","alliance":"KOZ","days":[5493265,null,null,null,null,null],"total":5493265},
+    {"name":"Jauk","alliance":"KOZ","days":[5493265,null,null,null,null,null],"total":5493265},
     {"name":"Widalijo","alliance":"KOZ","days":[5470807,null,null,null,null,null],"total":5470807},
     {"name":"MaxPayne000","alliance":"NITE","days":[5433306,null,null,null,null,null],"total":5433306},
     {"name":"LadyPeaches","alliance":"NITE","days":[5373520,null,null,null,null,null],"total":5373520},

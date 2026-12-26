@@ -1,6 +1,6 @@
 {
   "capturedAt": "2026-12-13",
-  "source": "Roster in wagnermsc2014-ux/wiki, staff/auth.js. Time of day and last logins were not recorded. Oh Hi was listed as Stipid Udiot, his name at the time. sugey nohav was listed as nohav, the name at the time.",
+  "source": "Roster in wagnermsc2014-ux/wiki, staff/auth.js. Time of day and last logins were not recorded. Oh Hi was listed as Stipid Udiot, his name at the time. sugey nohav was listed as nohav, the name at the time. Cole亗 was listed as ColeP, the name at the time. Jauk was listed as Jaukibruix Altair, the name at the time.",
   "members": [
     {"name":"ThreeTrees","rank":"R5","power":65100000,"castle":26,"lastLogin":null,"kills":526400,"hearts":1797},
     {"name":"Night Lord","rank":"R4","power":29900000,"castle":23,"lastLogin":null,"kills":522800,"hearts":1133},
@@ -13,7 +13,7 @@
     {"name":"dudeman","rank":"R4","power":35400000,"castle":24,"lastLogin":null,"kills":421800,"hearts":813},
     {"name":"TechSean","rank":"R4","power":30000000,"castle":22,"lastLogin":null,"kills":176000,"hearts":589},
     {"name":"ChicagoJit","rank":"R4","power":56000000,"castle":24,"lastLogin":null,"kills":534000,"hearts":1287},
-    {"name":"ColeP","rank":"R3","power":31400000,"castle":22,"lastLogin":null,"kills":null,"hearts":null},
+    {"name":"Cole亗","rank":"R3","power":31400000,"castle":22,"lastLogin":null,"kills":null,"hearts":null},
     {"name":"Madbone","rank":"R3","power":20200000,"castle":21,"lastLogin":null,"kills":null,"hearts":null},
     {"name":"Queen Leila","rank":"R3","power":24300000,"castle":20,"lastLogin":null,"kills":null,"hearts":null},
     {"name":"CMD JR","rank":"R3","power":16700000,"castle":22,"lastLogin":null,"kills":null,"hearts":null},
@@ -28,7 +28,7 @@
     {"name":"Bullstar","rank":"R3","power":19700000,"castle":22,"lastLogin":null,"kills":null,"hearts":null},
     {"name":"Mtn Ekul","rank":"R3","power":38800000,"castle":22,"lastLogin":null,"kills":null,"hearts":null},
     {"name":"TheMoi","rank":"R3","power":37500000,"castle":21,"lastLogin":null,"kills":null,"hearts":null},
-    {"name":"Jaukibruix Altair","rank":"R3","power":17100000,"castle":22,"lastLogin":null,"kills":null,"hearts":null},
+    {"name":"Jauk","rank":"R3","power":17100000,"castle":22,"lastLogin":null,"kills":null,"hearts":null},
     {"name":"Forpils","rank":"R3","power":44600000,"castle":23,"lastLogin":null,"kills":null,"hearts":null},
     {"name":"Hadoolga","rank":"R3","power":11300000,"castle":20,"lastLogin":null,"kills":null,"hearts":null},
     {"name":"XoloToxico","rank":"R3","power":15100000,"castle":21,"lastLogin":null,"kills":null,"hearts":null},
