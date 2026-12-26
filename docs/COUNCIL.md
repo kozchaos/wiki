@@ -33,7 +33,13 @@ The menu shows sections, set in `SECTIONS` in `app.js`. Every page starts with i
 
 The banner copies the size and layout of the wiki's banner in `template.html`; change them together.
 
-The low activity counts on the dashboard link to lists such as `#/members/offline-2`, `#/duel/no-points-tue` and `#/captains/no-turn`. The rules are `LOW` in `members.js`, `noPoints` in `duel.js` and `gaps` in `captains.js`. `LISTS` in `members.js` names the filter that shows the same people.
+The dashboard (`dashboard.js`) has four sections: Alliance Stats, Insights & Trends, Events and Recurring. Each folds, and the browser remembers it. A part whose data can't be loaded is left out. What it works out:
+
+- Big movers (`notable`): a first time in the top 5, top 3 or 1st, a rank well above their usual, or a first time in a boss's top 100. These are starting rules, not a definition, and each row says its reason.
+- Callouts: days with no Duel points this week, finished days only, and Vanguard Marshals missed in a row, 4 or more (`RUNS`), counted while they were a member.
+- Captain turns: `OFTEN` in `captains.js` is how many turns count as many. "Never scheduled" (`never` in `gaps`) is an R2 or R3 with castle 20 or higher who has had no turn and has no date in the rotation sheet.
+
+It links to lists such as `#/captains/never-scheduled` and `#/members/offline-3`. Other addresses that open a filtered list are `#/members/offline-2` and `#/duel/no-points-tue`. The rules are `LOW` in `members.js`, `noPoints` in `duel.js` and `gaps` in `captains.js`. `LISTS` in `members.js` names the filter that shows the same people.
 
 Infractions, member profiles and CSV imports were taken out for now. They stored data only in each officer's browser. The last version with them is commit `8c36723`.
 
@@ -82,6 +88,7 @@ The tests check all of this.
 
 - `rankings`: power, kills and weekly donations from the in-game Rankings page. The member table takes power from here and everything else from `members`, so each field has one source. Donations are a running total that resets Sundays at 5 PM MT; `donationsFinal` is true only when the week had closed.
 - `goldmine`: battle results. `at` is the server time the game shows, which is when the battle ends. All captures are merged, because the game may keep only the latest battles.
+- `goldmine-points`: one file per battle, named by capture time, with the points of each KOZ player from the results mail. `at` and `group` match the battle in `goldmine`.
 - `goldmine-groups`: who was picked for each group before a battle.
 - `captains`: Cargo Ship captain appointments from the Alliance Log. All captures are merged.
 - `captain-schedule`: the leaders' planned captains, one `{ date, name }` per turn, dates in Mountain Time. It is a plan and not from the game. `capturedAt` is when that version of the schedule was saved. The newest file is shown only when the rotation sheet (below) can't be read; a changed schedule is a new file.

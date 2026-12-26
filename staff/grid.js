@@ -96,12 +96,14 @@
       box.style.left = Math.max(12, Math.min(at.left, page.clientWidth - box.offsetWidth - 12)) + root.scrollX + "px";
       box.style.top = at.bottom + 6 + root.scrollY + "px";
       box.style.maxHeight = Math.max(240, page.clientHeight - at.bottom - 20) + "px";
+      // An explanation opens upward when it doesn't fit below and there is more room above.
+      if (cls === "info" && box.offsetHeight > page.clientHeight - at.bottom - 18 && at.top > page.clientHeight - at.bottom) box.style.top = Math.max(0, at.top - 6 - box.offsetHeight + root.scrollY) + "px";
       const first = box.querySelector("input, button");
       if (first) first.focus({ preventScroll: true });
     } }, face);
   }
   // The small i beside a label. label is for screen readers: the box holds only the explanation.
-  function info(key, label, kids) { return popper(key, "info", label, [make("i", { "aria-hidden": "true" }, ["i"])], function () { return kids; }); }
+  function info(key, label, kids) { listen(); return popper(key, "info", label, [make("i", { "aria-hidden": "true" }, ["i"])], function () { return kids; }); }
 
   function check(type, label, on, count, change, name) {
     const box = make("input", { type: type, name: name || null, onchange: function () { change(box.checked); } });

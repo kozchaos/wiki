@@ -61,7 +61,7 @@
     return String(n);
   }
 
-  function full(a) { return "[" + a.tag + "]" + (a.name ? " " + a.name : ""); }
+  function full(a) { return a.tag + (a.name ? " " + a.name : ""); }
 
   // Days with points to look at: closed ones, and the open one if it was captured part way.
   function seenDays(capture) { return DAYS.filter(function (d, i) { return capture.days[i] !== "none"; }); }
@@ -126,7 +126,7 @@
     const rows = capture.players.map(function (p) { return Object.assign({}, p, { member: p.alliance === "KOZ" ? p.name : null }); });
     const place = { key: "place", label: t("boss.place"), num: true, asc: true, value: function (r) { return r.place; } };
     const total = { key: "total", label: t("duel.total"), num: true, value: function (r) { return r.total; }, cell: function (r, v) { return make("b", {}, [points(v)]); }, title: exact };
-    const alliance = { key: "alliance", label: t("duel.alliance"), asc: true, value: function (r) { return r.alliance; }, cell: function (r, v) { return "[" + v + "]"; },
+    const alliance = { key: "alliance", label: t("duel.alliance"), asc: true, value: function (r) { return r.alliance; }, cell: function (r, v) { return v; },
       filter: (theirs ? both : both.slice(0, 1)).map(function (a) { return { key: a.tag, label: full(a), test: function (r) { return r.alliance === a.tag; } }; }) };
     const days = DAYS.map(function (d, i) {
       const away = function (r) { return covered(capture, r.alliance, i); };
@@ -146,7 +146,7 @@
       const other = sums[1 - n];
       const show = function (v, ahead) { return v == null ? "–" : make("span", { class: ahead ? "ahead" : null, title: v.toLocaleString("en-US") }, [points(v)]); };
       const add = function (list) { return list.reduce(function (x, v) { return x + (v || 0); }, 0); };
-      const out = { name: full(a), alliance: "[" + a.tag + "]", total: show(add(sums[n]) || null, even && add(sums[n]) > add(other)) };
+      const out = { name: full(a), alliance: a.tag, total: show(add(sums[n]) || null, even && add(sums[n]) > add(other)) };
       DAYS.forEach(function (d, i) { out[d] = show(sums[n][i], other[i] != null && sums[n][i] > other[i]); });
       return out;
     });

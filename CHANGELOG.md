@@ -2,6 +2,15 @@
 
 ## Unreleased
 
+## v3.7.0 (2026-12-25)
+
+- Council: a new Dashboard. Alliance Stats is one line, Insights & Trends comes before Events, and a panel beside them holds what recurs. Every section folds, and stays folded in that browser.
+- Dashboard: top performers and big movers for the Duel, Gold Mine, Vanguard Marshal and World Boss. Callouts lists who had days without Duel points and who missed 4 or more Vanguard Marshals in a row, grouped by how many.
+- Dashboard: Captain turns counts who has had 3 or more and who was never scheduled. Each opens its list on the Captain's Log.
+- Council: Gold Mine points by player are on file for both groups of Dec 24 and 25.
+- Council: alliance tags have no brackets around them.
+- Council: an explanation near the bottom of the window opens upward.
+
 ## v3.6.5 (2026-12-25)
 
 - Council: the Duel's Friday against [NITE] Nighthorde.
