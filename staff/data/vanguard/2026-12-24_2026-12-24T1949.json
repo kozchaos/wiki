@@ -1,7 +1,7 @@
 {
   "run": "2026-12-24",
   "capturedAt": "2026-12-24T19:49:00-07:00",
-  "source": "Vanguard Marshal Alliance Rewards mail, read through iPhone Mirroring. It lists every member the game ranked; damage is rounded by the game. Difficulty and start time are from the Alliance Log, Events tab. Total damage is from the event's Rewards page. The Alliance Reward Stage is the reward tier the Rewards page marks, counted from the lowest: the fifth of five, 3.80G and up.",
+  "source": "Vanguard Marshal Alliance Rewards mail, read through iPhone Mirroring. It lists every member the game ranked; damage is rounded by the game. Difficulty and start time are from the Alliance Log, Events tab. Total damage is from the event's Rewards page. The Alliance Reward Stage is the reward tier the Rewards page marks, counted from the lowest: the fifth of five, 3.80G and up. Cole亗 was listed as ColeP, the name at the time.",
   "startedAt": "2026-12-25T00:30:04Z",
   "endedAt": "2026-12-24T18:00:06-07:00",
   "difficulty": 5,
@@ -14,7 +14,7 @@
     {"rank":3,"name":"Just4fun","damage":1670000000},
     {"rank":4,"name":"Synetos","damage":1250000000},
     {"rank":5,"name":"Danimals","damage":763090000},
-    {"rank":6,"name":"ColeP","damage":690480000},
+    {"rank":6,"name":"Cole亗","damage":690480000},
     {"rank":7,"name":"Iron Baron","damage":644330000},
     {"rank":8,"name":"RandomLord","damage":575580000},
     {"rank":9,"name":"Oh Hi","damage":487580000},

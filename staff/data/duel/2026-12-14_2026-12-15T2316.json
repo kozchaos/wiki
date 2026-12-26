@@ -1,7 +1,7 @@
 {
   "week": "2026-12-14",
   "capturedAt": "2026-12-15T23:16:00-07:00",
-  "source": "In-game Alliance Duel rankings, daily and weekly, read through iPhone Mirroring between 23:08 and 23:16. Every total equals the sum of its days. Oh Hi was listed as Stipid Udiot, his name at the time. sugey nohav was listed as nohav, the name at the time.",
+  "source": "In-game Alliance Duel rankings, daily and weekly, read through iPhone Mirroring between 23:08 and 23:16. Every total equals the sum of its days. Oh Hi was listed as Stipid Udiot, his name at the time. sugey nohav was listed as nohav, the name at the time. Cole亗 was listed as ColeP, the name at the time. Jauk was listed as Jaukibruix Altair, the name at the time.",
   "days": [
     "final",
     "final",
@@ -27,7 +27,7 @@
     {"name":"ThreeTrees","alliance":"KOZ","days":[11642609,10686026,9341430,null,null,null],"total":31670065},
     {"name":"Danimals","alliance":"KOZ","days":[12054038,11457642,7788063,null,null,null],"total":31299743},
     {"name":"dudeman","alliance":"KOZ","days":[15033847,9172240,6581314,null,null,null],"total":30787401},
-    {"name":"ColeP","alliance":"KOZ","days":[9949315,6352373,8005819,null,null,null],"total":24307507},
+    {"name":"Cole亗","alliance":"KOZ","days":[9949315,6352373,8005819,null,null,null],"total":24307507},
     {"name":"Synetos","alliance":"KOZ","days":[9657446,9105840,4652029,null,null,null],"total":23415315},
     {"name":"Shutbomb","alliance":"KOZ","days":[10017995,9768615,3266093,null,null,null],"total":23052703},
     {"name":"Iron Baron","alliance":"KOZ","days":[10728381,6727120,5103441,null,null,null],"total":22558942},
@@ -65,7 +65,7 @@
     {"name":"Danyxd","alliance":"KOZ","days":[4284029,4890330,1544979,null,null,null],"total":10719338},
     {"name":"ChicoBlack","alliance":"KOZ","days":[5391559,2609220,2643541,null,null,null],"total":10644320},
     {"name":"LoboOso","alliance":"KOZ","days":[2470580,4440120,3447251,null,null,null],"total":10357951},
-    {"name":"Jaukibruix Altair","alliance":"KOZ","days":[9000,5563268,3722725,null,null,null],"total":9294993},
+    {"name":"Jauk","alliance":"KOZ","days":[9000,5563268,3722725,null,null,null],"total":9294993},
     {"name":"Eveline1","alliance":"KOZ","days":[3592795,3212524,2373003,null,null,null],"total":9178322},
     {"name":"Slaytina","alliance":"KOZ","days":[3768383,3008470,1827632,null,null,null],"total":8604485},
     {"name":"punkintaytay","alliance":"KOZ","days":[4091751,2792605,854750,null,null,null],"total":7739106},

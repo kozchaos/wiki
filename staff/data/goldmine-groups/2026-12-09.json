@@ -1,6 +1,6 @@
 {
   "capturedAt": "2026-12-09",
-  "source": "KOZ_Goldmine_Conquest_2026-12-09.xlsx, from the in-game Select Participants list. Time of day not recorded. Oh Hi was listed as Stipid Udiot, his name at the time. sugey nohav was listed as nohav, the name at the time.",
+  "source": "KOZ_Goldmine_Conquest_2026-12-09.xlsx, from the in-game Select Participants list. Time of day not recorded. Oh Hi was listed as Stipid Udiot, his name at the time. sugey nohav was listed as nohav, the name at the time. Cole亗 was listed as ColeP, the name at the time. Jauk was listed as Jaukibruix Altair, the name at the time.",
   "battles": [
     "2026-12-11T02:30:00Z",
     "2026-12-11T19:30:00Z"
@@ -19,9 +19,9 @@
     {"name":"Iron Baron","rank":"R4","power":30893113,"group":"A","alternate":null},
     {"name":"KKenny","rank":"R3","power":76563313,"group":"A","alternate":null},
     {"name":"Just4fun","rank":"R3","power":44859127,"group":"A","alternate":null},
-    {"name":"Jaukibruix Altair","rank":"R3","power":44403000,"group":"A","alternate":null},
+    {"name":"Jauk","rank":"R3","power":44403000,"group":"A","alternate":null},
     {"name":"UrADeekhole","rank":"R3","power":41854862,"group":"A","alternate":null},
-    {"name":"ColeP","rank":"R3","power":41011958,"group":null,"alternate":"A"},
+    {"name":"Cole亗","rank":"R3","power":41011958,"group":null,"alternate":"A"},
     {"name":"Forpils","rank":"R3","power":40518387,"group":null,"alternate":"A"},
     {"name":"hermetica","rank":"R3","power":39102758,"group":null,"alternate":"A"},
     {"name":"Mtn Ekul","rank":"R3","power":37608101,"group":"A","alternate":null},

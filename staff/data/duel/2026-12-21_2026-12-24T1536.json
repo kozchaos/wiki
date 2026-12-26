@@ -1,7 +1,7 @@
 {
   "week": "2026-12-21",
   "capturedAt": "2026-12-24T15:36:00-07:00",
-  "source": "Wednesday's final points from the in-game Alliance Duel daily rankings, both alliances, read through iPhone Mirroring. Monday and Tuesday are from the Dec 21 and Dec 22 captures. Thursday was still open and was not read.",
+  "source": "Wednesday's final points from the in-game Alliance Duel daily rankings, both alliances, read through iPhone Mirroring. Monday and Tuesday are from the Dec 21 and Dec 22 captures. Thursday was still open and was not read. Cole亗 was listed as ColeP, the name at the time. Jauk was listed as Jaukibruix Altair, the name at the time.",
   "days": ["final", "final", "final", "none", "none", "none"],
   "alliances": [
     {"tag":"KOZ","name":"Chaos"},
@@ -18,7 +18,7 @@
     {"name":"Iron Baron","alliance":"KOZ","days":[11017646,8330270,15289753,null,null,null],"total":34637669},
     {"name":"Strkr","alliance":"KOZ","days":[15167367,12806891,6407013,null,null,null],"total":34381271},
     {"name":"Synetos","alliance":"KOZ","days":[12271093,11441755,10512727,null,null,null],"total":34225575},
-    {"name":"ColeP","alliance":"KOZ","days":[12041625,8063511,11463643,null,null,null],"total":31568779},
+    {"name":"Cole亗","alliance":"KOZ","days":[12041625,8063511,11463643,null,null,null],"total":31568779},
     {"name":"CrimZo","alliance":"NITE","days":[12514965,7206640,9410121,null,null,null],"total":29131726},
     {"name":"Oh Hi","alliance":"KOZ","days":[9430846,10785500,8013411,null,null,null],"total":28229757},
     {"name":"TOMAS","alliance":"NITE","days":[8194676,10851750,8575617,null,null,null],"total":27622043},
@@ -39,7 +39,7 @@
     {"name":"SirDisi","alliance":"NITE","days":[5055183,7622940,8191705,null,null,null],"total":20869828},
     {"name":"CoverGirl","alliance":"KOZ","days":[5706749,7247096,7413597,null,null,null],"total":20367442},
     {"name":"PhaeThorn","alliance":"NITE","days":[5276874,8752146,6184741,null,null,null],"total":20213761},
-    {"name":"Jaukibruix Altair","alliance":"KOZ","days":[5493265,6173034,7727317,null,null,null],"total":19393616},
+    {"name":"Jauk","alliance":"KOZ","days":[5493265,6173034,7727317,null,null,null],"total":19393616},
     {"name":"Tg and friends","alliance":"NITE","days":[8049432,8090084,3072886,null,null,null],"total":19212402},
     {"name":"Gabriel Paulo","alliance":"KOZ","days":[5780910,7119395,6118285,null,null,null],"total":19018590},
     {"name":"Bailey9","alliance":"NITE","days":[6254200,7424160,5319351,null,null,null],"total":18997711},

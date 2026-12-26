@@ -1,7 +1,7 @@
 {
   "week": "2026-12-21",
   "capturedAt": "2026-12-22T21:10:00-07:00",
-  "source": "Tuesday's final points from the in-game Alliance Duel daily rankings, both alliances, read through iPhone Mirroring. Monday is from the Dec 21 capture. Wednesday had opened and was not read.",
+  "source": "Tuesday's final points from the in-game Alliance Duel daily rankings, both alliances, read through iPhone Mirroring. Monday is from the Dec 21 capture. Wednesday had opened and was not read. Cole亗 was listed as ColeP, the name at the time. Jauk was listed as Jaukibruix Altair, the name at the time.",
   "days": ["final", "final", "none", "none", "none", "none"],
   "alliances": [
     {"tag":"KOZ","name":"Chaos"},
@@ -19,7 +19,7 @@
     {"name":"Synetos","alliance":"KOZ","days":[12271093,11441755,null,null,null,null],"total":23712848},
     {"name":"Vilkas","alliance":"KOZ","days":[10186932,10917595,null,null,null,null],"total":21104527},
     {"name":"Oh Hi","alliance":"KOZ","days":[9430846,10785500,null,null,null,null],"total":20216346},
-    {"name":"ColeP","alliance":"KOZ","days":[12041625,8063511,null,null,null,null],"total":20105136},
+    {"name":"Cole亗","alliance":"KOZ","days":[12041625,8063511,null,null,null,null],"total":20105136},
     {"name":"CrimZo","alliance":"NITE","days":[12514965,7206640,null,null,null,null],"total":19721605},
     {"name":"Iron Baron","alliance":"KOZ","days":[11017646,8330270,null,null,null,null],"total":19347916},
     {"name":"TOMAS","alliance":"NITE","days":[8194676,10851750,null,null,null,null],"total":19046426},
@@ -51,7 +51,7 @@
     {"name":"graww","alliance":"KOZ","days":[6057727,5934650,null,null,null,null],"total":11992377},
     {"name":"Shutbomb","alliance":"KOZ","days":[2480280,9503050,null,null,null,null],"total":11983330},
     {"name":"MaxPayne000","alliance":"NITE","days":[5433306,6314975,null,null,null,null],"total":11748281},
-    {"name":"Jaukibruix Altair","alliance":"KOZ","days":[5493265,6173034,null,null,null,null],"total":11666299},
+    {"name":"Jauk","alliance":"KOZ","days":[5493265,6173034,null,null,null,null],"total":11666299},
     {"name":"Staggerlee69","alliance":"NITE","days":[7392803,4241423,null,null,null,null],"total":11634226},
     {"name":"MayDay","alliance":"KOZ","days":[4299114,6888256,null,null,null,null],"total":11187370},
     {"name":"Tipisy","alliance":"NITE","days":[7414575,3757630,null,null,null,null],"total":11172205},

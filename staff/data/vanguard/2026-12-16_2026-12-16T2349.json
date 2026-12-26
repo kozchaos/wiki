@@ -1,7 +1,7 @@
 {
   "run": "2026-12-16",
   "capturedAt": "2026-12-16T23:49:00-07:00",
-  "source": "Vanguard Marshal Alliance Rewards mail, read through iPhone Mirroring. It lists every member the game ranked; damage is rounded by the game. Difficulty and start time are from the Alliance Log, Events tab. Total damage is from the event's Rewards page. Oh Hi was listed as Stipid Udiot, his name at the time.",
+  "source": "Vanguard Marshal Alliance Rewards mail, read through iPhone Mirroring. It lists every member the game ranked; damage is rounded by the game. Difficulty and start time are from the Alliance Log, Events tab. Total damage is from the event's Rewards page. Oh Hi was listed as Stipid Udiot, his name at the time. Cole亗 was listed as ColeP, the name at the time.",
   "startedAt": "2026-12-17T00:30:06Z",
   "endedAt": "2026-12-16T18:00:08-07:00",
   "difficulty": 6,
@@ -14,7 +14,7 @@
     {"rank":4,"name":"Danimals","damage":259230000},
     {"rank":5,"name":"ilorla","damage":253990000},
     {"rank":6,"name":"Just4fun","damage":117190000},
-    {"rank":7,"name":"ColeP","damage":115890000},
+    {"rank":7,"name":"Cole亗","damage":115890000},
     {"rank":8,"name":"Mtn Ekul","damage":84470000},
     {"rank":9,"name":"leon1217","damage":69200000},
     {"rank":10,"name":"Synetos","damage":64250000},
