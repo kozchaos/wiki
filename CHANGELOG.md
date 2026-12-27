@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v3.7.2 (2026-12-26)
+
 - Council: the Duel's Saturday against [NITE] Nighthorde, which completes the week.
 - Council: member and ranking data from Dec 26, the captain for Dec 25, and one member who left.
 
