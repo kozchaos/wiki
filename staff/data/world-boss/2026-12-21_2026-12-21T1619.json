@@ -2,7 +2,7 @@
   "event": "Tusk Berserker",
   "run": "2026-12-21",
   "capturedAt": "2026-12-21T16:19:00-07:00",
-  "source": "Events > Tusk Berserker > Rankings, read through iPhone Mirroring. The game lists only the top 100 players across both kingdoms. Kingdom totals are from the event page and rounded by the game. The event date and its close at 4 PM MT are from Daniel.",
+  "source": "Events > Tusk Berserker > Rankings, read through iPhone Mirroring. The game lists only the top 100 players across both kingdoms. Kingdom totals are from the event page and rounded by the game. The event date and its close at 4 PM MT are from Daniel. Warlørd was listed as Overlørd, the name at the time. Killanoscope was listed as Killanoscope51, the name at the time.",
   "kingdoms": [
     {"kingdom":127,"totalDamage":19200000000},
     {"kingdom":129,"totalDamage":18200000000}
@@ -10,7 +10,7 @@
   "players": [
     {"rank":1,"kingdom":127,"alliance":"ZEAL","name":"discrete","damage":753283904},
     {"rank":2,"kingdom":127,"alliance":"EOD","name":"MudderFugger","damage":600427871},
-    {"rank":3,"kingdom":127,"alliance":"EOD","name":"Overlørd","damage":569307411},
+    {"rank":3,"kingdom":127,"alliance":"EOD","name":"Warlørd","damage":569307411},
     {"rank":4,"kingdom":129,"alliance":"FLPS","name":"れんREN","damage":453306155},
     {"rank":5,"kingdom":127,"alliance":"EOD","name":"SambōRambō","damage":436024589},
     {"rank":6,"kingdom":127,"alliance":"KOZ","name":"ChicagoJit","damage":425057661},
@@ -76,7 +76,7 @@
     {"rank":66,"kingdom":129,"alliance":"NuNu","name":"こじたん","damage":128544373},
     {"rank":67,"kingdom":127,"alliance":"MDX","name":"Leonis the Conqueror","damage":128293837},
     {"rank":68,"kingdom":129,"alliance":"easy","name":"3tanbase","damage":126977639},
-    {"rank":69,"kingdom":127,"alliance":"EOD","name":"Killanoscope51","damage":123876066},
+    {"rank":69,"kingdom":127,"alliance":"EOD","name":"Killanoscope","damage":123876066},
     {"rank":70,"kingdom":127,"alliance":"ZEAL","name":"Corundumdeath77","damage":123528501},
     {"rank":71,"kingdom":127,"alliance":"KOZ","name":"leon1217","damage":123213412},
     {"rank":72,"kingdom":129,"alliance":"KEF","name":"燕子花","damage":122945096},

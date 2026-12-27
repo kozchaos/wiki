@@ -3,7 +3,7 @@
   "run": "2026-12-22",
   "status": "final",
   "capturedAt": "2026-12-22T16:10:00-07:00",
-  "source": "Events > Tusk Boarlord > Rankings, read through iPhone Mirroring after the event closed (the page showed the next event starting in 2d 0:50). The game lists only the top 100 players across both kingdoms. Kingdom totals are from the event page and rounded by the game. The game's font draws the letter O and zero the same, so names such as Oburgers0 could be either.",
+  "source": "Events > Tusk Boarlord > Rankings, read through iPhone Mirroring after the event closed (the page showed the next event starting in 2d 0:50). The game lists only the top 100 players across both kingdoms. Kingdom totals are from the event page and rounded by the game. The game's font draws the letter O and zero the same, so names such as Oburgers0 could be either. Warlørd was listed as Overlørd, the name at the time. Killanoscope was listed as Killanoscope51, the name at the time.",
   "kingdoms": [
     {"kingdom":127,"totalDamage":14100000000},
     {"kingdom":129,"totalDamage":11500000000}
@@ -11,7 +11,7 @@
   "players": [
     {"rank":1,"kingdom":127,"alliance":"ZEAL","name":"discrete","damage":792458231},
     {"rank":2,"kingdom":127,"alliance":"EOD","name":"MudderFugger","damage":579854837},
-    {"rank":3,"kingdom":127,"alliance":"EOD","name":"Overlørd","damage":501578233},
+    {"rank":3,"kingdom":127,"alliance":"EOD","name":"Warlørd","damage":501578233},
     {"rank":4,"kingdom":127,"alliance":"EOD","name":"SambōRambō","damage":376557664},
     {"rank":5,"kingdom":127,"alliance":"KOZ","name":"ChicagoJit","damage":246750978},
     {"rank":6,"kingdom":127,"alliance":"EOD","name":"annianni","damage":230188270},
@@ -89,7 +89,7 @@
     {"rank":78,"kingdom":129,"alliance":"COPM","name":"よっしー","damage":77450917},
     {"rank":79,"kingdom":129,"alliance":"COPM","name":"Ruby07","damage":76594103},
     {"rank":80,"kingdom":129,"alliance":"ReLB","name":"DRAGOCO","damage":74920563},
-    {"rank":81,"kingdom":127,"alliance":"EOD","name":"Killanoscope51","damage":73435046},
+    {"rank":81,"kingdom":127,"alliance":"EOD","name":"Killanoscope","damage":73435046},
     {"rank":82,"kingdom":129,"alliance":"FLPS","name":"Taguroo","damage":73203113},
     {"rank":83,"kingdom":127,"alliance":"KOZ","name":"Iron Baron","damage":72820784},
     {"rank":84,"kingdom":127,"alliance":"ZEAL","name":"hutzski","damage":72675053},
