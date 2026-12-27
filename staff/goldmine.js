@@ -49,28 +49,30 @@
     const list = battles(captures);
     if (!list.length) return G.page("goldmine", [root.KozUI.missing(t("mine.missing"))]);
     const wins = list.filter(function (b) { return b.win; }).length;
-    const gold = function (ours) { return function (b, v) { return make("span", { class: b.win === ours ? "ahead" : null }, [v.toLocaleString("en-US")]); }; };
+    const gold = function (b, v) { return v.toLocaleString("en-US"); };
+    // Both tables are updated together, so one date covers the page: the newest capture either of them has.
+    const read = captures.concat(points || []).map(function (c) { return c.capturedAt; }).sort(function (a, b) { return Date.parse(b) - Date.parse(a); })[0];
     const page = G.page("goldmine", [
-      G.line(captures[0].capturedAt, [G.title(t("mine.battles"), t("mine.record", { wins: wins, losses: list.length - wins }))]),
+      G.line(read, [G.title(t("mine.battles"), t("mine.record", { wins: wins, losses: list.length - wins }))]),
       G.table({
-        key: "battles", sort: ["at", 1],
-        sections: function (found) {
-          return events(found).map(function (e, i) {
-            const inside = new Set(e.rows.map(function (b) { return b.at; }));
-            return { key: e.key, open: !i, rows: found.filter(function (b) { return inside.has(b.at); }), label: [make("b", {}, [days(e)])] };
+        key: "battles", fixed: true, widest: 100,
+        // Two rows an event, Group A first, so there is nothing to sort.
+        sections: function () {
+          return events(list).map(function (e, i) {
+            return { key: e.key, open: !i, rows: e.rows, label: [make("b", {}, [days(e)])] };
           });
         },
-        rows: list.map(function (b) { return Object.assign({ name: b.opponent.name }, b); }),
+        rows: list,
         cols: [
           { key: "at", label: t("mine.battle"), name: true, value: function (b) { return b.at; }, cell: function (b) { return root.KozData.formatStamp(b.at, lang, true); } },
-          { key: "group", label: t("mine.group"), asc: true, value: function (b) { return b.group; } },
-          { key: "opponent", label: t("mine.opponent"), asc: true, value: function (b) { return short(b.opponent).toLowerCase(); },
+          { key: "group", label: t("mine.group"), value: function (b) { return b.group; } },
+          { key: "opponent", label: t("mine.opponent"), value: function (b) { return short(b.opponent); },
             cell: function (b) { const o = b.opponent; return make("span", { title: short(o) === (o.tag || o.name) ? null : o.name }, [short(o), make("small", {}, [" #" + o.kingdom])]); } },
           { key: "win", label: t("mine.result"), value: function (b) { return b.win ? 1 : 0; }, cell: function (b) { return root.KozUI.result(b.win); } },
-          { key: "gold", label: t("mine.ourGold"), num: true, value: function (b) { return b.gold; }, cell: gold(true) },
-          { key: "theirGold", label: t("mine.theirGold"), num: true, value: function (b) { return b.opponent.gold; }, cell: gold(false) },
-          { key: "players", label: t("mine.ourPlayers"), num: true, value: function (b) { return b.players; } },
-          { key: "theirPlayers", label: t("mine.theirPlayers"), num: true, value: function (b) { return b.opponent.players; } }
+          { key: "gold", label: t("mine.ourGold"), num: true, value: function (b) { return b.gold; }, cell: gold },
+          { key: "theirGold", label: t("mine.theirGold"), num: true, value: function (b) { return b.opponent.gold; }, cell: gold },
+          { key: "players", on: false, label: t("mine.ourPlayers"), num: true, value: function (b) { return b.players; } },
+          { key: "theirPlayers", on: false, label: t("mine.theirPlayers"), num: true, value: function (b) { return b.opponent.players; } }
         ]
       })
     ]);
@@ -106,7 +108,7 @@
         cols: [Object.assign({}, name, { cell: function (r) { return alternates.includes(r.name) ? make("span", {}, [name.cell(r), make("small", {}, [" " + t("mine.alt")])]) : name.cell(r); } }), { key: "points", label: t("mine.points"), num: true, value: function (r) { return r.points; }, cell: function (r, v) { return v.toLocaleString("en-US"); } }].concat(F.columns(["rank", "power", "castle"])),
         notes: [people && now.members.some(function (m) { return people.past(m.name); }) ? t("members.notIn") : null, now.alternates ? null : t("mine.noAlternates")]
       });
-      box.replaceChildren(G.line(now.capturedAt, [G.title(t("boss.players"))]), table);
+      box.replaceChildren(G.line(null, [G.title(t("boss.players"))]), table);
       if (focus) box.querySelector(focus).focus();
     }
     build();
