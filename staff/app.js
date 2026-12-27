@@ -8,13 +8,13 @@
   let signedIn = false;
 
   // The newest captures from staff/data, loaded once at the start.
-  const shared = { members: null, rankings: null, duelNow: null, duelWeeks: [], goldmine: [], minePoints: [], vanguard: [], worldboss: [], groups: null, captains: [], plan: null, people: null, older: null };
+  const shared = { members: null, rankings: null, duelNow: null, duelWeeks: [], goldmine: [], minePoints: [], vanguard: [], worldboss: [], captains: [], plan: null, people: null, older: null };
 
   const PAGES = {
     dashboard: { label: "dash.title", view: function () { return KozDashboard.view(Object.assign({}, shared, { duel: shared.duelNow })); } },
     members: { label: "members.title", view: function (arg) { return KozMembers.view(shared.members, shared.rankings, arg, shared.people); } },
     duel: { label: "duel.title", view: function (arg) { return KozDuel.view(shared.duelWeeks, arg, shared.people); } },
-    "gold-mine": { label: "mine.title", view: function () { return KozGoldMine.view(shared.goldmine, shared.groups, shared.people); } },
+    "gold-mine": { label: "mine.title", view: function () { return KozGoldMine.view(shared.goldmine, shared.minePoints, shared.people); } },
     vanguard: { label: "vanguard.title", view: function () { return KozVanguard.view(shared.vanguard, shared.members, shared.people); } },
     "world-boss": { label: "boss.title", view: function (arg) { return KozWorldBoss.view(shared.worldboss, arg); } },
     captains: { label: "captains.schedule", view: function () { return KozCaptains.schedule(shared.captains, shared.members, shared.plan, shared.duelNow, shared.people); } },
@@ -202,7 +202,6 @@
     shared.duelNow = duels[0] || null;
     shared.goldmine = loaded[4];
     shared.minePoints = loaded[12];
-    shared.groups = loaded[5];
     shared.captains = loaded[6];
     // The officers' sheet when it can be read, or the last schedule saved here.
     shared.plan = rotation(loaded[11]) || loaded[7];

@@ -25,7 +25,7 @@ One design system for the KOZ Chaos wiki and the KOZ Council. They are one websi
 - Search is one box for the page, at the right end of the tab line. It keeps its text when the page changes.
 - Use a Switch when there are two or three short choices and people flip between them, such as two views of the same page. It must not look like page tabs.
 - What is known about a member (rank, power, castle, last login, kills, weekly donations, joined, tier) is available on every table with a row per member, from `staff/fields.js`. Past members are left out until asked for.
-- Tabs joined to a table's top (Gold Mine's groups) are for sets of rows that don't belong in one list.
+- Tabs joined to a table's top (Gold Mine's groups) are for sets of rows that don't belong in one list. A choice that swaps that table's data, such as the event, sits at the right end of the tabs' row, in line with the table's edge.
 - An open list or box fits in the window, and a longer one scrolls inside itself. A pop-up never has a title that repeats its button. The page behind it stays still.
 - Never use pills or filled buttons for navigation, and never the browser's own `select`, which brings its own colors.
 - Columns few people need start off, behind the options button in the table header.

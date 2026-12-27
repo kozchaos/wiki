@@ -127,6 +127,8 @@ const members = load("members.js", sandbox);
   read("goldmine-points").forEach(function (c) {
     assert(timed(c.at) && /^[AB]$/.test(c.group) && read("goldmine").some(function (g) { return g.battles.some(function (b) { return b.at === c.at && b.group === c.group && b.players === c.members.length; }); }), "gold mine points belong to a battle on file " + c.at);
     c.members.forEach(function (m, i) { assert(m.name && whole(m.points) && (!i || m.points <= c.members[i - 1].points), "gold mine points of " + m.name); });
+    if (c.highest) assert(["total", "capture", "gathering", "kill"].every(function (k) { const h = c.highest[k]; return whole(h.points) && c.members.some(function (m) { return m.name === h.name && h.points <= m.points; }); }) && c.highest.total.points === c.members[0].points, "gold mine battle status " + c.at);
+    assert(!c.picked === !c.alternates && (!c.picked || !c.picked.some(function (n) { return c.alternates.includes(n); })), "gold mine picks and alternates " + c.at);
   });
   read("goldmine-groups").forEach(function (c) {
     c.members.forEach(function (m) { assert(/^R[1-5]$/.test(m.rank) && !(m.group && m.alternate), "gold mine group of " + m.name); });
@@ -173,6 +175,8 @@ const members = load("members.js", sandbox);
   const log = [{ appointments: [{ at: "2026-12-02T00:00:00Z", captain: "A", by: "X" }, { at: "2026-12-01T00:00:00Z", captain: "B", by: "X" }] }, { appointments: [{ at: "2026-12-01T00:00:00Z", captain: "B", by: "X" }, { at: "2026-11-30T00:00:00Z", captain: "A", by: "X" }] }];
   assert(captains.history(log).length === 3 && captains.turns(captains.history(log))[0].count === 2, "two captain captures merge without repeats");
   assert(mine.battles([{ battles: [{ at: "b" }, { at: "a" }] }, { battles: [{ at: "a" }, { at: "0" }] }]).map(function (b) { return b.at; }).join() === "b,a,0", "two gold mine captures merge without repeats");
+  assert(mine.events([{ at: "2026-12-25T02:30:00Z" }, { at: "2026-12-18T19:30:00Z" }, { at: "2026-12-25T19:30:00Z" }]).map(function (e) { return e.rows.length; }).join() === "2,1", "both gold mine groups of a week are one event");
+  assert(mine.short({ tag: "EOD", name: "Empire of Dragons" }) === "EOD" && mine.short({ name: "Omega Warriors" }) === "Omega Warriors" && mine.short({ name: "Empire of Dragons" }) === "Empire of Drago…", "an opponent shows its short name, or its name cut short");
   const plan = { turns: ["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-21"].map(function (d) { return { date: d, name: "A" }; }) };
   const soon = function (at, now) { return captains.upcoming(plan, [{ at: at }], new Date(now)).map(function (p) { return p.date; }).join(); };
   assert(soon("2026-12-16T00:11:24Z", "2026-12-16T05:00:00Z") === "2026-12-16,2026-12-21", "a planned turn leaves Upcoming once the log has that day's captain");

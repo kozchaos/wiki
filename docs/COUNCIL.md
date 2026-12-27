@@ -88,7 +88,7 @@ The tests check all of this.
 
 - `rankings`: power, kills and weekly donations from the in-game Rankings page. The member table takes power from here and everything else from `members`, so each field has one source. Donations are a running total that resets Sundays at 5 PM MT; `donationsFinal` is true only when the week had closed.
 - `goldmine`: battle results. `at` is the server time the game shows, which is when the battle ends. All captures are merged, because the game may keep only the latest battles.
-- `goldmine-points`: one file per battle, named by capture time, with the points of each KOZ player from the results mail. `at` and `group` match the battle in `goldmine`.
+- `goldmine-points`: one file per battle, named by capture time, with the points of each KOZ player from the results mail. `at` and `group` match the battle in `goldmine`. `highest` is the mail's Battle Status rows, on file and not shown. `picked` and `alternates` are the names set before the battle, from the "participants" mail each group gets the day before (Dec 11 is from `goldmine-groups`); leave both out when they aren't known. The page marks an alternate who played with "(alt)".
 - `goldmine-groups`: who was picked for each group before a battle.
 - `captains`: Cargo Ship captain appointments from the Alliance Log. All captures are merged.
 - `captain-schedule`: the leaders' planned captains, one `{ date, name }` per turn, dates in Mountain Time. It is a plan and not from the game. `capturedAt` is when that version of the schedule was saved. The newest file is shown only when the rotation sheet (below) can't be read; a changed schedule is a new file.
