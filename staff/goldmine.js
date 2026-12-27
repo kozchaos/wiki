@@ -71,8 +71,8 @@
           { key: "win", label: t("mine.result"), value: function (b) { return b.win ? 1 : 0; }, cell: function (b) { return root.KozUI.result(b.win); } },
           { key: "gold", label: t("mine.ourGold"), num: true, value: function (b) { return b.gold; }, cell: gold },
           { key: "theirGold", label: t("mine.theirGold"), num: true, value: function (b) { return b.opponent.gold; }, cell: gold },
-          { key: "players", on: false, label: t("mine.ourPlayers"), num: true, value: function (b) { return b.players; } },
-          { key: "theirPlayers", on: false, label: t("mine.theirPlayers"), num: true, value: function (b) { return b.opponent.players; } }
+          { key: "players", label: t("mine.ourPlayers"), num: true, value: function (b) { return b.players; } },
+          { key: "theirPlayers", label: t("mine.theirPlayers"), num: true, value: function (b) { return b.opponent.players; } }
         ]
       })
     ]);
