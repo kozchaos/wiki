@@ -214,9 +214,11 @@
       best.length ? block(t("dash.best"), {}, [tabbed("best", t("dash.byEvent", { title: t("dash.best") }), best)]) : null,
       moved.length ? block(t("dash.movers"), {}, [tabbed("movers", t("dash.byEvent", { title: t("dash.movers") }), moved)]) : null,
       make("section", { class: "dcalls" }, [make("h3", {}, [t("dash.callouts")]), grid([
-        duel ? callout("duel", t("dash.lowDuel"), t("dash.thisWeek"), [zero.length ? table([t("dash.days"), t("dash.who")], grouped(zero), [20, 80]) : nobody()], zero.length) : null,
-        marshals.length ? callout("vanguard", t("dash.noShows"), t("dash.inRow", { n: RUNS }), [absent.length ? table([t("dash.missed"), t("dash.who")], grouped(absent), [20, 80]) : nobody()], absent.length) : null,
-        off.length ? callout("members/offline-3", t("low.offline-3"), "", [make("p", {}, [off.join(", ")])], true) : null
+        duel || off.length ? make("div", { class: "dstack" }, [
+          duel ? callout("duel", t("dash.lowDuel"), t("dash.thisWeek"), [zero.length ? table([t("dash.days"), t("dash.who")], grouped(zero), [20, 80]) : nobody()], zero.length) : null,
+          off.length ? callout("members/offline-3", t("low.offline-3"), "", [make("p", {}, [off.join(", ")])], true) : null
+        ]) : null,
+        marshals.length ? callout("vanguard", t("dash.noShows"), t("dash.inRow", { n: RUNS }), [absent.length ? table([t("dash.missed"), t("dash.who")], grouped(absent), [20, 80]) : nobody()], absent.length) : null
       ])])
     ])]);
 
