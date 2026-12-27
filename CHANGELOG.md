@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## v3.8.0 (2026-12-26)
+
+- Council, Gold Mine: Players shows who played in an event and their points, with a tab for each group and a choice of event. It replaces the Dec 9 picks. An alternate who played is marked "(alt)" where the picks are on file.
+- Council, Gold Mine: Battles folds by event, both groups together. An opponent shows its short name and kingdom, such as "WiFi #134". The table is narrower, isn't sorted, and only the result has color.
+- Council, Gold Mine: points by player for Dec 10, 11, 17 and 18. The mails' highest total, capture, gathering and kill points are on file and not shown.
+- Council: a line under the last row of an open section, in every table with sections.
+
 ## v3.7.4 (2026-12-26)
 
 - Council: on the Dashboard, the Offline callout moved up, under No Duel points.

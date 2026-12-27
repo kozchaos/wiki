@@ -193,6 +193,7 @@ small { font-size: var(--text-small); font-weight: 400; }
 /* The line above a table: what it is, its choices, and when it was captured */
 .tline { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-8) var(--space-16); margin: var(--space-40) 0 var(--space-12); }
 .title + .tline, .err + .tline, .tline:first-child { margin-top: 0; }
+.below > .tline:first-child { margin-top: var(--space-40); }
 .tline h2 { margin: 0; }
 .stampline { margin-left: auto; color: var(--mute); font-size: var(--text-control); }
 .tbar { display: flex; flex: none; justify-content: space-between; align-items: center; max-width: 100%; }
@@ -252,6 +253,7 @@ small { font-size: var(--text-small); font-weight: 400; }
 .ptable .tbl tbody tr.now > .name { color: var(--accent); }
 .ptable .tbl tbody tr:is(.sect, .sect:hover) > * { padding: 0; background: var(--soft); border-top: 0; border-bottom: 1px solid var(--rule); }
 .ptable .tbl tbody tr:is(.sect.open, .sect.open:hover) > * { background: var(--week); }
+.ptable .tbl tbody tr.in + tr.sect:nth-child(n) > * { border-top: 1px solid var(--rule); }
 .sect button { position: sticky; left: 0; display: inline-flex; align-items: baseline; gap: var(--space-12); min-height: 38px; padding: 0 var(--space-16) 0 18px; border: 0; background: none; line-height: 38px; }
 .sect button:hover b { color: var(--accent); }
 .sect button:focus-visible { outline-offset: -3px; }
@@ -274,6 +276,9 @@ small { font-size: var(--text-small); font-weight: 400; }
 .ttabs button small { margin-left: var(--space-8); }
 .ttabs button:hover { background: var(--soft); color: var(--accent); }
 .ttabs button[aria-pressed=true] { background: var(--head); border-color: var(--head); color: var(--ink); font-weight: 700; }
+/* A choice that swaps the table's data can share the tabs' row, at the table's right edge */
+.tabrow { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-16); max-width: 100%; }
+.tabrow .dd { margin-bottom: var(--space-8); }
 @media (max-width: 860px) {
   .tabline { flex-wrap: wrap; gap: var(--space-12); border-bottom: 0; }
   .tabline .tabs { flex: 1 0 100%; border-bottom: 3px solid var(--head); }
@@ -301,6 +306,9 @@ small { font-size: var(--text-small); font-weight: 400; }
   .ttabs { padding-left: 0; overflow-x: auto; }
   .ttabs button { flex: 1 0 auto; padding: 0 var(--space-8); }
   .ttabs button small { margin-left: var(--space-4); }
+  .tabrow { flex-wrap: wrap; gap: 0; }
+  .tabrow .dd { order: -1; }
+  .tabrow .ttabs { flex: 1 0 100%; }
 }
 
 /* Cards. The dashboard was built from them until v3.7.0 */
