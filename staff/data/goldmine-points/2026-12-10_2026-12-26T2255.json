@@ -3,6 +3,12 @@
   "source": "In-game mail Gold Mine Conquest Battle Results, which lists KOZ only, read through iPhone Mirroring. Cole亗 was listed as ColeP, the name at the time.",
   "at": "2026-12-11T02:30:00Z",
   "group": "A",
+  "highest": {
+    "total": {"name": "ChicagoJit", "points": 1626850},
+    "capture": {"name": "Forpils", "points": 45420},
+    "gathering": {"name": "ilorla", "points": 9109},
+    "kill": {"name": "ChicagoJit", "points": 1585358}
+  },
   "members": [
     {"name": "ChicagoJit", "points": 1626850},
     {"name": "ThreeTrees", "points": 1330854},

@@ -3,6 +3,12 @@
   "source": "In-game mail Gold Mine Conquest Battle Results, which lists KOZ only, read through iPhone Mirroring.",
   "at": "2026-12-11T19:30:00Z",
   "group": "B",
+  "highest": {
+    "total": {"name": "Vilkas", "points": 1059084},
+    "capture": {"name": "Vilkas", "points": 27120},
+    "gathering": {"name": "MayDay", "points": 25645},
+    "kill": {"name": "Vilkas", "points": 1023190}
+  },
   "members": [
     {"name": "Vilkas", "points": 1059084},
     {"name": "MayDay", "points": 1044495},

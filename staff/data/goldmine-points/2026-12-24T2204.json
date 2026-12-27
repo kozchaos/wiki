@@ -3,6 +3,12 @@
   "source": "In-game mail Gold Mine Conquest Battle Results, which lists KOZ only, read through iPhone Mirroring. Cole亗 was listed as ColeP, the name at the time.",
   "at": "2026-12-25T02:30:00Z",
   "group": "A",
+  "highest": {
+    "total": {"name": "ThreeTrees", "points": 4018376},
+    "capture": {"name": "Mtn Ekul", "points": 33240},
+    "gathering": {"name": "TakandTak", "points": 4939},
+    "kill": {"name": "ThreeTrees", "points": 3988188}
+  },
   "members": [
     {"name": "ThreeTrees", "points": 4018376},
     {"name": "dudeman", "points": 1993131},

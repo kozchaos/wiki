@@ -27,6 +27,12 @@
     return out.reverse();
   }
 
+  // An alliance's short name, or its full name cut to 16 characters while the short one isn't on file.
+  function short(o) {
+    const letters = Array.from(o.tag || o.name);
+    return o.tag || letters.length <= 16 ? letters.join("") : letters.slice(0, 15).join("").trim() + "…";
+  }
+
   // "Dec 24 and 25". Only English can leave the second month out, since its day comes last.
   function days(e) {
     const all = e.rows.map(function (r) { return root.KozFields.brief(r.at); });
@@ -59,8 +65,8 @@
         cols: [
           { key: "at", label: t("mine.battle"), name: true, value: function (b) { return b.at; }, cell: function (b) { return root.KozData.formatStamp(b.at, lang, true); } },
           { key: "group", label: t("mine.group"), asc: true, value: function (b) { return b.group; } },
-          { key: "opponent", label: t("mine.opponent"), asc: true, value: function (b) { return b.opponent.tag; },
-            cell: function (b) { return make("span", {}, [b.opponent.tag + " " + b.opponent.name, make("small", { class: "under" }, [t("mine.from", { kingdom: b.opponent.kingdom, group: b.opponent.group })])]); } },
+          { key: "opponent", label: t("mine.opponent"), asc: true, value: function (b) { return short(b.opponent).toLowerCase(); },
+            cell: function (b) { const o = b.opponent; return make("span", { title: short(o) === (o.tag || o.name) ? null : o.name }, [short(o), make("small", {}, [" #" + o.kingdom])]); } },
           { key: "win", label: t("mine.result"), value: function (b) { return b.win ? 1 : 0; }, cell: function (b) { return root.KozUI.result(b.win); } },
           { key: "gold", label: t("mine.ourGold"), num: true, value: function (b) { return b.gold; }, cell: gold(true) },
           { key: "theirGold", label: t("mine.theirGold"), num: true, value: function (b) { return b.opponent.gold; }, cell: gold(false) },
@@ -97,7 +103,7 @@
         cols: [F.nameColumn(), { key: "points", label: t("mine.points"), num: true, value: function (r) { return r.points; }, cell: function (r, v) { return v.toLocaleString("en-US"); } }].concat(F.columns(["rank", "power", "castle"])),
         notes: [people && now.members.some(function (m) { return people.past(m.name); }) ? t("members.notIn") : null]
       });
-      const title = G.title(t("boss.players"), battle ? t(battle.win ? "mine.wonVs" : "mine.lostVs", { when: F.brief(battle.at), tag: battle.opponent.tag }) : null);
+      const title = G.title(t("boss.players"), battle ? t(battle.win ? "mine.wonVs" : "mine.lostVs", { when: F.brief(battle.at), tag: short(battle.opponent) }) : null);
       box.replaceChildren(G.line(now.capturedAt, [title, root.KozUI.dropdown({ id: "mine-event", label: t("mine.event"), value: event.key,
         options: all.map(function (e) { return { key: e.key, label: days(e) }; }), pick: function (key) { chosen = key; G.close(); build("#mine-event"); } })]), table);
       if (focus) box.querySelector(focus).focus();
@@ -106,5 +112,5 @@
     return box;
   }
 
-  return { view: view, battles: battles, events: events };
+  return { view: view, battles: battles, events: events, short: short };
 });

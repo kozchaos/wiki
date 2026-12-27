@@ -3,6 +3,12 @@
   "source": "In-game mail Gold Mine Conquest Battle Results, which lists KOZ only, read through iPhone Mirroring. Jauk was listed as Jaukibruix Altair, the name at the time.",
   "at": "2026-12-18T19:30:00Z",
   "group": "B",
+  "highest": {
+    "total": {"name": "MayDay", "points": 1665096},
+    "capture": {"name": "RandomLord", "points": 34800},
+    "gathering": {"name": "MayDay", "points": 10534},
+    "kill": {"name": "MayDay", "points": 1631972}
+  },
   "members": [
     {"name": "MayDay", "points": 1665096},
     {"name": "Iron Baron", "points": 1514415},
