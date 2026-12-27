@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Council: Vanguard Marshal on Dec 26, and one member who left.
 - Council: two [EOD] players renamed in every World Boss capture: Overlørd is now Warlørd, and Killanoscope51 is now Killanoscope.
 
 ## v3.7.2 (2026-12-26)
