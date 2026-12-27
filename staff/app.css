@@ -413,6 +413,7 @@ section.card > :nth-last-child(2) { margin-bottom: -1px; border-bottom: 1px soli
 .dhead h2 { font-size: var(--text-section); }
 .dgrid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); gap: var(--space-24); align-items: start; }
 .dcalls { grid-column: 1 / -1; min-width: 0; }
+.dstack { display: grid; gap: var(--space-24); min-width: 0; }
 .dcall { min-width: 0; }
 .dcall h4 { margin: 0 0 var(--space-8); font: 700 var(--text-body)/1.4 var(--font-text); }
 .dcall h4 small { font-size: var(--text-control); }

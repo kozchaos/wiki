@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v3.7.4 (2026-12-26)
+
+- Council: on the Dashboard, the Offline callout moved up, under No Duel points.
+
 ## v3.7.3 (2026-12-26)
 
 - Council: Vanguard Marshal on Dec 26, and one member who left.
