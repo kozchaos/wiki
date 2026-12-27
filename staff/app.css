@@ -276,6 +276,9 @@ small { font-size: var(--text-small); font-weight: 400; }
 .ttabs button small { margin-left: var(--space-8); }
 .ttabs button:hover { background: var(--soft); color: var(--accent); }
 .ttabs button[aria-pressed=true] { background: var(--head); border-color: var(--head); color: var(--ink); font-weight: 700; }
+/* A choice that swaps the table's data can share the tabs' row, at the table's right edge */
+.tabrow { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-16); max-width: 100%; }
+.tabrow .dd { margin-bottom: var(--space-8); }
 @media (max-width: 860px) {
   .tabline { flex-wrap: wrap; gap: var(--space-12); border-bottom: 0; }
   .tabline .tabs { flex: 1 0 100%; border-bottom: 3px solid var(--head); }
@@ -303,6 +306,9 @@ small { font-size: var(--text-small); font-weight: 400; }
   .ttabs { padding-left: 0; overflow-x: auto; }
   .ttabs button { flex: 1 0 auto; padding: 0 var(--space-8); }
   .ttabs button small { margin-left: var(--space-4); }
+  .tabrow { flex-wrap: wrap; gap: 0; }
+  .tabrow .dd { order: -1; }
+  .tabrow .ttabs { flex: 1 0 100%; }
 }
 
 /* Cards. The dashboard was built from them until v3.7.0 */
