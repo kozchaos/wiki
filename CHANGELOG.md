@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+- Council: two [EOD] players renamed in every World Boss capture: Overlørd is now Warlørd, and Killanoscope51 is now Killanoscope.
+
 ## v3.7.2 (2026-12-26)
 
 - Council: the Duel's Saturday against [NITE] Nighthorde, which completes the week.
