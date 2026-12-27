@@ -1,10 +1,12 @@
-// Gold Mine Conquest. Battle results from the in-game record, and who was picked for each group.
+// Gold Mine Conquest. Battle results from the in-game record, and each player's points from the results mail.
 (function (root, factory) {
   const api = factory(root);
   if (typeof module === "object" && module.exports) module.exports = api;
   else root.KozGoldMine = api;
 })(typeof self !== "undefined" ? self : this, function (root) {
-  let shown = "A"; // Which players show under the battles.
+  const DAY = 864e5;
+  let shown = "A"; // Which group's players show under the battles.
+  let chosen = ""; // Which event they are from. Empty is the newest.
 
   // The game may keep only the latest battles, so every capture is read and repeats are dropped.
   function battles(captures) {
@@ -13,7 +15,27 @@
     return Object.keys(seen).map(function (k) { return seen[k]; }).sort(function (a, b) { return b.at.localeCompare(a.at); });
   }
 
-  function view(captures, groups, people) {
+  // Group A plays first and Group B 17 hours later, so both are one event. Newest first, Group A first in each.
+  // rows: anything with at.
+  function events(rows) {
+    const out = [];
+    rows.slice().sort(function (a, b) { return a.at.localeCompare(b.at); }).forEach(function (r) {
+      const last = out[out.length - 1];
+      if (last && Date.parse(r.at) - Date.parse(last.key) < DAY) last.rows.push(r);
+      else out.push({ key: r.at, rows: [r] });
+    });
+    return out.reverse();
+  }
+
+  // "Dec 24 and 25". Only English can leave the second month out, since its day comes last.
+  function days(e) {
+    const all = e.rows.map(function (r) { return root.KozFields.brief(r.at); });
+    return all.map(function (d, i) { return i && root.KozI18n.lang() === "en" && d.split(" ")[0] === all[0].split(" ")[0] ? d.split(" ")[1] : d; })
+      .filter(function (d, i, a) { return a.indexOf(d) === i; }).join(" " + root.KozI18n.t("mine.and") + " ");
+  }
+
+  // points: one capture per battle, with the points of each KOZ player.
+  function view(captures, points, people) {
     const t = root.KozI18n.t;
     const lang = root.KozI18n.lang();
     const make = root.KozUI.make;
@@ -25,7 +47,15 @@
     const page = G.page("goldmine", [
       G.line(captures[0].capturedAt, [G.title(t("mine.battles"), t("mine.record", { wins: wins, losses: list.length - wins }))]),
       G.table({
-        key: "battles", sort: ["at", -1], rows: list.map(function (b) { return Object.assign({ name: b.opponent.name }, b); }),
+        key: "battles", sort: ["at", 1],
+        sections: function (found) {
+          return events(found).map(function (e, i) {
+            const inside = new Set(e.rows.map(function (b) { return b.at; }));
+            return { key: e.key, open: !i, rows: found.filter(function (b) { return inside.has(b.at); }), label: [make("b", {}, [days(e)]),
+              make("span", {}, [e.rows.map(function (b) { return t(b.win ? "mine.groupWon" : "mine.groupLost", { g: b.group }); }).join(", ")])] };
+          });
+        },
+        rows: list.map(function (b) { return Object.assign({ name: b.opponent.name }, b); }),
         cols: [
           { key: "at", label: t("mine.battle"), name: true, value: function (b) { return b.at; }, cell: function (b) { return root.KozData.formatStamp(b.at, lang, true); } },
           { key: "group", label: t("mine.group"), asc: true, value: function (b) { return b.group; } },
@@ -39,50 +69,42 @@
         ]
       })
     ]);
-    if (groups) page.append.apply(page, players(list, groups, people));
+    if (points && points.length) page.append(players(list, points, people));
     return page;
   }
 
-  // Who was picked for the event on file: one table, with a tab for each group joined to its top.
-  function players(list, groups, people) {
+  // Who played in one event, and their points: a table with a tab for each group, and a choice of event beside the title.
+  function players(list, points, people) {
     const t = root.KozI18n.t;
     const make = root.KozUI.make;
     const G = root.KozGrid;
     const F = root.KozFields;
-    const played = groups.battles.map(function (at) { return list.find(function (b) { return b.at === at; }); }).filter(Boolean);
-    const TABS = [
-      { key: "A", label: t("mine.groupN", { g: "A" }), test: function (m) { return m.group === "A"; } },
-      { key: "B", label: t("mine.groupN", { g: "B" }), test: function (m) { return m.group === "B"; } },
-      { key: "alt", label: t("mine.alternates"), test: function (m) { return !m.group && !!m.alternate; } },
-      { key: "none", label: t("mine.none"), test: function (m) { return !m.group && !m.alternate; } }
-    ];
-    const box = make("div");
-    const turnout = make("small");
+    const all = events(points);
+    const box = make("div", { class: "below" });
     let table = null;
 
     function build(focus) {
-      const now = TABS.find(function (x) { return x.key === shown; });
-      const picked = groups.members.filter(now.test);
-      const battle = played.find(function (b) { return b.group === shown; });
-      turnout.textContent = battle ? t(battle.win ? "mine.turnoutWin" : "mine.turnoutLoss", { when: F.brief(battle.at), played: battle.players, picked: picked.length }) : "";
-      const strip = make("div", { class: "ttabs", role: "group", "aria-label": t("boss.players") }, TABS.map(function (x) {
-        return make("button", { type: "button", "data-key": x.key, "aria-pressed": String(x === now), onclick: function () { shown = x.key; G.close(); build(true); } }, [x.label, make("small", {}, [String(groups.members.filter(x.test).length)])]);
+      const event = all.find(function (e) { return e.key === chosen; }) || all[0];
+      const now = event.rows.find(function (r) { return r.group === shown; }) || event.rows[0];
+      const battle = list.find(function (b) { return b.at === now.at; });
+      const strip = make("div", { class: "ttabs", role: "group", "aria-label": t("boss.players") }, event.rows.map(function (r) {
+        return make("button", { type: "button", "data-key": r.group, "aria-pressed": String(r === now), onclick: function () { shown = r.group; G.close(); build('[data-key="' + r.group + '"]'); } }, [t("mine.groupN", { g: r.group }), make("small", {}, [String(r.members.length)])]);
       }));
       if (table) G.retire(table);
       table = G.table({
-        key: "picks-" + shown, under: "battles", tabs: strip, find: true, sort: ["power", -1], pager: shown === "none" ? null : false, empty: t("grid.noData"),
-        rows: picked.map(function (m) { return { name: m.name, member: m.name, alternate: m.alternate }; }),
-        cols: [F.nameColumn()].concat(shown === "alt" ? [{ key: "alternate", label: t("mine.altFor"), asc: true, value: function (r) { return r.alternate; }, cell: function (r, v) { return t("mine.groupN", { g: v }); },
-          filter: ["A", "B"].map(function (g) { return { key: g, label: t("mine.groupN", { g: g }), test: function (r) { return r.alternate === g; } }; }) }] : [], F.columns(["rank", "power", "castle"])),
-        notes: [people && picked.some(function (m) { return people.past(m.name); }) ? t("members.notIn") : null]
+        key: "mine-players", under: "battles", tabs: strip, find: true, sort: ["points", -1], pager: false, empty: t("grid.noData"),
+        rows: now.members.map(function (m) { return { name: m.name, member: m.name, points: m.points }; }),
+        cols: [F.nameColumn(), { key: "points", label: t("mine.points"), num: true, value: function (r) { return r.points; }, cell: function (r, v) { return v.toLocaleString("en-US"); } }].concat(F.columns(["rank", "power", "castle"])),
+        notes: [people && now.members.some(function (m) { return people.past(m.name); }) ? t("members.notIn") : null]
       });
-      box.replaceChildren(table);
-      if (focus) box.querySelector('[data-key="' + shown + '"]').focus();
+      const title = G.title(t("boss.players"), battle ? t(battle.win ? "mine.wonVs" : "mine.lostVs", { when: F.brief(battle.at), tag: battle.opponent.tag }) : null);
+      box.replaceChildren(G.line(now.capturedAt, [title, root.KozUI.dropdown({ id: "mine-event", label: t("mine.event"), value: event.key,
+        options: all.map(function (e) { return { key: e.key, label: days(e) }; }), pick: function (key) { chosen = key; G.close(); build("#mine-event"); } })]), table);
+      if (focus) box.querySelector(focus).focus();
     }
     build();
-    const when = played.map(function (b) { return F.brief(b.at); }).join(" " + t("mine.and") + " ");
-    return [G.line(groups.capturedAt, [make("h2", {}, [t("mine.playersFor", { when: when }), turnout])]), box];
+    return box;
   }
 
-  return { view: view, battles: battles };
+  return { view: view, battles: battles, events: events };
 });
