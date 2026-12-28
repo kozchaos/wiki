@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Council, Captain's Log and Dashboard: a weekend day left empty in the rotation sheet shows "To be decided", with the top player in the Duel in a note under it. Before, that player's name showed as if they were the captain.
+- Council: when the rotation sheet can't be read, the last copy the browser read is shown, or the one saved with the release if that is newer, with its date and time. Before, it was the schedule from Dec 14.
+
 ## v3.8.0 (2026-12-26)
 
 - Council, Gold Mine: Players shows who played in an event and their points, with a tab for each group and a choice of event. It replaces the Dec 9 picks. An alternate who played is marked "(alt)" where the picks are on file.

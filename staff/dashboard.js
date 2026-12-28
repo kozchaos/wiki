@@ -226,7 +226,7 @@
     const rankOf = {};
     d.members.members.forEach(function (m) { rankOf[m.name] = m.rank; });
     const captains = table([t("dash.day"), t("dash.captain")], C.calendar(d.plan, log, duel, rankOf, new Date()).slice(0, 7).map(function (r) {
-      return [Data.formatDay(r.date, lang), r.name ? make("span", {}, [r.name, r.leads ? make("small", {}, [" " + t("captains.leads")]) : null]) : make("span", { class: "dnone" }, [t("captains.open")])];
+      return [Data.formatDay(r.date, lang), r.name || make("span", {}, [make("span", { class: "dnone" }, [t("captains.open")]), r.top ? make("small", { class: "under" }, [C.hint(r.top)]) : null])];
     }), [42, 58]);
     // Group B's battle, while only Group A's result is on file.
     const played = battles.length === 1 && battles[0].group === "A" ? new Date(Date.parse(battles[0].at) + 17 * 36e5) : null;

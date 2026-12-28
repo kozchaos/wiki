@@ -1,7 +1,8 @@
 // The captain rotation officers keep in a Google Sheet, read when the council opens and each time someone
 // opens or comes back to the Captain's Log, so a change there needs no
 // release. The sheet has one row per day with the dates filled in; officers only change the Captain column. When it
-// can't be read, the page falls back to the newest file in data/captain-schedule. The setup is in docs/COUNCIL.md.
+// can't be read, the page falls back to the last copy this browser read or the one saved with the release, whichever
+// is newer. The setup is in docs/COUNCIL.md.
 (function (root, factory) {
   const api = factory();
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -14,6 +15,7 @@
   const CSV = SHEET + "gviz/tq?tqx=out:csv&headers=1&" + TAB;
   const WAIT = 5000;
   const LONGEST = 40;
+  const KEPT = "koz-council-rotation";
 
   // CSV text to rows of cells. A quoted cell may hold commas, line breaks and doubled quotes.
   function cells(text) {
@@ -81,6 +83,26 @@
     }
   }
 
+  // The last copy of the sheet this browser read, for when a later read fails. It is only kept once it has parsed.
+  function keep(text, readAt) {
+    try { localStorage.setItem(KEPT, JSON.stringify({ text: text, readAt: readAt })); } catch (err) { /* not kept */ }
+  }
+  function kept(names) {
+    try {
+      const copy = JSON.parse(localStorage.getItem(KEPT));
+      const plan = copy && Number.isFinite(Date.parse(copy.readAt)) ? parse(copy.text, copy.readAt, names) : null;
+      return plan ? Object.assign(plan, { live: false }) : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  // The newer of two saved schedules, either of which may be missing.
+  function newer(a, b) {
+    if (!a || !b) return a || b || null;
+    return Date.parse(a.capturedAt) >= Date.parse(b.capturedAt) ? a : b;
+  }
+
   // How many letters have to change to turn one name into the other.
   function distance(a, b) {
     let row = Array.from({ length: b.length + 1 }, function (_, i) { return i; });
@@ -100,5 +122,5 @@
     return near.length && (near.length === 1 || near[0].off < near[1].off) ? near[0].name : null;
   }
 
-  return { LINK: LINK, parse: parse, read: read, closest: closest };
+  return { LINK: LINK, parse: parse, read: read, keep: keep, kept: kept, newer: newer, closest: closest };
 });
