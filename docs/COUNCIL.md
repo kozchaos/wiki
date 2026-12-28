@@ -103,7 +103,7 @@ Officers keep the planned captains in a Google Sheet, so a change needs no relea
 
 - The first tab has one row per day: Date (`2026-12-22`), Day, Captain, Check. The dates are filled in ahead, and only Captain is unlocked. Add rows before the dates run out.
 - The page needs the headings Date and Captain, and dates in that format. Otherwise it shows the last copy this browser read or the `captain-schedule` copy, whichever is newer, and says when that copy is from. A row whose date is missing, wrong or listed twice is skipped, and the page says how many were.
-- A weekend day left empty shows "To be decided", with the Duel leader in a note under it. The leader is never shown as the captain.
+- A weekend day left empty shows "To be decided". The Duel leader's name is not filled in.
 - Any name is accepted. One that isn't on the newest member list gets a note.
 - The game's log wins: the sheet is ignored for a day the log has. For days since the log was last read, the sheet's captain shows as not in the log yet, and doesn't count as a turn.
 - "Update rotation" above the schedule links to the sheet, and the i beside it explains how to update it. Change its texts (`captains.help...` in `staff/i18n.js`) when the way it works changes.

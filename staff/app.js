@@ -17,7 +17,7 @@
     "gold-mine": { label: "mine.title", view: function () { return KozGoldMine.view(shared.goldmine, shared.minePoints, shared.people); } },
     vanguard: { label: "vanguard.title", view: function () { return KozVanguard.view(shared.vanguard, shared.members, shared.people); } },
     "world-boss": { label: "boss.title", view: function (arg) { return KozWorldBoss.view(shared.worldboss, arg); } },
-    captains: { label: "captains.schedule", view: function () { return KozCaptains.schedule(shared.captains, shared.members, shared.plan, shared.duelNow, shared.people); } },
+    captains: { label: "captains.schedule", view: function () { return KozCaptains.schedule(shared.captains, shared.members, shared.plan, shared.people); } },
     "by-member": { label: "captains.member", view: function (arg) { return KozCaptains.byMember(shared.captains, shared.members, shared.plan, arg, shared.people); } }
   };
   // The menu. A section with more than one page shows them as tabs beside the title, so a
