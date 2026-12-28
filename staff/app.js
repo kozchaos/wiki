@@ -12,6 +12,7 @@
 
   const PAGES = {
     dashboard: { label: "dash.title", view: function () { return KozDashboard.view(Object.assign({}, shared, { duel: shared.duelNow })); } },
+    insights: { label: "ins.title", view: function () { return KozInsights.view(shared); } },
     members: { label: "members.title", view: function (arg) { return KozMembers.view(shared.members, shared.rankings, arg, shared.people); } },
     duel: { label: "duel.title", view: function (arg) { return KozDuel.view(shared.duelWeeks, arg, shared.people); } },
     "gold-mine": { label: "mine.title", view: function () { return KozGoldMine.view(shared.goldmine, shared.minePoints, shared.people); } },
@@ -23,7 +24,7 @@
   // The menu. A section with more than one page shows them as tabs beside the title, so a
   // new event adds a tab and not a menu item.
   const SECTIONS = [
-    { label: "dash.title", pages: ["dashboard"] },
+    { label: "dash.title", pages: ["dashboard", "insights"] },
     { label: "members.title", pages: ["members"] },
     { label: "nav.events", pages: ["duel", "gold-mine", "vanguard", "world-boss"] },
     { label: "captains.title", pages: ["captains", "by-member"] }

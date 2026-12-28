@@ -27,7 +27,7 @@ Only a salt and hash are saved. Changing it signs everyone out. Change it when a
 
 ## Pages
 
-`staff/app.js` holds the passphrase screen, the menu and the list of pages. Each page has its own file: `dashboard.js`, `members.js`, `duel.js`, `goldmine.js`, `vanguard.js`, `worldboss.js`, `captains.js` (with `rotation.js`, which reads the rotation sheet). They are built from `ui.js` (banner, menu, tabs, dropdowns, badges, cards), `grid.js` (the table, its pop-ups, the page's search and the line above a table) and `fields.js` (what is known about each member, as columns any table can show). No page uses `table.js`, the older table, any more; it can be removed. `data.js` loads the data files. Texts are in `i18n.js`, in English, Spanish and Portuguese. There is nothing to build or install.
+`staff/app.js` holds the passphrase screen, the menu and the list of pages. Each page has its own file: `dashboard.js`, `insights.js`, `members.js`, `duel.js`, `goldmine.js`, `vanguard.js`, `worldboss.js`, `captains.js` (with `rotation.js`, which reads the rotation sheet). They are built from `ui.js` (banner, menu, tabs, dropdowns, badges, cards), `grid.js` (the table, its pop-ups, the page's search and the line above a table) and `fields.js` (what is known about each member, as columns any table can show). No page uses `table.js`, the older table, any more; it can be removed. `data.js` loads the data files. Texts are in `i18n.js`, in English, Spanish and Portuguese. There is nothing to build or install.
 
 The menu shows sections, set in `SECTIONS` in `app.js`. Every page starts with its section's pages as tabs, so a new event adds a tab and the menu stays short.
 
@@ -38,6 +38,18 @@ The dashboard (`dashboard.js`) has four sections: Alliance Stats, Insights & Tre
 - Big movers (`notable`): a first time in the top 5, top 3 or 1st, a rank well above their usual, or a first time in a boss's top 100. These are starting rules, not a definition, and each row says its reason.
 - Callouts: days with no Duel points this week, finished days only, and Vanguard Marshals missed in a row, 4 or more (`RUNS`), counted while they were a member.
 - Captain turns: `OFTEN` in `captains.js` is how many turns count as many. "Never scheduled" (`never` in `gaps`) is an R2 or R3 with castle 20 or higher who has had no turn and has no date in the rotation sheet.
+
+Insights (`insights.js`) is worked out from the captures each time it opens, so new data needs no change there. The marks at the top of the file are starting values. What it works out:
+
+- Members to look into (`lookInto`): low in all three of Duel, Vanguard Marshal and donations, or in two. Low means being in Low Duel days, Missed VMs or the lower group of Donations. Last login is shown and not counted.
+- Low Duel days (`lowDuel`): under 2.5M on 3 or more finished days of a week. The page can change the week and both marks.
+- Missed VMs (`missed`): 5 or more of the last 10. Someone who joined during those 10 is listed from half of theirs.
+- Donations (`donations`): under 60% of the middle member, or 1.5 times and up. It uses the newest reading from day 6 or 7 of a donation week and leaves out anyone who joined after the week opened.
+- Duel for their size (`weight`): half or less, or double or more, of the middle score of the 10 members closest in power. Power is the middle of the week's last three readings from Monday to Friday, before soldiers are lost on Saturday.
+- Duel week over week (`usual`): Monday to Friday against the member's own average over up to 4 earlier weeks.
+- Contributing, never captain (`never`): `gaps` in `captains.js`, in the top half in the Duel and not in Missed VMs.
+
+Apart from Low Duel days, the Duel lists use the newest week with Monday to Friday finished.
 
 It links to lists such as `#/captains/never-scheduled` and `#/members/offline-3`. Other addresses that open a filtered list are `#/members/offline-2` and `#/duel/no-points-tue`. The rules are `LOW` in `members.js`, `noPoints` in `duel.js` and `gaps` in `captains.js`. `LISTS` in `members.js` names the filter that shows the same people.
 

@@ -38,6 +38,7 @@ One design system for the KOZ Chaos wiki and the KOZ Council. They are one websi
 - Columns are equally wide where there is room, up to 180px. A table that nearly fills the page fills it, so its edge meets the line under the tabs. A narrow one keeps its own width. One that is too wide scrolls sideways. Give a table of short values a lower limit (`widest`), and it stays narrow and never fills the page.
 - Related tables on one page line their columns up.
 - The dashboard is its own kind of page. Its tables are small, sized to what they hold, and don't follow the column rules above. They sit in sections that fold, with a panel at the right for what recurs. Layout goes by the room there is (container queries), so the tables stack first and the panel goes below last. Two lists of the same kind are equally wide.
+- Insights is laid out like the dashboard: lists sized to what they hold, by the room there is. One question is open at a time, each in the form that suits its data. Red marks only the most severe group.
 - On the dashboard, group names by how many times something happened, most first, rather than listing each time. A line without names shows a count that opens the list.
 - Long lists by date go in weeks that open and close: this week first, then the ones ahead, then past weeks from the newest. An open week row is `week`, a closed one `soft`, and its rows are indented.
 - A table heading stays on one line and always has room for the sort arrow before its label and one icon after it, used or not, so sorting, searching and icons never move a column.
