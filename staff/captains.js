@@ -1,5 +1,5 @@
 // Ship Captains, on two pages. Schedule has one row per day, in weeks: past days from the in-game Alliance Log, days to come from the leaders'
-// own rotation sheet (rotation.js), shown as it is. The sheet also fills in days the log hasn't been read for yet. The days it leaves out are added, with the Duel leaders on weekends. By member counts turns.
+// own rotation sheet (rotation.js), shown as it is. The sheet also fills in days the log hasn't been read for yet. The days it leaves out are added as open. By member counts turns.
 (function (root, factory) {
   const api = factory(root);
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -60,22 +60,14 @@
   // A Duel week runs Monday to Saturday, and its ranking decides that Saturday and the Sunday after.
   function monday(date) { return addDays(date, -((weekday(date) + 6) % 7)); }
 
-  // The member with the most points that week, among the ranks a weekend day is for. Nobody until there are points.
-  function leader(duel, date, rankOf) {
-    const ranks = { 6: ["R3"], 0: ["R4", "R5"] }[weekday(date)];
-    if (!ranks || !duel || duel.week !== monday(date)) return null;
-    const best = duel.players.filter(function (p) { return p.alliance === "KOZ" && p.total > 0 && ranks.includes(rankOf[p.name]); }).sort(function (a, b) { return b.total - a.total; })[0];
-    return best ? { name: best.name, duel: true, leads: duel.days.some(function (d) { return d !== "final"; }) } : null;
-  }
-
-  // The planned turns, plus every other day of this week and next.
-  function calendar(plan, list, duel, rankOf, now) {
+  // The planned turns, plus every other day of this week and next. Those have no captain yet.
+  function calendar(plan, list, now) {
     const today = root.KozData.mountainDay(now);
     const done = list.map(function (a) { return root.KozData.mountainDay(new Date(a.at)); });
-    const rows = upcoming(plan, list, now).map(function (p) { return { date: p.date, name: p.name, leads: false }; });
+    const rows = upcoming(plan, list, now).map(function (p) { return { date: p.date, name: p.name }; });
     for (let date = today; date <= addDays(monday(today), 13); date = addDays(date, 1)) {
       if (done.includes(date) || rows.some(function (r) { return r.date === date; })) continue;
-      rows.push(Object.assign({ date: date, name: null, leads: false }, leader(duel, date, rankOf)));
+      rows.push({ date: date, name: null });
     }
     return rows.sort(function (a, b) { return a.date.localeCompare(b.date); });
   }
@@ -88,11 +80,11 @@
 
   // Every day in one list: the log's, then the days since it was last read, then the days to come. A day since then
   // has the sheet's captain until the log is read; turns are counted from the log only.
-  function timeline(plan, list, duel, rankOf, now) {
+  function timeline(plan, list, now) {
     const today = root.KozData.mountainDay(now);
     const past = list.map(function (a) { return { date: root.KozData.mountainDay(new Date(a.at)), name: a.captain, by: a.by, at: a.at, past: true }; });
     if (past.length) for (let date = addDays(past[0].date, 1); date < today; date = addDays(date, 1)) past.push({ date: date, name: entered(plan, date), past: true, unread: true });
-    return past.concat(calendar(plan, list, duel, rankOf, now)).sort(function (a, b) { return a.date.localeCompare(b.date); });
+    return past.concat(calendar(plan, list, now)).sort(function (a, b) { return a.date.localeCompare(b.date); });
   }
 
   // Every date from the first on file to the end of its last week, so no week has a hole in it.
@@ -118,7 +110,7 @@
 
   // captures: the log. capture: the newest member list. plan: the rotation sheet, or the last schedule saved here.
   // membership: who has left (KozMembership.build).
-  function schedule(captures, capture, plan, duel, membership) {
+  function schedule(captures, capture, plan, membership) {
     const t = root.KozI18n.t;
     const lang = root.KozI18n.lang();
     const make = root.KozUI.make;
@@ -129,10 +121,8 @@
     const listed = ((capture && capture.members) || []).map(function (m) { return m.name; });
     // Any name can be typed in the sheet, so only someone known to have left counts as gone.
     const gone = function (name) { return !!membership && membership.gone.includes(name) && !listed.includes(name); };
-    const rankOf = {};
-    ((capture && capture.members) || []).forEach(function (m) { rankOf[m.name] = m.rank; });
     const today = root.KozData.mountainDay(new Date());
-    const rows = everyDay(timeline(plan, list, duel, rankOf, new Date()), today).map(function (p) { return Object.assign({}, p, { name: p.name || "", member: p.name || null, cls: p.date === today ? "now" : null }); });
+    const rows = everyDay(timeline(plan, list, new Date()), today).map(function (p) { return Object.assign({}, p, { name: p.name || "", member: p.name || null, cls: p.date === today ? "now" : null }); });
 
     // What a name needs under it: a day the log doesn't have yet, or someone who isn't on the member list.
     function remark(p) {
@@ -144,7 +134,7 @@
     function captain(p) {
       if (!p.name) return t(p.past ? "captains.unread" : "captains.open");
       const note = remark(p);
-      return make("span", {}, [p.name + (gone(p.name) ? "*" : ""), p.leads ? make("small", {}, [" " + t("captains.leads")]) : null, note ? make("small", { class: "under" }, [note]) : null]);
+      return make("span", {}, [p.name + (gone(p.name) ? "*" : ""), note ? make("small", { class: "under" }, [note]) : null]);
     }
     const time = function (at) { return new Date(at).toLocaleTimeString(lang, { hour: "numeric", minute: "2-digit" }); };
     const order = weeks(rows, today);
@@ -155,7 +145,7 @@
     ])]);
     const rules = [make("dl", { class: "when" }, RULES.map(function (r) { return make("div", {}, [make("dt", {}, [t(r[0])]), make("dd", {}, [t(r[1])])]); })), make("p", {}, [t("captains.howFrom")])];
     return G.page("captains", [
-      plan && !plan.live ? root.KozUI.missing(t("captains.sheetDown", { date: F.brief(plan.capturedAt) })) : null,
+      plan && !plan.live ? root.KozUI.missing(t("captains.sheetDown", { date: root.KozData.formatStamp(plan.capturedAt, lang, true) })) : null,
       G.line(captures[0].capturedAt, [bar]),
       G.table({
         key: "schedule", rows: rows, fixed: true, find: true, pager: false, toggle: toggle, follow: bar,
@@ -198,7 +188,7 @@
       return { name: p.name, member: p.name, count: p.count, last: p.last ? root.KozData.mountainDay(new Date(p.last)) : null, next: turn ? turn.date : null };
     });
     return G.page("captains", [
-      plan && !plan.live ? root.KozUI.missing(t("captains.sheetDown", { date: F.brief(plan.capturedAt) })) : null,
+      plan && !plan.live ? root.KozUI.missing(t("captains.sheetDown", { date: root.KozData.formatStamp(plan.capturedAt, lang, true) })) : null,
       G.line(captures[0].capturedAt, [G.title(t("captains.turnsSince", { from: since }))]),
       G.table({
         key: "by-member", rows: rows, sort: ["last", -1], find: true, gone: membership ? F.gone : null, home: "#/by-member", empty: t("grid.none"),

@@ -17,7 +17,7 @@
     "gold-mine": { label: "mine.title", view: function () { return KozGoldMine.view(shared.goldmine, shared.minePoints, shared.people); } },
     vanguard: { label: "vanguard.title", view: function () { return KozVanguard.view(shared.vanguard, shared.members, shared.people); } },
     "world-boss": { label: "boss.title", view: function (arg) { return KozWorldBoss.view(shared.worldboss, arg); } },
-    captains: { label: "captains.schedule", view: function () { return KozCaptains.schedule(shared.captains, shared.members, shared.plan, shared.duelNow, shared.people); } },
+    captains: { label: "captains.schedule", view: function () { return KozCaptains.schedule(shared.captains, shared.members, shared.plan, shared.people); } },
     "by-member": { label: "captains.member", view: function (arg) { return KozCaptains.byMember(shared.captains, shared.members, shared.plan, arg, shared.people); } }
   };
   // The menu. A section with more than one page shows them as tabs beside the title, so a
@@ -157,8 +157,12 @@
     }
   }
 
+  function memberNames() { return ((shared.members && shared.members.members) || []).map(function (m) { return m.name; }); }
   function rotation(text) {
-    return KozRotation.parse(text, new Date().toISOString().slice(0, 19) + "Z", ((shared.members && shared.members.members) || []).map(function (m) { return m.name; }));
+    const at = new Date().toISOString().slice(0, 19) + "Z";
+    const plan = KozRotation.parse(text, at, memberNames());
+    if (plan) KozRotation.keep(text, at);
+    return plan;
   }
 
   // Reads the rotation sheet again when someone opens the Captain's Log or comes back to it, such as after changing
@@ -203,8 +207,8 @@
     shared.goldmine = loaded[4];
     shared.minePoints = loaded[12];
     shared.captains = loaded[6];
-    // The officers' sheet when it can be read, or the last schedule saved here.
-    shared.plan = rotation(loaded[11]) || loaded[7];
+    // The officers' sheet when it can be read, or the newest copy of it: this browser's or the release's.
+    shared.plan = rotation(loaded[11]) || KozRotation.newer(KozRotation.kept(memberNames()), loaded[7]);
     shared.vanguard = loaded[8];
     shared.worldboss = loaded[9];
     KozFields.load(shared, shared.duelWeeks);
