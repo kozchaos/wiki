@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Council: a new page, Insights, beside the Dashboard. It opens with the members who are low in the Duel, Vanguard Marshal and donations, or in two of them.
+- Council, Insights: six lists below that, one open at a time. Low Duel days, Missed VMs, Donations, Duel for their size, Duel week over week, and Contributing, never captain.
+
 ## v3.8.1 (2026-12-27)
 
 - Council, Captain's Log and Dashboard: a weekend day left empty in the rotation sheet shows "To be decided". Before, the top player in the Duel showed as if they were the captain.
