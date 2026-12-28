@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v3.9.0 (2026-12-28)
+
 - Council: a new page, Insights, beside the Dashboard. It opens with the members who are low in the Duel, Vanguard Marshal and donations, or in two of them.
 - Council, Insights: six lists below that, one open at a time. Low Duel days, Missed VMs, Donations, Duel for their size, Duel week over week, and Contributing, never captain.
 
