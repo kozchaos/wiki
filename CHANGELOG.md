@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v3.8.1 (2026-12-27)
+
 - Council, Captain's Log and Dashboard: a weekend day left empty in the rotation sheet shows "To be decided". Before, the top player in the Duel showed as if they were the captain.
 - Council: when the rotation sheet can't be read, the last copy the browser read is shown, or the one saved with the release if that is newer, with its date and time. Before, it was the schedule from Dec 14.
 
