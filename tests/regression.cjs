@@ -62,7 +62,7 @@ const members = load("members.js", sandbox);
   const used = {};
   const keyRe = /(?:\bt\(|\[|\? |: )"([a-z]+\.[a-zA-Z0-9]+)"(?=\s*[,)\]])/g;
   let found;
-  const sources = loginSource + memberSource + dataSource + ["ui.js", "table.js", "grid.js", "fields.js", "duel.js", "goldmine.js", "vanguard.js", "worldboss.js", "captains.js", "dashboard.js"].map(function (f) { return fs.readFileSync(path.join(staff, f), "utf8"); }).join("");
+  const sources = loginSource + memberSource + dataSource + ["ui.js", "table.js", "grid.js", "fields.js", "duel.js", "goldmine.js", "vanguard.js", "worldboss.js", "captains.js", "dashboard.js", "insights.js"].map(function (f) { return fs.readFileSync(path.join(staff, f), "utf8"); }).join("");
   while ((found = keyRe.exec(sources))) used[found[1]] = true;
   const keys = Object.keys(i18n.STR.en).sort().join();
   ["es", "pt"].forEach(function (code) { assert(Object.keys(i18n.STR[code]).sort().join() === keys, code + " has the same texts as English"); });
@@ -316,6 +316,30 @@ const members = load("members.js", sandbox);
   const crew = captains.roster(captains.history(log), { members: [{ name: "A", rank: "R4" }, { name: "C", rank: "R1" }] });
   const who = function (n) { return crew.find(function (p) { return p.name === n; }); };
   assert(crew.length === 3 && who("A").count === 2 && who("A").rank === "R4" && who("C").count === 0 && who("C").last === null && who("B").rank === null, "the captain's log lists members without a turn and captains who left");
+
+  // Insights: 12 members, one finished Duel week after two others, and ten Vanguard Marshals.
+  sandbox.KozDuel = duel; sandbox.KozMembers = members; sandbox.KozCaptains = captains;
+  const ins = load("insights.js", sandbox);
+  assert(ins.median([3, 1, 2]) === 2 && ins.median([4, 1, 2, 3]) === 2.5 && ins.median([]) === null, "the middle member");
+  const crew12 = "ABCDEFGHIJKL".split("");
+  const full = ["final", "final", "final", "final", "final", "final"];
+  const played = function (week, points) { return { week: week, capturedAt: week + "T12:00:00-07:00", days: full, players: crew12.map(function (n) { return { name: n, alliance: "KOZ", days: points(n) }; }) }; };
+  const flat = function (v) { return [v, v, v, v, v, v]; };
+  const ten = Array.from({ length: 10 }, function (x, i) { const on = "2026-12-" + String(3 + i * 2).padStart(2, "0"); return { run: on, startedAt: on + "T17:30:00-07:00", capturedAt: on + "T18:00:00-07:00", members: crew12.filter(function (n) { return n !== "A" && (n !== "B" || i > 4); }).map(function (n) { return { name: n, damage: 5 }; }) }; }).reverse();
+  const reading = { capturedAt: "2026-12-18T12:00:00-07:00", members: crew12.map(function (n, i) { return { name: n, power: 100 - i, donations: n === "A" ? 10 : n === "C" ? 59 : n === "D" ? 60 : n === "E" ? 150 : 100 }; }) };
+  const x12 = ins.build({
+    members: { capturedAt: reading.capturedAt, members: crew12.map(function (n) { return { name: n, rank: "R2", castle: 25 }; }) }, rankings: reading, older: { rankings: [reading] },
+    duelWeeks: [played("2026-12-14", function (n) { return n === "A" ? flat(1e6) : n === "B" ? [1e6, 1e6, 1e6, 3e6, 3e6, 3e6] : n === "C" ? [1e6, 1e6, 3e6, 3e6, 3e6, 3e6] : n === "L" ? flat(6e6) : flat(3e6); }), played("2026-12-07", function () { return flat(2e6); }), played("2026-11-30", function () { return flat(4e6); })],
+    vanguard: ten, captains: [], plan: null, people: { past: function () { return false; }, left: function () { return null; }, joined: function () { return "2026-10-01"; }, at: function () { return true; } }
+  });
+  const list12 = function (rows) { return rows.map(function (r) { return r.m.name + (r.group == null ? "" : r.group); }).join(); };
+  assert(list12(ins.lowDuel(x12, 0, ins.MINIMUM, ins.OFTEN).rows) === "A,B" && ins.lowDuel(x12, 0, ins.MINIMUM, ins.OFTEN).rows[0].n === 6, "low Duel days start at 3");
+  assert(list12(ins.missed(x12)) === "A0,B2", "missed VMs group by how many of the last ten");
+  assert(list12(ins.donations(x12).rows) === "A0,C0,E1" && ins.donations(x12).middle === 100, "donations under 60% of the middle member, or 1.5 times and up");
+  assert(list12(ins.weight(x12, 0).rows) === "A0,L1", "Duel for their size: half or less, double or more");
+  const own12 = ins.usual(x12);
+  assert(own12[0].m.name === "A" && own12[0].other === 3e6 && own12[own12.length - 1].m.name === "L" && own12[own12.length - 1].group === 2 && own12.filter(function (r) { return r.group === 1; }).length === 8, "Duel week over week is against the member's own earlier weeks");
+  assert(ins.lookInto(x12).map(list12).join("/") === "A/B", "members to look into are low in all three, or in two");
 
   // One source for the look: values live in tokens.css, pieces in ui.js and grid.js.
   const tokens = fs.readFileSync(path.join(staff, "tokens.css"), "utf8");
