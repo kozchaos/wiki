@@ -1,4 +1,4 @@
-// Insights: a summary of the members to look into, then one list for each question officers ask. Everything is worked
+// Insights: a summary of who is low in several areas, then one list for each question officers ask. Everything is worked
 // out from the captures on file, so a new capture changes it without a change here. The marks below are starting values.
 (function (root, factory) {
   const api = factory(root);
@@ -187,8 +187,7 @@
     if (!d.members) return [];
     const t = root.KozI18n.t, x = build(d), w = x.weeks[0], give = donations(x);
     const size = function (rows, g) { return rows.filter(function (r) { return r.group === g; }).length; };
-    const out = [], add = function (id, n, what) { out.push({ id: id, title: t("ins." + (id || "look")), n: n, what: what }); };
-    if (complete(x, give)) add("", lookInto(x)[0].length, t("dash.lookWhat"));
+    const out = [], add = function (id, n, what) { out.push({ id: id, title: t("ins." + id), n: n, what: what }); };
     if (w) {
       const low = lowDuel(x, 0, MINIMUM, OFTEN), mark = MINIMUM / 1e6 + "M";
       add("duel", low.rows.length, low.need === w.on.length ? t("dash.duelEvery", { mark: mark, n: low.need }) : t("dash.duelWhat", { mark: mark, a: low.need, b: w.on.length }));
@@ -201,15 +200,25 @@
     if (x.base >= 0 && d.plan && d.captains.length) add("captain", never(x).length, t("dash.captainWhat"));
     return out;
   }
+  // The summary's sentence, here and on the dashboard. Null without its data.
+  function sentence(d) {
+    if (!d.members) return null;
+    const x = build(d);
+    return complete(x, donations(x)) ? says(lookInto(x)) : null;
+  }
+  function says(look) { return rich(root.KozI18n.t(look[0].length === 1 ? "ins.lookSaysOne" : "ins.lookSays", { members: count(look[0].length), two: look[1].length })); }
+  function count(n) { return root.KozI18n.t(n === 1 ? "ins.oneMember" : "ins.nMembers", { n: n }); }
+  // A text with *bold* parts.
+  function rich(text) { return text.split("*").map(function (s, i) { return i % 2 ? root.KozUI.make("b", {}, [s]) : s; }); }
   // The summary needs all three: a Duel week, ten Vanguard Marshals and donations.
   function complete(x, give) { return x.base >= 0 && x.events.length === RUNS && !!give.middle; }
 
   // open: the insight a link asks for, such as "vm". It opens as the dashboard counted it.
   function view(d, open) {
     const UI = root.KozUI, t = root.KozI18n.t;
-    const page = UI.make("div", { class: "ins gridpage" }, [UI.heading(t("ins.title"))]);
+    const page = UI.make("div", { class: "ins" }, [UI.heading(t("ins.title"))]);
     if (!d.members) { page.append(UI.missing(t("members.missing"))); return page; }
-    const box = UI.make("div", { class: "insbody" });
+    const box = UI.make("div", { class: "insbody gridpage" });
     page.append(box);
     if (open) { S.open = open; S.who = S.show = null; S.duel = start(); }
     paint(box, d, build(d));
@@ -227,10 +236,7 @@
     const level = function (v) { return v < 1e6 ? v / 1e3 + "K" : v / 1e6 + "M"; };
     const day = function (v) { return Data.formatStamp(v, lang, true, true); };
     const nth = function (n) { const y = n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th"; return t("dash.nth", { n: n }) + (lang === "en" ? y : ""); };
-    const count = function (n) { return t(n === 1 ? "ins.oneMember" : "ins.nMembers", { n: n }); };
     const of = function (a) { return t("ins.of", { a: a[0], b: a[1] }); };
-    // A text with *bold* parts.
-    const rich = function (text) { return text.split("*").map(function (s, i) { return i % 2 ? make("b", {}, [s]) : s; }); };
     const base = x.weeks[x.base];
     const range = function (w, to) { return F.range(w.week, addDays(w.week, to == null ? 5 : to)); };
     const size = function (rows, g) { return rows.filter(function (r) { return r.group === g; }).length; };
@@ -369,15 +375,14 @@
     function summary() {
       const both = lookInto(x);
       const cell = function (on, text) { return make("td", { class: on ? "low" : null }, [text]); };
-      const all = !!S.all.look;
-      const body = function (rows, title, cls) {
-        return !rows.length ? null : make("tbody", {}, [make("tr", { class: "band" }, [make("th", { colspan: "5", scope: "rowgroup", class: cls }, [title + " ", make("small", {}, [count(rows.length)])])])].concat((cls || all ? rows : rows.slice(0, CAP)).map(function (r) {
+      const body = function (rows, title, key, cls) {
+        const all = !!S.all[key];
+        return !rows.length ? null : make("tbody", {}, [make("tr", { class: "band" }, [make("th", { colspan: "5", scope: "rowgroup", class: cls }, [title + " ", make("small", {}, [count(rows.length)])])])].concat((all ? rows : rows.slice(0, CAP)).map(function (r) {
           return make("tr", {}, [make("th", { scope: "row" }, [r.m.name]), cell(r.low.duel, of(r.days)), cell(r.low.vm, of(r.away)), cell(r.low.gifts, whole(r.gift)), cell(false, r.m.lastLogin || "–")]);
-        })));
+        }), rows.length > CAP ? make("tr", { class: "tail" }, [make("td", { colspan: "5" }, [make("button", { type: "button", class: "lk more", id: "ins-more-" + key, "aria-expanded": String(all), onclick: act(function () { S.all[key] = !all; }) }, [t(all ? "ins.less" : "ins.more")])])]) : []));
       };
-      return make("section", { class: "look" }, [make("h2", {}, [t("ins.look")]), make("p", {}, rich(t(both[0].length === 1 ? "ins.lookSaysOne" : "ins.lookSays", { members: count(both[0].length), two: both[1].length }))),
-        make("table", {}, [make("thead", {}, [make("tr", {}, [t("dash.name"), t("ins.under", { mark: level(MINIMUM) }), t("ins.vmMissed"), t("ins.gifts"), t("members.lastLogin")].map(function (h) { return make("th", { scope: "col" }, [h]); }))]), body(both[0], t("ins.lookThree"), "worst"), body(both[1], t("ins.lookTwo"))]),
-        both[1].length > CAP ? make("button", { type: "button", class: "lk more", id: "ins-more-look", "aria-expanded": String(all), onclick: act(function () { S.all.look = !all; }) }, [t(all ? "ins.less" : "ins.more")]) : null]);
+      return make("section", { class: "look" }, [make("h2", {}, [t("ins.look")]), make("p", {}, says(both)),
+        make("table", {}, [make("thead", {}, [make("tr", {}, [t("dash.name"), t("ins.under", { mark: level(MINIMUM) }), t("ins.vmMissed"), t("ins.gifts"), t("members.lastLogin")].map(function (h) { return make("th", { scope: "col" }, [h]); }))]), body(both[0], t("ins.lookThree"), "look3", "worst"), body(both[1], t("ins.lookTwo"), "look2")])]);
     }
 
     function draw() {
@@ -403,5 +408,5 @@
     })));
   }
 
-  return { view: view, counts: counts, build: build, lowDuel: lowDuel, missed: missed, donations: donations, weight: weight, usual: usual, never: never, lookInto: lookInto, fresh: fresh, median: median, MINIMUM: MINIMUM, OFTEN: OFTEN };
+  return { view: view, counts: counts, sentence: sentence, build: build, lowDuel: lowDuel, missed: missed, donations: donations, weight: weight, usual: usual, never: never, lookInto: lookInto, fresh: fresh, median: median, MINIMUM: MINIMUM, OFTEN: OFTEN };
 });
