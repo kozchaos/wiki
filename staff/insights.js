@@ -181,13 +181,39 @@
   const start = function () { return { week: null, mark: MINIMUM, often: OFTEN }; };
   const S = { open: null, who: null, show: null, all: {}, duel: start() };
 
-  function view(d) {
+  // For the dashboard: how many members each insight lists, by the marks the page opens with. Of two or more groups
+  // only the one to look into counts. An insight without its data is left out.
+  function counts(d) {
+    if (!d.members) return [];
+    const t = root.KozI18n.t, x = build(d), w = x.weeks[0], give = donations(x);
+    const size = function (rows, g) { return rows.filter(function (r) { return r.group === g; }).length; };
+    const out = [], add = function (id, n, what) { out.push({ id: id, title: t("ins." + (id || "look")), n: n, what: what }); };
+    if (complete(x, give)) add("", lookInto(x)[0].length, t("dash.lookWhat"));
+    if (w) {
+      const low = lowDuel(x, 0, MINIMUM, OFTEN), mark = MINIMUM / 1e6 + "M";
+      add("duel", low.rows.length, low.need === w.on.length ? t("dash.duelEvery", { mark: mark, n: low.need }) : t("dash.duelWhat", { mark: mark, a: low.need, b: w.on.length }));
+    }
+    if (x.events.length === RUNS) add("vm", missed(x).filter(function (r) { return r.group < 3; }).length, t("dash.vmWhat", { n: RUNS }));
+    if (give.middle) add("gifts", size(give.rows, 0), t("ins.giftsLess"));
+    const heavy = weight(x, x.base), own = usual(x);
+    if (heavy.rows.length) add("size", size(heavy.rows, 0), t("ins.sizeBelow"));
+    if (own.length) add("week", size(own, 0), t("ins.weekBelow"));
+    if (x.base >= 0 && d.plan && d.captains.length) add("captain", never(x).length, t("dash.captainWhat"));
+    return out;
+  }
+  // The summary needs all three: a Duel week, ten Vanguard Marshals and donations.
+  function complete(x, give) { return x.base >= 0 && x.events.length === RUNS && !!give.middle; }
+
+  // open: the insight a link asks for, such as "vm". It opens as the dashboard counted it.
+  function view(d, open) {
     const UI = root.KozUI, t = root.KozI18n.t;
     const page = UI.make("div", { class: "ins gridpage" }, [UI.heading(t("ins.title"))]);
     if (!d.members) { page.append(UI.missing(t("members.missing"))); return page; }
     const box = UI.make("div", { class: "insbody" });
     page.append(box);
+    if (open) { S.open = open; S.who = S.show = null; S.duel = start(); }
     paint(box, d, build(d));
+    if (open) root.requestAnimationFrame(function () { const row = box.querySelector("#ins-" + open); if (row) row.scrollIntoView(); });
     return page;
   }
 
@@ -364,7 +390,7 @@
     G.close();
     const newest = [d.members.capturedAt, d.duelWeeks[0] && d.duelWeeks[0].capturedAt, x.gave && x.gave.capturedAt].concat(d.vanguard.map(function (e) { return e.capturedAt; })).filter(Boolean)
       .sort(function (a, b) { return Date.parse(a) - Date.parse(b); }).pop();
-    box.replaceChildren(make("p", { class: "stampline" }, [t("ins.through", { date: day(newest) })]), base && x.events.length === RUNS && give.middle ? summary() : "", make("div", { class: "sums" }, list.map(function (i) {
+    box.replaceChildren(make("p", { class: "stampline" }, [t("ins.through", { date: day(newest) })]), complete(x, give) ? summary() : "", make("div", { class: "sums" }, list.map(function (i) {
       const on = S.open === i.id;
       return make("div", {}, [make("button", { type: "button", class: "sum", id: "ins-" + i.id, "aria-expanded": String(on), onclick: function () {
         // The row that was clicked stays where it is, though the one above it may have closed.
@@ -377,5 +403,5 @@
     })));
   }
 
-  return { view: view, build: build, lowDuel: lowDuel, missed: missed, donations: donations, weight: weight, usual: usual, never: never, lookInto: lookInto, fresh: fresh, median: median, MINIMUM: MINIMUM, OFTEN: OFTEN };
+  return { view: view, counts: counts, build: build, lowDuel: lowDuel, missed: missed, donations: donations, weight: weight, usual: usual, never: never, lookInto: lookInto, fresh: fresh, median: median, MINIMUM: MINIMUM, OFTEN: OFTEN };
 });

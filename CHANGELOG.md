@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Council, Dashboard: Insights & Trends is now Insights, a short table with a count for each insight and a link that opens its list. The callouts are gone: No Duel points, VM no-shows and Offline 3 days or more.
+- Council, Dashboard: Events is now Events & Performance, with Top performers and Big movers in it.
+
 ## v3.9.0 (2026-12-28)
 
 - Council: a new page, Insights, beside the Dashboard. It opens with the members who are low in the Duel, Vanguard Marshal and donations, or in two of them.

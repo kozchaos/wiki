@@ -33,10 +33,10 @@ The menu shows sections, set in `SECTIONS` in `app.js`. Every page starts with i
 
 The banner copies the size and layout of the wiki's banner in `template.html`; change them together.
 
-The dashboard (`dashboard.js`) has four sections: Alliance Stats, Insights & Trends, Events and Recurring. Each folds, and the browser remembers it. A part whose data can't be loaded is left out. What it works out:
+The dashboard (`dashboard.js`) has four sections: Alliance Stats, Insights, Events & Performance and Recurring. Each folds, and the browser remembers it. A part whose data can't be loaded is left out. What it works out:
 
 - Big movers (`notable`): a first time in the top 5, top 3 or 1st, a rank well above their usual, or a first time in a boss's top 100. These are starting rules, not a definition, and each row says its reason.
-- Callouts: days with no Duel points this week, finished days only, and Vanguard Marshals missed in a row, 4 or more (`RUNS`), counted while they were a member.
+- Insights (`counts` in `insights.js`): how many members each insight lists, by the marks the Insights page opens with, and only the group to look into. `#/insights/vm` opens the page at that list.
 - Captain turns: `OFTEN` in `captains.js` is how many turns count as many. "Never scheduled" (`never` in `gaps`) is an R2 or R3 with castle 20 or higher who has had no turn and has no date in the rotation sheet.
 
 Insights (`insights.js`) is worked out from the captures each time it opens, so new data needs no change there. The marks at the top of the file are starting values. What it works out:
@@ -51,7 +51,7 @@ Insights (`insights.js`) is worked out from the captures each time it opens, so 
 
 Apart from Low Duel days, the Duel lists use the newest week with Monday to Friday finished.
 
-It links to lists such as `#/captains/never-scheduled` and `#/members/offline-3`. Other addresses that open a filtered list are `#/members/offline-2` and `#/duel/no-points-tue`. The rules are `LOW` in `members.js`, `noPoints` in `duel.js` and `gaps` in `captains.js`. `LISTS` in `members.js` names the filter that shows the same people.
+It links to lists such as `#/captains/never-scheduled` and `#/insights/duel`. Other addresses that open a filtered list are `#/members/offline-3`, `#/members/offline-2` and `#/duel/no-points-tue`. The rules are `LOW` in `members.js`, `noPoints` in `duel.js` and `gaps` in `captains.js`. `LISTS` in `members.js` names the filter that shows the same people.
 
 Infractions, member profiles and CSV imports were taken out for now. They stored data only in each officer's browser. The last version with them is commit `8c36723`.
 
