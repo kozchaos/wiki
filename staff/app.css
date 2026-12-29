@@ -541,6 +541,7 @@ li > .member { margin: var(--space-4) 0 var(--space-10); }
   .look :is(tr:not(.band), thead tr) { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-bottom: 1px solid var(--rule); }
   .look tr:not(.band) > * { padding: 2px 0; border: 0; font-size: var(--text-control); }
   .look tr:not(.band) > :first-child { grid-column: 1 / -1; font-size: var(--text-body); }
+  .look .tail:not(.band) { border: 0; }
   .look thead th:first-child { display: none; }
   .look thead th { align-self: end; }
   .look :is(table, thead, tbody) { display: block; }
