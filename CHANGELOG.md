@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v3.9.6 (2026-12-29)
+
+- Council: Tusk Boarlord on Dec 29. No Kingdom Duel was running, so only Kingdom 127 is ranked, and there is no opponent or kingdom total.
+- Council, Dashboard: a World Boss event without a kingdom total shows a dash in Latest results.
+
 ## v3.9.5 (2026-12-28)
 
 - Council, sign in: an eye button in the passphrase field, to check what you typed.
