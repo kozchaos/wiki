@@ -157,7 +157,7 @@ const members = load("members.js", sandbox);
   sandbox.KozVanguard = marshal;
   const boss = load("worldboss.js", sandbox);
   read("world-boss").forEach(function (c) {
-    assert(c.event && data.parseStamp(c.run).dayOnly && [1, 2].includes(c.kingdoms.length) && c.kingdoms.every(function (k) { return whole(k.kingdom) && whole(k.totalDamage); }), "world boss event " + c.run);
+    assert(c.event && data.parseStamp(c.run).dayOnly && [1, 2].includes(c.kingdoms.length) && c.kingdoms.every(function (k) { return whole(k.kingdom) && (whole(k.totalDamage) || (k.totalDamage === null && c.kingdoms.length === 1)); }), "world boss event " + c.run);
     c.players.forEach(function (p, i) {
       assert(p.rank === i + 1 && whole(p.damage) && (!i || p.damage <= c.players[i - 1].damage) && p.alliance && c.kingdoms.some(function (k) { return k.kingdom === p.kingdom; }), "world boss row of " + p.name);
     });

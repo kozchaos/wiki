@@ -130,7 +130,7 @@
     // Everything that has finished: the newest of each event.
     const done = battles.map(function (b) { return { run: local(b.at), href: "gold-mine", name: t("mine.title") + " " + b.group, cell: result(b.win, thousands(b.gold), thousands(b.opponent.gold)) }; })
       .concat(marshals.slice(0, 1).map(function (e) { return { run: e.run, href: "vanguard", name: t("vanguard.title"), cell: t("dash.vmResult", { damage: billions(e.totalDamage || V.total(e)), n: e.members.length }) }; }))
-      .concat(bosses.filter(function (e, i) { return bosses.findIndex(function (x) { return x.event === e.event; }) === i; }).map(function (e) { const s = root.KozWorldBoss.sums(e); return { run: e.run, href: bossPage(e), name: e.event, cell: s.away ? result(s.win, billions(s.home.totalDamage), billions(s.away.totalDamage)) : billions(s.home.totalDamage) }; }))
+      .concat(bosses.filter(function (e, i) { return bosses.findIndex(function (x) { return x.event === e.event; }) === i; }).map(function (e) { const s = root.KozWorldBoss.sums(e); return { run: e.run, href: bossPage(e), name: e.event, cell: s.away ? result(s.win, billions(s.home.totalDamage), billions(s.away.totalDamage)) : s.home.totalDamage == null ? "–" : billions(s.home.totalDamage) }; }))
       .sort(function (a, b) { return b.run.localeCompare(a.run); });
     // Who did best, and who did better than they usually do
     const nth = function (n) {
