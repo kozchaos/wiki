@@ -1,5 +1,5 @@
-// The dashboard: a line of stats, then insights and events beside a panel for what recurs. Everything here is worked
-// out from the captures on file. A part without its data is left out.
+// The dashboard: a line of stats, then a count per insight and the events, beside a panel for what recurs. Everything
+// here is worked out from the captures on file. A part without its data is left out.
 (function (root, factory) {
   const api = factory(root);
   if (typeof module === "object" && module.exports) module.exports = api;
@@ -7,24 +7,10 @@
 })(typeof self !== "undefined" ? self : this, function (root) {
   const TOP = 5;
   const DAY = 864e5;
-  const RUNS = 4; // Vanguard Marshals missed in a row before someone is listed.
   const KEY = "koz-dash-closed";
   const tab = { best: "duel", movers: "vm" }; // Which event each tabbed table shows.
   let closed = {}; // Sections the reader has folded, kept in this browser.
   try { closed = JSON.parse(root.localStorage.getItem(KEY)) || {}; } catch (e) { /* nothing saved */ }
-
-  // Names under how many times something happened, most first. rows: [{ name, n }]
-  function grouped(rows) {
-    const by = {};
-    rows.forEach(function (x) { (by[x.n] = by[x.n] || []).push(x.name); });
-    return Object.keys(by).map(Number).sort(function (a, b) { return b - a; }).map(function (n) { return [String(n), by[n].sort(function (a, b) { return a.localeCompare(b); }).join(", ")]; });
-  }
-
-  // How many in a row someone missed, newest first. A score, or not being a member then (null), ends it.
-  function streak(scores) {
-    const end = scores.findIndex(function (x) { return x !== 0; });
-    return end < 0 ? scores.length : end;
-  }
 
   // Big movers: several kinds of notable result in the newest event. Starting rules, meant to change.
   // ranks: [{ name: rank }], newest first. jump: how many places above their usual counts. fresh: a first appearance counts too.
@@ -74,7 +60,7 @@
       ])]);
     }
     function block(title, o, kids) {
-      return make("section", { class: "dblock" }, [make("h3", {}, [o.mark ? make("span", { class: "dmark", "aria-hidden": "true" }, ["!"]) : null, o.href ? make("a", { class: "lk", href: "#/" + o.href }, [title]) : title, o.note ? make("small", {}, [" " + o.note]) : null])].concat(kids));
+      return make("section", { class: "dblock" }, [make("h3", {}, [o.href ? make("a", { class: "lk", href: "#/" + o.href }, [title]) : title, o.note ? make("small", {}, [" " + o.note]) : null])].concat(kids));
     }
     // Every section has the same header: a title that folds it, and when its data is from.
     function section(key, title, note, kids, cls) {
@@ -119,7 +105,7 @@
         G.info("dash-moves", t("dash.moves"), [make("p", {}, [make("b", {}, [t("dash.whoJoined") + " "]), joined.join(", ") || t("dash.nobody")]), make("p", {}, [make("b", {}, [t("dash.whoLeft") + " "]), left.join(", ") || t("dash.nobody")])])]) : null
     ], "dstats gridpage");
 
-    // ---- Events
+    // ---- Events and performance
     const duel = d.duel;
     const us = "KOZ";
     const them = duel ? duel.alliances.find(function (a) { return a.tag !== us; }) : null;
@@ -146,12 +132,7 @@
       .concat(marshals.slice(0, 1).map(function (e) { return { run: e.run, href: "vanguard", name: t("vanguard.title"), cell: t("dash.vmResult", { damage: billions(e.totalDamage || V.total(e)), n: e.members.length }) }; }))
       .concat(bosses.filter(function (e, i) { return bosses.findIndex(function (x) { return x.event === e.event; }) === i; }).map(function (e) { const s = root.KozWorldBoss.sums(e); return { run: e.run, href: bossPage(e), name: e.event, cell: s.away ? result(s.win, billions(s.home.totalDamage), billions(s.away.totalDamage)) : billions(s.home.totalDamage) }; }))
       .sort(function (a, b) { return b.run.localeCompare(a.run); });
-    const events = section("events", t("nav.events"), duel ? t("dash.duelAt", { at: stamp(duel.capturedAt) }) : null, [grid([
-      duel ? block(t("duel.title") + ": " + us + (them ? " vs " + them.tag : "") + (score ? " | " + score[0] + " - " + score[1] : ""), { href: "duel" }, [days]) : null,
-      done.length ? block(t("dash.results"), {}, [table([t("dash.event"), t("dash.date"), t("dash.result")], done.map(function (x) { return [link(x.href, x.name), brief(x.run), x.cell]; }), [38, 17, 45])]) : null
-    ])]);
-
-    // ---- Insights and trends
+    // Who did best, and who did better than they usually do
     const nth = function (n) {
       const x = n % 100 > 10 && n % 100 < 14 ? "th" : ["th", "st", "nd", "rd"][n % 10] || "th";
       return t("dash.nth", { n: n }) + (lang === "en" ? x : "");
@@ -198,29 +179,23 @@
       boss ? { key: "boss", label: t("boss.title"), draw: function () { return movers(same.length > 1 ? notable(same, 10, true) : [], t("dash.rankOn", { date: brief(boss.run) })); } } : null
     ].filter(Boolean);
 
-    // Finished days only: a day still running shows 0 for anyone who hasn't played yet.
-    const zero = ours.filter(function (p) { return here.has(p.name); }).map(function (p) { return { name: p.name, n: D.DAYS.filter(function (x, i) { return duel.days[i] === "final" && D.noPoints(p, x); }).length }; }).filter(function (x) { return x.n; });
     const log = C.history(d.captains);
     const often = C.turns(log).filter(function (x) { return here.has(x.name) && x.count >= C.OFTEN; }).length;
     const never = C.gaps(log, d.members, d.plan).never.length;
-    // Vanguard Marshals missed in a row, counted back from the newest one while they were a member.
-    const absent = V.roster(marshals, d.members).filter(function (m) { return here.has(m.name); }).map(function (m) {
-      return { name: m.name, n: streak(marshals.map(function (e) { return V.score(m, e, marshals, people); })) };
-    }).filter(function (x) { return x.n >= RUNS; });
-    const off = list.filter(M.LOW["offline-3"]).map(function (m) { return m.name; });
-    const callout = function (href, title, note, kids, any) { return make("div", { class: "dcall" }, [make("h4", {}, [any ? make("span", { class: "dmark", "aria-hidden": "true" }, ["!"]) : null, link(href, title), note ? make("small", {}, [" " + note]) : null])].concat(kids)); };
     const oldest = d.duelWeeks.length ? d.duelWeeks[d.duelWeeks.length - 1].week : null;
-    const insights = section("insights", t("dash.insights"), oldest ? t("dash.captures", { from: day(oldest), to: day(d.members.capturedAt) }) : null, [grid([
+    const events = section("events", t("dash.events"), duel ? t("dash.duelAt", { at: stamp(duel.capturedAt) }) : null, [grid([
+      duel ? block(t("duel.title") + ": " + us + (them ? " vs " + them.tag : "") + (score ? " | " + score[0] + " - " + score[1] : ""), { href: "duel" }, [days]) : null,
+      done.length ? block(t("dash.results"), {}, [table([t("dash.event"), t("dash.date"), t("dash.result")], done.map(function (x) { return [link(x.href, x.name), brief(x.run), x.cell]; }), [38, 17, 45])]) : null
+    ]), best.length || moved.length ? grid([
       best.length ? block(t("dash.best"), {}, [tabbed("best", t("dash.byEvent", { title: t("dash.best") }), best)]) : null,
-      moved.length ? block(t("dash.movers"), {}, [tabbed("movers", t("dash.byEvent", { title: t("dash.movers") }), moved)]) : null,
-      make("section", { class: "dcalls" }, [make("h3", {}, [t("dash.callouts")]), grid([
-        duel || off.length ? make("div", { class: "dstack" }, [
-          duel ? callout("duel", t("dash.lowDuel"), t("dash.thisWeek"), [zero.length ? table([t("dash.days"), t("dash.who")], grouped(zero), [20, 80]) : nobody()], zero.length) : null,
-          off.length ? callout("members/offline-3", t("low.offline-3"), "", [make("p", {}, [off.join(", ")])], true) : null
-        ]) : null,
-        marshals.length ? callout("vanguard", t("dash.noShows"), t("dash.inRow", { n: RUNS }), [absent.length ? table([t("dash.missed"), t("dash.who")], grouped(absent), [20, 80]) : nobody()], absent.length) : null
-      ])])
-    ])]);
+      moved.length ? block(t("dash.movers"), {}, [tabbed("movers", t("dash.byEvent", { title: t("dash.movers") }), moved)]) : null
+    ]) : null]);
+
+    // ---- Insights: how many members each one lists. The names are on its own page.
+    const counts = root.KozInsights.counts(d);
+    const insights = counts.length ? section("insights", t("ins.title"), oldest ? t("dash.captures", { from: day(oldest), to: day(d.members.capturedAt) }) : null, [
+      table([t("dash.insight"), t("dash.who"), t("dash.counts")], counts.map(function (c) { return [link("insights" + (c.id ? "/" + c.id : ""), c.title), String(c.n), c.what]; }), [36, 24, 40])
+    ]) : null;
 
     // ---- Recurring
     const captains = table([t("dash.day"), t("dash.captain")], C.calendar(d.plan, log, new Date()).slice(0, 7).map(function (r) {
@@ -239,9 +214,9 @@
       played ? block(t("mine.title"), { href: "gold-mine" }, [table([t("mine.group"), t("dash.battle")], [["B", make("span", {}, [new Intl.DateTimeFormat({ es: "es", pt: "pt-BR" }[lang] || "en-US", { weekday: "short", month: "short", day: "numeric", hour: "numeric", minute: "2-digit" }).format(played), played < new Date() ? make("small", { class: "under" }, [t("dash.pending")]) : null])]], [28, 72])]) : null
     ], "dpanel")]);
 
-    page.append(stats, make("div", { class: "dcols" }, [make("div", { class: "dmain" }, [insights, events]), panel]));
+    page.append(stats, make("div", { class: "dcols" }, [make("div", { class: "dmain" }, [insights, events].filter(Boolean)), panel]));
     return page;
   }
 
-  return { view: view, grouped: grouped, streak: streak, notable: notable, newestMine: newestMine };
+  return { view: view, notable: notable, newestMine: newestMine };
 });
