@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v3.9.4 (2026-12-28)
+
 - Council, Captain's Log: the schedule's table has a title, Captain Rotation.
 - Council: less space between Collapse all and its table.
 
