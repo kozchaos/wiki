@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v3.9.2 (2026-12-28)
+
+- Council: Vanguard Marshal on Dec 28, and the Duel's Monday against [KOTL] Knights of the Light.
+- Council: member and ranking data from Dec 28, the captains for Dec 26 to 28, and one new member.
+
 ## v3.9.1 (2026-12-28)
 
 - Council, Dashboard: Insights & Trends is now Insights, a short table with a count for each insight and a link that opens its list. The callouts are gone: No Duel points, VM no-shows and Offline 3 days or more.
