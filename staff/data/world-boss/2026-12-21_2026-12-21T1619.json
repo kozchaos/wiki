@@ -2,7 +2,7 @@
   "event": "Tusk Berserker",
   "run": "2026-12-21",
   "capturedAt": "2026-12-21T16:19:00-07:00",
-  "source": "Events > Tusk Berserker > Rankings, read through iPhone Mirroring. The game lists only the top 100 players across both kingdoms. Kingdom totals are from the event page and rounded by the game. The event date and its close at 4 PM MT are from Daniel. Warlørd was listed as Overlørd, the name at the time. Killanoscope was listed as Killanoscope51, the name at the time.",
+  "source": "Events > Tusk Berserker > Rankings, read through iPhone Mirroring. The game lists only the top 100 players across both kingdoms. Kingdom totals are from the event page and rounded by the game. The event date and its close at 4 PM MT are from Daniel. Killanoscope was listed as Killanoscope51, the name at the time. SUNGJINWOOD was listed as SUNGJ1NWOO, the name at the time.",
   "kingdoms": [
     {"kingdom":127,"totalDamage":19200000000},
     {"kingdom":129,"totalDamage":18200000000}
@@ -10,7 +10,7 @@
   "players": [
     {"rank":1,"kingdom":127,"alliance":"ZEAL","name":"discrete","damage":753283904},
     {"rank":2,"kingdom":127,"alliance":"EOD","name":"MudderFugger","damage":600427871},
-    {"rank":3,"kingdom":127,"alliance":"EOD","name":"Warlørd","damage":569307411},
+    {"rank":3,"kingdom":127,"alliance":"EOD","name":"Overlørd","damage":569307411},
     {"rank":4,"kingdom":129,"alliance":"FLPS","name":"れんREN","damage":453306155},
     {"rank":5,"kingdom":127,"alliance":"EOD","name":"SambōRambō","damage":436024589},
     {"rank":6,"kingdom":127,"alliance":"KOZ","name":"ChicagoJit","damage":425057661},
@@ -98,7 +98,7 @@
     {"rank":88,"kingdom":129,"alliance":"FLPS","name":"ビスケViscuit","damage":106865778},
     {"rank":89,"kingdom":129,"alliance":"FLPS","name":"HOLY FARKK","damage":106618577},
     {"rank":90,"kingdom":129,"alliance":"Mks","name":"ラットン","damage":106210460},
-    {"rank":91,"kingdom":127,"alliance":"ZEAL","name":"SUNGJ1NWOO","damage":106081409},
+    {"rank":91,"kingdom":127,"alliance":"ZEAL","name":"SUNGJINWOOD","damage":106081409},
     {"rank":92,"kingdom":129,"alliance":"ReLB","name":"ハマーンカン","damage":105788270},
     {"rank":93,"kingdom":127,"alliance":"MDX","name":"Bronco32","damage":105065754},
     {"rank":94,"kingdom":127,"alliance":"EOD","name":"JuniorSoaresTech","damage":104508167},
