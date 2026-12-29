@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v3.9.4 (2026-12-28)
+
+- Council, Captain's Log: the schedule's table has a title, Captain Rotation.
+- Council: less space between Collapse all and its table.
+
 ## v3.9.3 (2026-12-28)
 
 - Council, Insights: the summary at the top is now titled "Member participation summary", and both of its groups show 5 names until you expand them.
