@@ -146,7 +146,8 @@
     const rules = [make("dl", { class: "when" }, RULES.map(function (r) { return make("div", {}, [make("dt", {}, [t(r[0])]), make("dd", {}, [t(r[1])])]); })), make("p", {}, [t("captains.howFrom")])];
     return G.page("captains", [
       plan && !plan.live ? root.KozUI.missing(t("captains.sheetDown", { date: root.KozData.formatStamp(plan.capturedAt, lang, true) })) : null,
-      G.line(captures[0].capturedAt, [bar]),
+      G.line(captures[0].capturedAt, [G.title(t("captains.rotation"))]),
+      bar,
       G.table({
         key: "schedule", rows: rows, fixed: true, find: true, pager: false, toggle: toggle, follow: bar,
         // A search opens every week that has the name, without changing which ones were open before it.
