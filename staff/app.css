@@ -95,7 +95,13 @@ small { font-size: var(--text-small); font-weight: 400; }
 .gate h1 { margin: 0; }
 .lead { margin: 0; color: var(--mute); }
 .field { display: grid; gap: var(--space-4); }
-.field span { font-weight: 700; }
+.field label { font-weight: 700; }
+/* Show or hide what is typed, inside the field at its right end */
+.secret { position: relative; }
+.secret input { width: 100%; padding-right: 84px; }
+.secret button { position: absolute; inset: 1px 1px 1px auto; min-width: 72px; padding: 0 var(--space-12); border: 0; border-radius: var(--radius-control); background: transparent; color: var(--accent); font-weight: 600; }
+.secret button:hover { background: var(--soft); }
+.secret button:focus-visible { outline-offset: -3px; }
 .primary { min-height: var(--height-touch); border: 0; border-radius: var(--radius-control); background: var(--brand); color: var(--on-brand); font-weight: 700; }
 
 /* The line above every table: search, filters, options, and when the data was captured */

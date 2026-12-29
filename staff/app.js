@@ -40,8 +40,17 @@
     return PAGES[parts[0]] ? { name: parts[0], arg: parts[1] || "" } : { name: "dashboard", arg: "" };
   }
 
-  function field(label, control) {
-    return make("label", { class: "field" }, [make("span", {}, [label]), control]);
+  // The passphrase and its Show button, which stays readable for as long as someone needs.
+  function secret() {
+    const input = make("input", { id: "council-passphrase", name: "council-passphrase", type: "password", autocomplete: "current-password", autocapitalize: "none", spellcheck: "false", required: "" });
+    const button = make("button", { type: "button", "aria-controls": input.id, onclick: function () { show(input.type === "password"); input.focus(); } }, []);
+    function show(on) {
+      input.type = on ? "text" : "password";
+      button.textContent = t(on ? "login.hide" : "login.show");
+      button.setAttribute("aria-label", button.textContent + " " + t("login.passphrase").toLowerCase());
+    }
+    show(false);
+    return make("div", { class: "field" }, [make("label", { for: input.id }, [t("login.passphrase")]), make("div", { class: "secret" }, [input, button])]);
   }
 
   function notice() {
@@ -75,11 +84,13 @@
     return make("div", { class: "gate" }, [
       banner(),
       make("main", {}, [
-        make("form", { class: "card", autocomplete: "off", onsubmit: onLogin }, [
+        make("form", { class: "card", onsubmit: onLogin }, [
           notice(),
           make("h1", {}, [t("login.title")]),
           make("p", { class: "lead" }, [t(gate ? "login.lead" : "login.noGate")]),
-          field(t("login.passphrase"), make("input", { id: "council-passphrase", name: "council-passphrase", type: "password", autocomplete: "current-password", required: "" })),
+          // Nobody types this. Browsers file a saved password under a user name, and one that never changes keeps it to one entry.
+          make("input", { type: "text", name: "username", autocomplete: "username", value: "KOZ Council", readonly: "", hidden: "" }),
+          secret(),
           make("button", { class: "primary", type: "submit" }, [t("login.submit")]),
           make("a", { href: "../" }, [t("nav.back")])
         ])
@@ -89,16 +100,29 @@
 
   async function onLogin(e) {
     e.preventDefault();
-    const value = String(new FormData(e.target).get("council-passphrase") || "");
-    e.target.querySelector("button").disabled = true;
+    const form = e.target;
+    const input = form.querySelector("#council-passphrase");
+    const submit = form.querySelector(".primary");
+    const value = input.value;
+    submit.disabled = true;
     if (!(await KozAuth.passphraseMatches(gate, value))) {
+      // The same form stays. A browser takes a form that goes away as a sign-in that worked, and offers to save the wrong text.
       ui.notice = { type: "err", text: t("login.bad") };
-      render();
+      const old = form.querySelector(".alert");
+      if (old) old.remove();
+      form.prepend(notice());
+      submit.disabled = false;
+      input.focus();
+      input.select();
       return;
     }
     openSession();
     ui.notice = null;
+    // Hidden again first, so a browser sees a password field and not plain text.
+    input.type = "password";
     render();
+    // The form is gone and the address is set again: how a browser knows that a sign-in on one page worked.
+    history.replaceState(history.state, "", location.href);
   }
 
   function shell() {

@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Council, sign in: a Show button in the passphrase field, to check what you typed.
+- Council, sign in: browsers can save the passphrase properly, under the name "KOZ Council". They offer it right after a sign-in that worked.
+
 ## v3.9.4 (2026-12-28)
 
 - Council, Captain's Log: the schedule's table has a title, Captain Rotation.
