@@ -12,7 +12,7 @@
 
   const PAGES = {
     dashboard: { label: "dash.title", view: function () { return KozDashboard.view(Object.assign({}, shared, { duel: shared.duelNow })); } },
-    insights: { label: "ins.title", view: function () { return KozInsights.view(shared); } },
+    insights: { label: "ins.title", view: function (arg) { return KozInsights.view(shared, arg); } },
     members: { label: "members.title", view: function (arg) { return KozMembers.view(shared.members, shared.rankings, arg, shared.people); } },
     duel: { label: "duel.title", view: function (arg) { return KozDuel.view(shared.duelWeeks, arg, shared.people); } },
     "gold-mine": { label: "mine.title", view: function () { return KozGoldMine.view(shared.goldmine, shared.minePoints, shared.people); } },

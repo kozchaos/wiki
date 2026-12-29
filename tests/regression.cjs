@@ -186,8 +186,6 @@ const members = load("members.js", sandbox);
   assert(gaps.eligible.join() === "A,B,E" && gaps.noTurn.join() === "B,E" && gaps.unscheduled.join() === "A,E" && gaps.never.join() === "E", "captain turns counts R3s and R2s at castle 20 or higher, and never means no turn and no date");
   // The dashboard's own sums.
   const dash = load("dashboard.js", sandbox);
-  assert(JSON.stringify(dash.grouped([{ name: "b", n: 1 }, { name: "A", n: 1 }, { name: "C", n: 10 }, { name: "D", n: 3 }])) === '[["10","C"],["3","D"],["1","A, b"]]', "callouts group names by how many times, most first");
-  assert(dash.streak([0, 0, 5, 0]) === 2 && dash.streak([0, 0, null]) === 2 && dash.streak([0, 0]) === 2 && dash.streak([7]) === 0 && dash.streak([]) === 0, "misses in a row stop at a score or at the day someone joined");
   const big = dash.notable([{ Up: 2, Jump: 20, Same: 8, New: 50, Once: 1 }, { Up: 9, Jump: 40, Same: 9, Once: 30 }, { Up: 11, Jump: 44, Same: 7 }], 10, true);
   assert(big.map(function (m) { return m.name + (m.first || "") + (m.fresh ? "new" : ""); }).join() === "Up3,Newnew,Once,Jump" && big[3].usual === 42, "big movers have more than one reason");
   assert(dash.notable([{ New: 5 }, {}], 10).length === 0 && dash.notable([], 10).length === 0, "a first appearance only counts where asked");
@@ -327,11 +325,12 @@ const members = load("members.js", sandbox);
   const flat = function (v) { return [v, v, v, v, v, v]; };
   const ten = Array.from({ length: 10 }, function (x, i) { const on = "2026-12-" + String(3 + i * 2).padStart(2, "0"); return { run: on, startedAt: on + "T17:30:00-07:00", capturedAt: on + "T18:00:00-07:00", members: crew12.filter(function (n) { return n !== "A" && (n !== "B" || i > 4); }).map(function (n) { return { name: n, damage: 5 }; }) }; }).reverse();
   const reading = { capturedAt: "2026-12-18T12:00:00-07:00", members: crew12.map(function (n, i) { return { name: n, power: 100 - i, donations: n === "A" ? 10 : n === "C" ? 59 : n === "D" ? 60 : n === "E" ? 150 : 100 }; }) };
-  const x12 = ins.build({
+  const d12 = {
     members: { capturedAt: reading.capturedAt, members: crew12.map(function (n) { return { name: n, rank: "R2", castle: 25 }; }) }, rankings: reading, older: { rankings: [reading] },
     duelWeeks: [played("2026-12-14", function (n) { return n === "A" ? flat(1e6) : n === "B" ? [1e6, 1e6, 1e6, 3e6, 3e6, 3e6] : n === "C" ? [1e6, 1e6, 3e6, 3e6, 3e6, 3e6] : n === "L" ? flat(6e6) : flat(3e6); }), played("2026-12-07", function () { return flat(2e6); }), played("2026-11-30", function () { return flat(4e6); })],
     vanguard: ten, captains: [], plan: null, people: { past: function () { return false; }, left: function () { return null; }, joined: function () { return "2026-10-01"; }, at: function () { return true; } }
-  });
+  };
+  const x12 = ins.build(d12);
   const list12 = function (rows) { return rows.map(function (r) { return r.m.name + (r.group == null ? "" : r.group); }).join(); };
   assert(list12(ins.lowDuel(x12, 0, ins.MINIMUM, ins.OFTEN).rows) === "A,B" && ins.lowDuel(x12, 0, ins.MINIMUM, ins.OFTEN).rows[0].n === 6, "low Duel days start at 3");
   assert(list12(ins.missed(x12)) === "A0,B2", "missed VMs group by how many of the last ten");
@@ -340,6 +339,9 @@ const members = load("members.js", sandbox);
   const own12 = ins.usual(x12);
   assert(own12[0].m.name === "A" && own12[0].other === 3e6 && own12[own12.length - 1].m.name === "L" && own12[own12.length - 1].group === 2 && own12.filter(function (r) { return r.group === 1; }).length === 8, "Duel week over week is against the member's own earlier weeks");
   assert(ins.lookInto(x12).map(list12).join("/") === "A/B", "members to look into are low in all three, or in two");
+
+  assert(ins.counts(d12).map(function (c) { return c.id + c.n; }).join() === "1,duel2,vm2,gifts2,size1,week3", "the dashboard counts what each insight lists");
+  assert(ins.counts(Object.assign({}, d12, { duelWeeks: [], vanguard: [] })).map(function (c) { return c.id + c.n; }).join() === "gifts2" && ins.counts({ members: null }).length === 0, "an insight without its data isn't counted");
 
   // One source for the look: values live in tokens.css, pieces in ui.js and grid.js.
   const tokens = fs.readFileSync(path.join(staff, "tokens.css"), "utf8");
