@@ -375,15 +375,14 @@
     function summary() {
       const both = lookInto(x);
       const cell = function (on, text) { return make("td", { class: on ? "low" : null }, [text]); };
-      const all = !!S.all.look;
-      const body = function (rows, title, cls) {
-        return !rows.length ? null : make("tbody", {}, [make("tr", { class: "band" }, [make("th", { colspan: "5", scope: "rowgroup", class: cls }, [title + " ", make("small", {}, [count(rows.length)])])])].concat((cls || all ? rows : rows.slice(0, CAP)).map(function (r) {
+      const body = function (rows, title, key, cls) {
+        const all = !!S.all[key];
+        return !rows.length ? null : make("tbody", {}, [make("tr", { class: "band" }, [make("th", { colspan: "5", scope: "rowgroup", class: cls }, [title + " ", make("small", {}, [count(rows.length)])])])].concat((all ? rows : rows.slice(0, CAP)).map(function (r) {
           return make("tr", {}, [make("th", { scope: "row" }, [r.m.name]), cell(r.low.duel, of(r.days)), cell(r.low.vm, of(r.away)), cell(r.low.gifts, whole(r.gift)), cell(false, r.m.lastLogin || "–")]);
-        })));
+        }), rows.length > CAP ? make("tr", { class: "tail" }, [make("td", { colspan: "5" }, [make("button", { type: "button", class: "lk more", id: "ins-more-" + key, "aria-expanded": String(all), onclick: act(function () { S.all[key] = !all; }) }, [t(all ? "ins.less" : "ins.more")])])]) : []));
       };
       return make("section", { class: "look" }, [make("h2", {}, [t("ins.look")]), make("p", {}, says(both)),
-        make("table", {}, [make("thead", {}, [make("tr", {}, [t("dash.name"), t("ins.under", { mark: level(MINIMUM) }), t("ins.vmMissed"), t("ins.gifts"), t("members.lastLogin")].map(function (h) { return make("th", { scope: "col" }, [h]); }))]), body(both[0], t("ins.lookThree"), "worst"), body(both[1], t("ins.lookTwo"))]),
-        both[1].length > CAP ? make("button", { type: "button", class: "lk more", id: "ins-more-look", "aria-expanded": String(all), onclick: act(function () { S.all.look = !all; }) }, [t(all ? "ins.less" : "ins.more")]) : null]);
+        make("table", {}, [make("thead", {}, [make("tr", {}, [t("dash.name"), t("ins.under", { mark: level(MINIMUM) }), t("ins.vmMissed"), t("ins.gifts"), t("members.lastLogin")].map(function (h) { return make("th", { scope: "col" }, [h]); }))]), body(both[0], t("ins.lookThree"), "look3", "worst"), body(both[1], t("ins.lookTwo"), "look2")])]);
     }
 
     function draw() {

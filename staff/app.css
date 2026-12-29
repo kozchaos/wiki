@@ -459,6 +459,7 @@ section.card > :nth-last-child(2) { margin-bottom: -1px; border-bottom: 1px soli
 .look td.low { color: var(--ink); font-weight: 700; }
 .look .band th { padding-block: var(--space-4); border-bottom: 2px solid var(--accent); background: var(--head); font-weight: 700; }
 .look .band small { margin-left: var(--space-8); color: inherit; font-size: var(--text-control); }
+.look .tail td { padding: 0; border: 0; }
 .look tbody + tbody::before { content: ""; display: block; height: var(--space-12); }
 .ins .worst, .look .band .worst { border-color: var(--bad); background: var(--error-bg); color: var(--error); }
 .sums { overflow: clip; border: 1px solid var(--rule); border-radius: var(--radius-panel); background: var(--table); }
