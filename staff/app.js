@@ -40,14 +40,18 @@
     return PAGES[parts[0]] ? { name: parts[0], arg: parts[1] || "" } : { name: "dashboard", arg: "" };
   }
 
-  // The passphrase and its Show button, which stays readable for as long as someone needs.
+  // The passphrase and its eye button. The eye shows the text, and the eye with a line through it hides it again.
   function secret() {
     const input = make("input", { id: "council-passphrase", name: "council-passphrase", type: "password", autocomplete: "current-password", autocapitalize: "none", spellcheck: "false", required: "" });
-    const button = make("button", { type: "button", "aria-controls": input.id, onclick: function () { show(input.type === "password"); input.focus(); } }, []);
+    const button = make("button", { type: "button", "aria-controls": input.id, onclick: function () { show(input.type === "password"); },
+      // The field keeps the focus it has. Moving it to the button and back made the field's border flash.
+      onmousedown: function (e) { e.preventDefault(); } }, []);
     function show(on) {
       input.type = on ? "text" : "password";
-      button.textContent = t(on ? "login.hide" : "login.show");
-      button.setAttribute("aria-label", button.textContent + " " + t("login.passphrase").toLowerCase());
+      const label = t(on ? "login.hide" : "login.show") + " " + t("login.passphrase").toLowerCase();
+      button.innerHTML = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/>' + (on ? '<path d="M4 4l16 16"/>' : "") + "</svg>";
+      button.setAttribute("aria-label", label);
+      button.title = label;
     }
     show(false);
     return make("div", { class: "field" }, [make("label", { for: input.id }, [t("login.passphrase")]), make("div", { class: "secret" }, [input, button])]);
