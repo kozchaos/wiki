@@ -193,8 +193,10 @@
 
     // ---- Insights: how many members each one lists. The names are on its own page.
     const counts = root.KozInsights.counts(d);
+    const summary = root.KozInsights.sentence(d);
     const insights = counts.length ? section("insights", t("ins.title"), oldest ? t("dash.captures", { from: day(oldest), to: day(d.members.capturedAt) }) : null, [
-      table([t("dash.insight"), t("dash.who"), t("dash.counts")], counts.map(function (c) { return [link("insights" + (c.id ? "/" + c.id : ""), c.title), String(c.n), c.what]; }), [36, 24, 40])
+      summary ? make("p", {}, summary.concat(" ", link("insights", t("dash.seeSummary")))) : null,
+      table([t("dash.insight"), t("dash.who"), t("dash.counts")], counts.map(function (c) { return [link("insights/" + c.id, c.title), String(c.n), c.what]; }), [36, 24, 40])
     ]) : null;
 
     // ---- Recurring

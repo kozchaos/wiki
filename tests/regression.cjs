@@ -338,9 +338,9 @@ const members = load("members.js", sandbox);
   assert(list12(ins.weight(x12, 0).rows) === "A0,L1", "Duel for their size: half or less, double or more");
   const own12 = ins.usual(x12);
   assert(own12[0].m.name === "A" && own12[0].other === 3e6 && own12[own12.length - 1].m.name === "L" && own12[own12.length - 1].group === 2 && own12.filter(function (r) { return r.group === 1; }).length === 8, "Duel week over week is against the member's own earlier weeks");
-  assert(ins.lookInto(x12).map(list12).join("/") === "A/B", "members to look into are low in all three, or in two");
+  assert(ins.lookInto(x12).map(list12).join("/") === "A/B", "the participation summary lists who is low in all three, or in two");
 
-  assert(ins.counts(d12).map(function (c) { return c.id + c.n; }).join() === "1,duel2,vm2,gifts2,size1,week3", "the dashboard counts what each insight lists");
+  assert(ins.counts(d12).map(function (c) { return c.id + c.n; }).join() === "duel2,vm2,gifts2,size1,week3", "the dashboard counts what each insight lists");
   assert(ins.counts(Object.assign({}, d12, { duelWeeks: [], vanguard: [] })).map(function (c) { return c.id + c.n; }).join() === "gifts2" && ins.counts({ members: null }).length === 0, "an insight without its data isn't counted");
 
   // One source for the look: values live in tokens.css, pieces in ui.js and grid.js.

@@ -36,12 +36,12 @@ The banner copies the size and layout of the wiki's banner in `template.html`; c
 The dashboard (`dashboard.js`) has four sections: Alliance Stats, Insights, Events & Performance and Recurring. Each folds, and the browser remembers it. A part whose data can't be loaded is left out. What it works out:
 
 - Big movers (`notable`): a first time in the top 5, top 3 or 1st, a rank well above their usual, or a first time in a boss's top 100. These are starting rules, not a definition, and each row says its reason.
-- Insights (`counts` in `insights.js`): how many members each insight lists, by the marks the Insights page opens with, and only the group to look into. `#/insights/vm` opens the page at that list.
+- Insights (`counts` in `insights.js`): how many members each insight lists, by the marks the Insights page opens with, and only the group to look into. The line above them is the summary's own sentence (`sentence`). `#/insights/vm` opens the page at that list.
 - Captain turns: `OFTEN` in `captains.js` is how many turns count as many. "Never scheduled" (`never` in `gaps`) is an R2 or R3 with castle 20 or higher who has had no turn and has no date in the rotation sheet.
 
 Insights (`insights.js`) is worked out from the captures each time it opens, so new data needs no change there. The marks at the top of the file are starting values. What it works out:
 
-- Members to look into (`lookInto`): low in all three of Duel, Vanguard Marshal and donations, or in two. Low means being in Low Duel days, Missed VMs or the lower group of Donations. Last login is shown and not counted.
+- Member participation summary (`lookInto`): low in all three of Duel, Vanguard Marshal and donations, or in two. Low means being in Low Duel days, Missed VMs or the lower group of Donations. Last login is shown and not counted.
 - Low Duel days (`lowDuel`): under 2.5M on 3 or more finished days of a week. The page can change the week and both marks.
 - Missed VMs (`missed`): 5 or more of the last 10. Someone who joined during those 10 is listed from half of theirs.
 - Donations (`donations`): under 60% of the middle member, or 1.5 times and up. It uses the newest reading from day 6 or 7 of a donation week and leaves out anyone who joined after the week opened.
