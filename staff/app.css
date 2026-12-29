@@ -422,7 +422,7 @@ section.card > :nth-last-child(2) { margin-bottom: -1px; border-bottom: 1px soli
 .dblock { min-width: 0; }
 .dblock h3 { margin-bottom: var(--space-8); }
 /* Titles keep their size when they are links */
-.dash :is(h3, .tbl) .lk { padding: 0; font-size: inherit; font-weight: 700; }
+.dash :is(h3, p, .tbl) .lk { padding: 0; font-size: inherit; font-weight: 700; }
 .dash .tbl table { width: 100%; }
 .dash .tbl thead th { position: static; padding: var(--space-8) var(--space-12); font-weight: 700; }
 .dash .tbl tbody :is(th, td) { padding-inline: var(--space-12); white-space: normal; font-variant-numeric: tabular-nums; }

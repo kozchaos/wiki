@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+- Council, Insights: the summary at the top is now titled "Member participation summary".
+- Council, Dashboard: the summary is a line above the Insights table instead of a row in it.
+
 ## v3.9.2 (2026-12-28)
 
 - Council: Vanguard Marshal on Dec 28, and the Duel's Monday against [KOTL] Knights of the Light.
