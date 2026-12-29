@@ -95,7 +95,14 @@ small { font-size: var(--text-small); font-weight: 400; }
 .gate h1 { margin: 0; }
 .lead { margin: 0; color: var(--mute); }
 .field { display: grid; gap: var(--space-4); }
-.field span { font-weight: 700; }
+.field label { font-weight: 700; }
+/* Show or hide what is typed, inside the field at its right end */
+.secret { position: relative; }
+.secret input { width: 100%; padding-right: 52px; }
+.secret button { position: absolute; inset: 1px 1px 1px auto; display: grid; place-items: center; width: 44px; padding: 0; border: 0; border-radius: var(--radius-control); background: transparent; color: var(--mute); }
+.secret svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.secret button:hover { color: var(--accent); }
+.secret button:focus-visible { outline-offset: -3px; }
 .primary { min-height: var(--height-touch); border: 0; border-radius: var(--radius-control); background: var(--brand); color: var(--on-brand); font-weight: 700; }
 
 /* The line above every table: search, filters, options, and when the data was captured */

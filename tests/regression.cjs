@@ -50,6 +50,10 @@ const members = load("members.js", sandbox);
   assert(!(await auth.passphraseMatches(gate, "")), "an empty passphrase is refused");
 
   const loginSource = fs.readFileSync(path.join(staff, "app.js"), "utf8");
+  // What a browser needs to save the passphrase and fill it in again.
+  const login = loginSource.slice(loginSource.indexOf("function viewLogin"), loginSource.indexOf("function shell"));
+  assert(!login.includes('autocomplete: "off"') && login.includes('autocomplete: "username", value: "KOZ Council"'), "the sign-in form can be saved, under one fixed name");
+  assert(login.indexOf("render();") > 0 && login.indexOf("render();") < login.indexOf("history.replaceState("), "after signing in the form goes first, then the address is set");
   const memberSource = fs.readFileSync(path.join(staff, "members.js"), "utf8");
   const authSource = fs.readFileSync(path.join(staff, "auth.js"), "utf8");
   const dataSource = fs.readFileSync(path.join(staff, "data.js"), "utf8");

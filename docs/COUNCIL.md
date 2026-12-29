@@ -23,6 +23,8 @@ To set it:
 2. Type the new passphrase twice and copy the result.
 3. Paste it over everything in `staff/gate.json` and commit that file.
 
+The sign-in form has a hidden user name, "KOZ Council", because browsers save a password under one. Don't change it: officers would get a second saved entry. After a wrong passphrase the form stays, and after the right one it goes and the address is set again, which is how a browser knows what to save.
+
 Only a salt and hash are saved. Changing it signs everyone out. Change it when an officer leaves.
 
 ## Pages
