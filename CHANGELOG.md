@@ -4,6 +4,7 @@
 
 - Council, Insights: the summary at the top is now titled "Member participation summary".
 - Council, Dashboard: the summary is a line above the Insights table instead of a row in it.
+- Council, Insights: removed a "Find a member" box that did nothing on this page.
 
 ## v3.9.2 (2026-12-28)
 

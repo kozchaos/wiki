@@ -216,9 +216,9 @@
   // open: the insight a link asks for, such as "vm". It opens as the dashboard counted it.
   function view(d, open) {
     const UI = root.KozUI, t = root.KozI18n.t;
-    const page = UI.make("div", { class: "ins gridpage" }, [UI.heading(t("ins.title"))]);
+    const page = UI.make("div", { class: "ins" }, [UI.heading(t("ins.title"))]);
     if (!d.members) { page.append(UI.missing(t("members.missing"))); return page; }
-    const box = UI.make("div", { class: "insbody" });
+    const box = UI.make("div", { class: "insbody gridpage" });
     page.append(box);
     if (open) { S.open = open; S.who = S.show = null; S.duel = start(); }
     paint(box, d, build(d));
