@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v3.9.5 (2026-12-28)
+
 - Council, sign in: an eye button in the passphrase field, to check what you typed.
 - Council, sign in: browsers can save the passphrase properly, under the name "KOZ Council". They offer it right after a sign-in that worked.
 
