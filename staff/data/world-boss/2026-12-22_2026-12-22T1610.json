@@ -3,7 +3,7 @@
   "run": "2026-12-22",
   "status": "final",
   "capturedAt": "2026-12-22T16:10:00-07:00",
-  "source": "Events > Tusk Boarlord > Rankings, read through iPhone Mirroring after the event closed (the page showed the next event starting in 2d 0:50). The game lists only the top 100 players across both kingdoms. Kingdom totals are from the event page and rounded by the game. The game's font draws the letter O and zero the same, so names such as Oburgers0 could be either. Warlørd was listed as Overlørd, the name at the time. Killanoscope was listed as Killanoscope51, the name at the time.",
+  "source": "Events > Tusk Boarlord > Rankings, read through iPhone Mirroring after the event closed (the page showed the next event starting in 2d 0:50). The game lists only the top 100 players across both kingdoms. Kingdom totals are from the event page and rounded by the game. The game's font draws the letter O and zero the same, so names such as Oburgers0 could be either. Killanoscope was listed as Killanoscope51, the name at the time. SUNGJINWOOD was listed as SUNGJ1NWOO, the name at the time.",
   "kingdoms": [
     {"kingdom":127,"totalDamage":14100000000},
     {"kingdom":129,"totalDamage":11500000000}
@@ -11,7 +11,7 @@
   "players": [
     {"rank":1,"kingdom":127,"alliance":"ZEAL","name":"discrete","damage":792458231},
     {"rank":2,"kingdom":127,"alliance":"EOD","name":"MudderFugger","damage":579854837},
-    {"rank":3,"kingdom":127,"alliance":"EOD","name":"Warlørd","damage":501578233},
+    {"rank":3,"kingdom":127,"alliance":"EOD","name":"Overlørd","damage":501578233},
     {"rank":4,"kingdom":127,"alliance":"EOD","name":"SambōRambō","damage":376557664},
     {"rank":5,"kingdom":127,"alliance":"KOZ","name":"ChicagoJit","damage":246750978},
     {"rank":6,"kingdom":127,"alliance":"EOD","name":"annianni","damage":230188270},
@@ -82,7 +82,7 @@
     {"rank":71,"kingdom":127,"alliance":"MDX","name":"Sam7575","damage":82656772},
     {"rank":72,"kingdom":129,"alliance":"easy","name":"ポッチャ","damage":81051186},
     {"rank":73,"kingdom":127,"alliance":"ZEAL","name":"Warrior B","damage":81035985},
-    {"rank":74,"kingdom":127,"alliance":"ZEAL","name":"SUNGJ1NWOO","damage":80508971},
+    {"rank":74,"kingdom":127,"alliance":"ZEAL","name":"SUNGJINWOOD","damage":80508971},
     {"rank":75,"kingdom":129,"alliance":"NuNu","name":"馬サブロー","damage":80309787},
     {"rank":76,"kingdom":129,"alliance":"ReLB","name":"ユユa","damage":79615363},
     {"rank":77,"kingdom":129,"alliance":"NuNu","name":"腹ぺこ","damage":78468942},
