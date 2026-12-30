@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v3.9.7 (2026-12-29)
+
+- Council: the Duel's Tuesday against [KOTL] Knights of the Light.
+- Council, World Boss: two players who changed their names, Overlørd (EOD) and SUNGJINWOOD (ZEAL), are one row each across events.
+
 ## v3.9.6 (2026-12-29)
 
 - Council: Tusk Boarlord on Dec 29. No Kingdom Duel was running, so only Kingdom 127 is ranked, and there is no opponent or kingdom total.
