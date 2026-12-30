@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## v3.9.7 (2026-12-29)
+
 - Council: the Duel's Tuesday against [KOTL] Knights of the Light.
 - Council, World Boss: two players who changed their names, Overlørd (EOD) and SUNGJINWOOD (ZEAL), are one row each across events.
 
