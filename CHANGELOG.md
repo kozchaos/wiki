@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## v3.9.8 (2026-12-30)
+
+- Council: Tusk Butcher on Dec 30. No Kingdom Duel was running, so only Kingdom 127 is ranked, and there is no opponent or kingdom total.
+
 ## v3.9.7 (2026-12-29)
 
 - Council: the Duel's Tuesday against [KOTL] Knights of the Light.
