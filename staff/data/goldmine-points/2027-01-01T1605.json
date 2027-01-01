@@ -1,0 +1,33 @@
+{
+  "capturedAt": "2027-01-01T16:05:00-07:00",
+  "source": "In-game mail Gold Mine Conquest Battle Results, which lists KOZ only. Picked and alternates are from the event page, read Dec 30. Read through iPhone Mirroring.",
+  "at": "2027-01-01T19:30:00Z",
+  "group": "B",
+  "highest": {
+    "total": {"name": "ChicagoJit", "points": 3036564},
+    "capture": {"name": "ChicagoJit", "points": 18750},
+    "gathering": {"name": "Iron Baron", "points": 11535},
+    "kill": {"name": "ChicagoJit", "points": 3016336}
+  },
+  "picked": ["ChicagoJit", "ilorla", "Iron Baron", "Mtn Ekul", "Strkr", "Jauk", "Oh Hi", "Queen Leila", "RandomLord", "FearlessFalcon", "KingJuBandz", "MayDay", "XoloToxico", "igorfribeiroo", "amorin", "Fatticus Stench", "Carl5", "Mic983", "Lady Emille"],
+  "alternates": ["Gabriel Paulo", "CoverGirl", "Famine", "Ironyx", "nohapa", "socramviolao", "Knightwing52", "MjolnirHeim"],
+  "members": [
+    {"name": "ChicagoJit", "points": 3036564},
+    {"name": "ilorla", "points": 1556754},
+    {"name": "Strkr", "points": 934583},
+    {"name": "Oh Hi", "points": 837435},
+    {"name": "Mtn Ekul", "points": 666835},
+    {"name": "Iron Baron", "points": 620723},
+    {"name": "igorfribeiroo", "points": 576125},
+    {"name": "MayDay", "points": 566252},
+    {"name": "Gabriel Paulo", "points": 524783},
+    {"name": "Jauk", "points": 496161},
+    {"name": "Queen Leila", "points": 476590},
+    {"name": "XoloToxico", "points": 356070},
+    {"name": "CoverGirl", "points": 278945},
+    {"name": "amorin", "points": 212429},
+    {"name": "Famine", "points": 189765},
+    {"name": "Lady Emille", "points": 179590},
+    {"name": "FearlessFalcon", "points": 170910}
+  ]
+}
