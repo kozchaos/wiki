@@ -1,0 +1,36 @@
+{
+  "capturedAt": "2026-12-31T19:39:00-07:00",
+  "source": "In-game mail Gold Mine Conquest Battle Results, which lists KOZ only. Picked and alternates are from the event page, read Dec 30. Read through iPhone Mirroring.",
+  "at": "2027-01-01T02:30:00Z",
+  "group": "A",
+  "highest": {
+    "total": {"name": "ThreeTrees", "points": 2374510},
+    "capture": {"name": "DemonTime69", "points": 68070},
+    "gathering": {"name": "Slaytina", "points": 7688},
+    "kill": {"name": "ThreeTrees", "points": 2348484}
+  },
+  "picked": ["ThreeTrees", "dudeman", "ChicoBlack", "xaxabel", "leon1217", "Night Lord", "Just4fun", "KKenny", "Cole亗", "Neshaa", "Eveline1", "Danyxd", "Kalabar", "Vilkas", "TakandTak", "Bullstar", "Ace0501", "Jerry love", "Resinfingerz", "Slammyy"],
+  "alternates": ["CMD JR", "graww", "Shutbomb", "Bloodrose", "Slaytina", "DIoS", "NewG", "No1Angel", "sugey nohav", "DemonTime69"],
+  "members": [
+    {"name": "ThreeTrees", "points": 2374510},
+    {"name": "KKenny", "points": 1726144},
+    {"name": "dudeman", "points": 1422608},
+    {"name": "Cole亗", "points": 1128461},
+    {"name": "Night Lord", "points": 883995},
+    {"name": "xaxabel", "points": 802623},
+    {"name": "Vilkas", "points": 594826},
+    {"name": "TakandTak", "points": 549167},
+    {"name": "Just4fun", "points": 529224},
+    {"name": "leon1217", "points": 435151},
+    {"name": "Slaytina", "points": 346376},
+    {"name": "Slammyy", "points": 325720},
+    {"name": "Ace0501", "points": 313502},
+    {"name": "Bloodrose", "points": 312912},
+    {"name": "graww", "points": 302395},
+    {"name": "Resinfingerz", "points": 265083},
+    {"name": "Jerry love", "points": 262207},
+    {"name": "DemonTime69", "points": 251027},
+    {"name": "Kalabar", "points": 242342},
+    {"name": "Bullstar", "points": 198017}
+  ]
+}
