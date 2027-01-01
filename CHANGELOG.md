@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v3.9.11 (2027-01-01)
+
+- Council: Tusk Boarlord on Jan 1. No Kingdom Duel was running, so only Kingdom 127 is ranked, and there is no opponent or kingdom total.
+- Council: the Gold Mine's Group B battle on Jan 1, with points by player.
+
 ## v3.9.10 (2026-12-31)
 
 - Council: the Duel's Thursday against [KOTL] Knights of the Light, and the Gold Mine's Group A battle on Dec 31 with points by player.
