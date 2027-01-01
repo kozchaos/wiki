@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v3.9.10 (2026-12-31)
+
+- Council: the Duel's Thursday against [KOTL] Knights of the Light, and the Gold Mine's Group A battle on Dec 31 with points by player.
+- Council: members, power, kills, weekly donations, captains, joins and exits as of Dec 31.
+
 ## v3.9.9 (2026-12-30)
 
 - Council: the Duel's Wednesday against [KOTL] Knights of the Light, and Vanguard Marshal on Dec 30.
