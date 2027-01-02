@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## v3.9.12 (2027-01-01)
+
+- Council: the Duel's Friday against [KOTL] Knights of the Light.
+- Council: members, power, kills, weekly donations, captains, joins and exits as of Jan 1, evening.
+
 ## v3.9.11 (2027-01-01)
 
 - Council: Tusk Boarlord on Jan 1. No Kingdom Duel was running, so only Kingdom 127 is ranked, and there is no opponent or kingdom total.
